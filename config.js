@@ -1,164 +1,253 @@
-// =========================================================
-// TILED MAP EDITOR SETTINGS (FOR GITHUB PAGES HOSTING)
-// =========================================================
-// 1. Export your map from Tiled Map Editor as JSON (e.g. "my-map.json")
-// 2. Upload "my-map.json" and your tileset PNG (e.g. "tileset.png") to your GitHub folder
-// 3. Set jsonUrl and tilesetUrl below (leave blank "" to use the built-in 40x26 map)
-const CUSTOM_TILED_MAP = {
-  imageUrl: "my-map.png",
-  jsonUrl: "",       // Example: "my-map.json"
-  tilesetUrl: ""     // Example: "tileset.png"
-};
-
-// =========================================================
-// iMATRIK VALLEY CONFIG — EDIT NPCs, ITEMS & QUESTIONS HERE
-// =========================================================
-
-const DEFAULT_SHEETS = {
-  questionsUrl: "",
-  npcsUrl: "",
-  itemsUrl: ""
-};
-
-// 1. VILLAGE NPCs (Add or remove NPC objects freely!)
-// Grid coordinates: x (1..22), y (1..7 is Village, y 8..13 is Monster Woods)
-let VILLAGE_NPCS = [
-  {
-    id: "npc_pakmat",
-    name: "Pak Mat",
-    role: { en: "Numbers Farmer", bm: "Peladang Nombor" },
-    topicId: "math_numbers",
-    icon: "👨‍🌾",
-    x: 4,
-    y: 3,
-    shirtColor: "#16a34a",
-    hatColor: "#eab308",
-    rewardCoins: 45,
-    dialogue: {
-      en: "Selamat pagi! Help me count my harvest sacks by solving 3 Number puzzles, and I'll pay you 45 Coins!",
-      bm: "Selamat pagi! Bantu saya kira guni hasil tanaman dengan 3 soalan Nombor, dan saya bayar 45 Syiling!"
-    }
-  },
-  {
-    id: "npc_cikgu_siti",
-    name: "Cikgu Siti",
-    role: { en: "Fraction Baker", bm: "Pembuat Kek Pecahan" },
-    topicId: "math_fractions",
-    icon: "👩‍🍳",
-    x: 11,
-    y: 3,
-    shirtColor: "#ec4899",
-    hatColor: "#f8fafc",
-    rewardCoins: 50,
-    dialogue: {
-      en: "My bakery orders are mixed up! Solve these Fraction & Decimal missions to earn 50 Coins.",
-      bm: "Tempahan kedai kek saya bercampur! Selesaikan misi Pecahan & Perpuluhan ini untuk 50 Syiling."
-    }
-  },
-  {
-    id: "npc_dr_amir",
-    name: "Dr. Amir",
-    role: { en: "Forest Botanist", bm: "Ahli Botani Hutan" },
-    topicId: "sci_life",
-    icon: "🧑‍🔬",
-    x: 24,
-    y: 5,
-    shirtColor: "#0284c7",
-    hatColor: "#38bdf8",
-    rewardCoins: 55,
-    dialogue: {
-      en: "Before venturing into the Monster Woods, prove your Science knowledge for 55 Coins!",
-      bm: "Sebelum masuk ke Hutan Raksasa, buktikan ilmu Sains kamu untuk 55 Syiling!"
-    }
-  },
-  {
-    id: "npc_kak_lina",
-    name: "Kak Lina",
-    role: { en: "Pasar Merchant", bm: "Peniaga Pasar" },
-    topicId: "math_money",
-    icon: "🧕",
-    x: 33,
-    y: 5,
-    shirtColor: "#9333ea",
-    hatColor: "#f472b6",
-    rewardCoins: 60,
-    dialogue: {
-      en: "Want coins for new outfits and swords? Help balance my RM ledger for 60 Coins!",
-      bm: "Nak syiling untuk baju dan pedang baru? Bantu kira buku tunai RM saya untuk 60 Syiling!"
-    }
-  }
-];
-
-// 2. SHOP & WARDROBE ITEMS (Add or remove custom outfits, hats & weapons!)
-// Slots: "hat", "outfit", "weapon", "pet"
-let SHOP_ITEMS = [
-  { id: "hat_none", name: "No Hat", slot: "hat", price: 0, color: "transparent", icon: "🚫", bonus: "Default" },
-  { id: "hat_straw", name: "Farmer Straw Hat", slot: "hat", price: 30, color: "#eab308", icon: "👒", bonus: "+Style" },
-  { id: "hat_knight", name: "Knight Helm", slot: "hat", price: 75, color: "#94a3b8", icon: "🪖", bonus: "+10 Max HP" },
-  { id: "hat_crown", name: "Royal Songkok Crown", slot: "hat", price: 150, color: "#f59e0b", icon: "👑", bonus: "+20 Max HP" },
-
-  { id: "outfit_default", name: "Villager Tunic", slot: "outfit", price: 0, color: "#2563eb", icon: "👕", bonus: "Default" },
-  { id: "outfit_ranger", name: "Taman Negara Ranger", slot: "outfit", price: 45, color: "#15803d", icon: "🧥", bonus: "+Speed" },
-  { id: "outfit_crimson", name: "Crimson Samurai", slot: "outfit", price: 90, color: "#dc2626", icon: "👘", bonus: "+5 Sword DMG" },
-  { id: "outfit_galaxy", name: "Cosmic Armor", slot: "outfit", price: 160, color: "#7c3aed", icon: "🦺", bonus: "+10 Sword DMG" },
-
-  { id: "weapon_wood", name: "Wooden Sword", slot: "weapon", price: 0, color: "#a16207", icon: "🗡️", bonus: "25 DMG" },
-  { id: "weapon_iron", name: "Keris Perak", slot: "weapon", price: 60, color: "#e2e8f0", icon: "⚔️", bonus: "45 DMG" },
-  { id: "weapon_flame", name: "Solar Blade", slot: "weapon", price: 130, color: "#f97316", icon: "🔥", bonus: "80 DMG" },
-
-  { id: "pet_none", name: "No Companion", slot: "pet", price: 0, color: "transparent", icon: "🚫", bonus: "None" },
-  { id: "pet_cat", name: "Oyen Village Cat", slot: "pet", price: 80, color: "#fb923c", icon: "🐈", bonus: "Follows You!" },
-  { id: "pet_bot", name: "Mini Bio-Bot", slot: "pet", price: 140, color: "#38bdf8", icon: "🤖", bonus: "Follows You!" }
-];
-
-// 3. QUESTION BANK BY TOPIC (Add or remove questions anytime!)
-let QUESTION_BANK = {
-  math_numbers: {
-    en: [
-      { q: "Round 43,782 to the nearest thousand.", options: ["43,000", "44,000", "43,800", "40,000"], answer: "44,000", explanation: "The hundreds digit is 7 (5 or more), so 43,782 rounds up to 44,000." },
-      { q: "What is 64,250 + 18,900?", options: ["82,150", "83,150", "83,050", "73,150"], answer: "83,150", explanation: "64,250 + 18,900 = 83,150." },
-      { q: "Find the value of 3,420 × 6.", options: ["20,520", "18,520", "20,420", "21,520"], answer: "20,520", explanation: "3,420 × 6 = 20,520." }
+(() => {
+  'use strict';
+  window.GAME_CONFIG = {
+    I18N: {
+      en: {
+        day: 'Day', coins: 'Coins', knowledge: 'Knowledge', energy: 'Energy',
+        next: 'Next', maxLevel: 'Max Level!', harvest: 'Harvest', noneYet: 'none yet',
+        missions: 'Missions', skin: 'Skin', questions: 'Questions', sheet: 'Sheet',
+        fullscreen: 'Fullscreen', exitFs: 'Exit FS', use: 'USE', talk: 'TALK',
+        hoe: 'Hoe', can: 'Can', close: 'Close', leave: 'Leave', back: 'Back', done: 'Done',
+        devBadge: '🛠 Developer Mode',
+        tooTired: 'Too tired! Stand by the farmhouse and press E to sleep.',
+        trackingMission: 'Tracking mission: "{title}"',
+        missionComplete: '🎯 Mission Complete: "{title}" (+{coins} coins, +{kp} KP)!',
+        newDayRain: 'Day {day}. It is raining, so your crops are watered.',
+        newDaySun: 'Day {day}. A fresh morning. Water your crops!',
+        hoeOpenGrass: 'The hoe is for open grass.',
+        alreadyTilled: 'Already tilled. Switch to seeds (3-4) or the can (2).',
+        onlyTillGrass: 'You can only till grass.',
+        alreadyWatered: 'Already watered today.',
+        waterSoilOnly: 'Water works on tilled soil.',
+        plantSoilOnly: 'Plant seeds on tilled soil. Use the hoe (1) on grass first.',
+        alreadyGrowing: 'Something is already growing here.',
+        noSeeds: 'No {crop} seeds. Buy more in the farmhouse.',
+        interactHint: 'Walk up to a building or a student and press E.',
+        classmate: 'Classmate',
+        homeTitle: 'Farmhouse',
+        homeDesc: 'Welcome home, {name}! Day {day}, {time}. Sleep to start a new day.',
+        sleepBtn: 'Sleep until morning',
+        seedShopBtn: 'Seed shop (Math & Science)',
+        skinBtn: 'Customize Character Skin',
+        seedShopTitle: 'Seed Shop',
+        seedShopDesc: 'You have {coins} coins. Till grass, plant seeds, and water daily.',
+        seedRow: '{crop} seed, {cost} coins (own {own}, grows in {grow} days)',
+        buy1: 'Buy 1', buy5: 'Buy 5',
+        soldFor: 'Sold for {coins} coins.',
+        subjDesc: 'Answer Year 4 {subj} questions to earn coins and knowledge. Pays a 25% bonus for {fruit}.',
+        takeQuizBtn: 'Take {subj} Quiz (20 min)',
+        sellBonusBtn: 'Sell {n} {fruit} at {price} coins each',
+        libTitle: 'STEM Library',
+        libDesc: 'Mixed Year 4 Mathematics & Science quizzes.',
+        libMixBtn: 'Take Mixed Year 4 Quiz (Math + Science)',
+        libSheetBtn: 'Manage Questions via Google Sheet',
+        sellAllBtn: 'Sell all harvest ({cnt} items, {tot} coins)',
+        schoolDesc: 'Level {lv} of 5. {cnt} Year 4 classmates are on campus.',
+        schoolNext: 'Next: {name} costs {cost} coins and {kp} knowledge. You have {coins} coins and {myKp} knowledge.',
+        schoolMax: 'Your school reached the top University level!',
+        upgradeBtn: 'Upgrade to {name}',
+        uniTitle: 'National University Unlocked!',
+        uniDesc: 'Congratulations {name}! You upgraded the Year 4 school all the way to a National University.',
+        keepPlaying: 'Keep playing',
+        missionHall: 'Mission Hall',
+        missionDescPlayer: 'Choose a mission to track on your HUD and earn extra coins & knowledge!',
+        missionDescDev: 'Choose a mission to test or create a new mission.',
+        choose: 'Choose', active: 'Active', createMissionBtn: '+ Create New Mission',
+        mapTitle: 'Island Map',
+        mapDesc: 'Buildings are labeled. The white dot is you. Paths and bridges connect every building.',
+        skinTitle: 'Customize Character Skin',
+        skinTone: 'Skin Tone', hairColor: 'Hair Color', outfitColor: 'Outfit Color',
+        hairStyle: 'Hair Style', shortHair: 'Short Hair', longHair: 'Long Hair',
+        hatLabel: 'Hat / Headgear', saveSkinBtn: 'Done & Save Skin', skinSaved: 'Character look saved!',
+        student: 'Student', streak: 'Streak',
+        workStep1: '✏️ Step 1: Show your math working to unlock choices',
+        workPlaceholder: 'Write your calculation or reason...',
+        unlockBtn: 'Unlock Choices 🔓',
+        workSealed: '🔒 Choices are sealed until you show your math steps.',
+        workEmpty: '✏️ Write your math working first before unlocking!',
+        workPartial: '✏️ Found {found} of {need} key steps. Add the missing step and try again.',
+        workAccepted: '✅ Working accepted! Pick your answer below.',
+        sealedLabel: 'Sealed 🔒',
+        correctMsg: 'Correct! +{gain} coins and +1 knowledge. {exp}',
+        wrongMsg: 'Not quite. The answer is {ans}. {exp}',
+        nextQBtn: 'Next Question (Enter)',
+        lateSleep: 'It got late. You head home and fall asleep.',
+        welcomeToast: 'Welcome, {name}! Use Hoe (1), Plant Seeds (3-4), Water (2), or visit buildings (E).',
+        startTitle: "Scholar's Acre — Year 4 Edition",
+        startDesc: 'Farm crops, complete missions, customize your character skin, and master Year 4 Malaysian Mathematics & Science!',
+        chooseLangLabel: 'Choose Language / Pilih Bahasa:',
+        enterNameLabel: 'Enter Your Name First:',
+        namePlaceholder: 'Type your name (e.g., Aisyah, Zarif)...',
+        continueBtn: 'Continue as {name} (Day {day}, Lv {lv})',
+        newGameBtn: 'Start New Game',
+        enterGameBtn: "Enter Scholar's Acre",
+        enterNameAlert: 'Please enter your name first!',
+        kMove: 'Move', kMoveV: 'WASD, arrows, or touch D-pad',
+        kFarm: 'Farm', kFarmV: 'Space / USE (1 Hoe, 2 Can, 3–4 Seeds)',
+        kBuild: 'Buildings', kBuildV: 'E / TALK near doors',
+        langChanged: 'Language switched to English.'
+      },
+      ms: {
+        day: 'Hari', coins: 'Syiling', knowledge: 'Pengetahuan', energy: 'Tenaga',
+        next: 'Seterusnya', maxLevel: 'Tahap Maksimum!', harvest: 'Hasil', noneYet: 'tiada lagi',
+        missions: 'Misi', skin: 'Watak', questions: 'Soalan', sheet: 'Helaian',
+        fullscreen: 'Skrin Penuh', exitFs: 'Keluar Skrin', use: 'GUNA', talk: 'CAKAP',
+        hoe: 'Cangkul', can: 'Penyiram', close: 'Tutup', leave: 'Keluar', back: 'Kembali', done: 'Selesai',
+        devBadge: '🛠 Mod Pembangun',
+        tooTired: 'Terlalu penat! Pergi ke Rumah Ladang dan tekan E untuk tidur.',
+        trackingMission: 'Misi dipilih: "{title}"',
+        missionComplete: '🎯 Misi Selesai: "{title}" (+{coins} syiling, +{kp} KP)!',
+        newDayRain: 'Hari {day}. Hari hujan, semua tanaman anda telah disiram.',
+        newDaySun: 'Hari {day}. Pagi yang segar. Siram tanaman anda!',
+        hoeOpenGrass: 'Cangkul hanya untuk kawasan rumput lapang.',
+        alreadyTilled: 'Tanah sudah digembur. Tukar ke benih (3-4) atau penyiram (2).',
+        onlyTillGrass: 'Anda hanya boleh mencangkul rumput.',
+        alreadyWatered: 'Sudah disiram hari ini.',
+        waterSoilOnly: 'Penyiram hanya digunakan pada tanah yang digembur.',
+        plantSoilOnly: 'Tanam benih di tanah yang digembur. Guna cangkul (1) dahulu.',
+        alreadyGrowing: 'Sudah ada tanaman di petak ini.',
+        noSeeds: 'Tiada benih {crop}. Beli lagi di Rumah Ladang.',
+        interactHint: 'Dekati bangunan atau rakan sekelas dan tekan E.',
+        classmate: 'Rakan Sekelas',
+        homeTitle: 'Rumah Ladang',
+        homeDesc: 'Selamat pulang, {name}! Hari {day}, {time}. Tidur untuk mula hari baharu.',
+        sleepBtn: 'Tidur hingga pagi',
+        seedShopBtn: 'Kedai Benih (Matematik & Sains)',
+        skinBtn: 'Ubah Suai Rupa Watak',
+        seedShopTitle: 'Kedai Benih',
+        seedShopDesc: 'Anda ada {coins} syiling. Cangkul rumput, tanam benih, dan siram setiap hari.',
+        seedRow: 'Benih {crop}, {cost} syiling (milik {own}, matang {grow} hari)',
+        buy1: 'Beli 1', buy5: 'Beli 5',
+        soldFor: 'Dijual pada harga {coins} syiling.',
+        subjDesc: 'Jawab soalan {subj} Tahun 4 untuk dapat syiling dan pengetahuan. Bonus 25% untuk {fruit}.',
+        takeQuizBtn: 'Jawab Kuiz {subj} (20 min)',
+        sellBonusBtn: 'Jual {n} {fruit} pada {price} syiling setiap satu',
+        libTitle: 'Perpustakaan STEM',
+        libDesc: 'Kuiz campuran Matematik & Sains Tahun 4.',
+        libMixBtn: 'Kuiz Campuran Tahun 4 (Matematik + Sains)',
+        libSheetBtn: 'Urus Soalan melalui Google Sheet',
+        sellAllBtn: 'Jual semua hasil ({cnt} unit, {tot} syiling)',
+        schoolDesc: 'Tahap {lv} daripada 5. Terdapat {cnt} rakan sekelas Tahun 4 di kampus.',
+        schoolNext: 'Seterusnya: {name} perlukan {cost} syiling dan {kp} pengetahuan. Anda ada {coins} syiling dan {myKp} pengetahuan.',
+        schoolMax: 'Sekolah anda telah mencapai tahap Universiti Kebangsaan!',
+        upgradeBtn: 'Naik Taraf ke {name}',
+        uniTitle: 'Universiti Kebangsaan Dibuka!',
+        uniDesc: 'Tahniah {name}! Anda berjaya menaik taraf sekolah Tahun 4 hingga ke peringkat Universiti Kebangsaan.',
+        keepPlaying: 'Teruskan bermain',
+        missionHall: 'Dewan Misi',
+        missionDescPlayer: 'Pilih satu misi untuk dipaparkan di skrin dan kumpul syiling & pengetahuan!',
+        missionDescDev: 'Pilih misi untuk diuji atau cipta misi baharu.',
+        choose: 'Pilih', active: 'Aktif', createMissionBtn: '+ Cipta Misi Baharu',
+        mapTitle: 'Peta Pulau',
+        mapDesc: 'Semua bangunan dilabelkan. Titik putih ialah anda. Laluan dan jambatan menghubungkan setiap bangunan.',
+        skinTitle: 'Ubah Suai Rupa Watak',
+        skinTone: 'Warna Kulit', hairColor: 'Warna Rambut', outfitColor: 'Warna Baju',
+        hairStyle: 'Gaya Rambut', shortHair: 'Rambut Pendek', longHair: 'Rambut Panjang',
+        hatLabel: 'Topi / Penutup Kepala', saveSkinBtn: 'Simpan Rupa Watak', skinSaved: 'Rupa watak disimpan!',
+        student: 'Murid', streak: 'Berturut-turut',
+        workStep1: '✏️ Langkah 1: Tulis jalan kerja matematik untuk buka pilihan jawapan',
+        workPlaceholder: 'Tulis pengiraan atau langkah kerja anda...',
+        unlockBtn: 'Buka Pilihan Jawapan 🔓',
+        workSealed: '🔒 Pilihan jawapan dikunci sehingga anda tulis langkah kerja matematik.',
+        workEmpty: '✏️ Sila tulis langkah kerja matematik dahulu sebelum membuka pilihan!',
+        workPartial: '✏️ Ditemui {found} daripada {need} langkah penting. Lengkapkan langkah kerja dan cuba lagi.',
+        workAccepted: '✅ Jalan kerja diterima! Pilih jawapan anda di bawah.',
+        sealedLabel: 'Dikunci 🔒',
+        correctMsg: 'Betul! +{gain} syiling dan +1 pengetahuan. {exp}',
+        wrongMsg: 'Kurang tepat. Jawapan sebenar ialah {ans}. {exp}',
+        nextQBtn: 'Soalan Seterusnya (Enter)',
+        lateSleep: 'Hari sudah lewat malam. Anda pulang ke rumah dan tidur.',
+        welcomeToast: 'Selamat datang, {name}! Guna Cangkul (1), Tanam Benih (3-4), Penyiram (2), atau masuk bangunan (E).',
+        startTitle: "Scholar's Acre — Edisi Tahun 4",
+        startDesc: 'Bercucuk tanam, selesaikan misi, ubah suai watak, dan kuasai Matematik & Sains Tahun 4 KSSR!',
+        chooseLangLabel: 'Pilih Bahasa / Choose Language:',
+        enterNameLabel: 'Masukkan Nama Anda Dahulu:',
+        namePlaceholder: 'Taip nama anda (cth: Aisyah, Zarif)...',
+        continueBtn: 'Sambung sebagai {name} (Hari {day}, Tahap {lv})',
+        newGameBtn: 'Mula Permainan Baharu',
+        enterGameBtn: "Masuk Scholar's Acre",
+        enterNameAlert: 'Sila masukkan nama anda dahulu!',
+        kMove: 'Gerak', kMoveV: 'WASD, anak panah, atau pad sentuh',
+        kFarm: 'Ladang', kFarmV: 'Space / GUNA (1 Cangkul, 2 Penyiram, 3–4 Benih)',
+        kBuild: 'Bangunan', kBuildV: 'E / CAKAP di pintu bangunan',
+        langChanged: 'Bahasa ditukar ke Bahasa Melayu.'
+      }
+    },
+    SUBJ: {
+      math: { name:{ en:'Year 4 Mathematics', ms:'Matematik Tahun 4' }, short:{ en:'Math', ms:'Matematik' }, crop:{ en:'Number Bean', ms:'Kacang Nombor' }, fruit:{ en:'Number Beans', ms:'Kacang Nombor' }, col:'#e8a33d', cost:10, price:24, grow:2 },
+      science: { name:{ en:'Year 4 Science', ms:'Sains Tahun 4' }, short:{ en:'Science', ms:'Sains' }, crop:{ en:'Science Sprout', ms:'Tunas Sains' }, fruit:{ en:'Science Sprouts', ms:'Tunas Sains' }, col:'#43c59e', cost:14, price:32, grow:3 }
+    },
+    ORDER: ['math', 'science'],
+    LEVELS: [
+      { name:{ en:'Sekolah Rendah (Year 4)', ms:'Sekolah Rendah (Tahun 4)' }, cost:0, kp:0 },
+      { name:{ en:'Village Academy', ms:'Akademi Desa' }, cost:120, kp:6 },
+      { name:{ en:'District STEM Hub', ms:'Hab STEM Daerah' }, cost:320, kp:16 },
+      { name:{ en:'State Science Center', ms:'Pusat Sains Negeri' }, cost:700, kp:32 },
+      { name:{ en:'National University', ms:'Universiti Kebangsaan' }, cost:1400, kp:60 }
     ],
-    bm: [
-      { q: "Bundarkan 43,782 kepada ribu yang terdekat.", options: ["43,000", "44,000", "43,800", "40,000"], answer: "44,000", explanation: "Digit ratus ialah 7 (5 atau lebih), jadi dibundarkan kepada 44,000." },
-      { q: "Apakah hasil tambah 64,250 + 18,900?", options: ["82,150", "83,150", "83,050", "73,150"], answer: "83,150", explanation: "64,250 + 18,900 = 83,150." },
-      { q: "Hitung nilai 3,420 × 6.", options: ["20,520", "18,520", "20,420", "21,520"], answer: "20,520", explanation: "3,420 × 6 = 20,520." }
-    ]
-  },
-  math_fractions: {
-    en: [
-      { q: "Convert 2 3/5 to an improper fraction.", options: ["13/5", "11/5", "10/5", "8/5"], answer: "13/5", explanation: "(2 × 5) + 3 = 13, so 13/5." },
-      { q: "Calculate 4.65 + 2.8.", options: ["7.45", "6.45", "4.93", "7.35"], answer: "7.45", explanation: "Align decimal points: 4.65 + 2.80 = 7.45." },
-      { q: "Write 75% as a fraction in simplest form.", options: ["3/4", "7/5", "1/4", "75/10"], answer: "3/4", explanation: "75/100 divided by 25 equals 3/4." }
+    BDEFS: [
+      { id:'home', name:{ en:'Farmhouse', ms:'Rumah Ladang' }, x:66, y:61, w:5, h:4, kind:'home', col:'#c9774a' },
+      { id:'school', name:{ en:'Year 4 School', ms:'Sekolah Tahun 4' }, x:68, y:36, w:7, h:5, kind:'school', col:'#c8483f' },
+      { id:'library', name:{ en:'STEM Library', ms:'Perpustakaan STEM' }, x:100, y:67, w:6, h:4, kind:'library', col:'#6c5aa8' },
+      { id:'science', name:{ en:'Science Lab', ms:'Makmal Sains' }, x:104, y:100, w:6, h:4, kind:'subject', subj:'science', col:'#2f9f86', rx:97 },
+      { id:'math', name:{ en:'Math Market', ms:'Pasar Matematik' }, x:26, y:70, w:6, h:4, kind:'subject', subj:'math', col:'#d68a1f' },
+      { id:'questboard', name:{ en:'Mission Hall', ms:'Dewan Misi' }, x:42, y:104, w:6, h:4, kind:'missions', col:'#3b82f6' }
     ],
-    bm: [
-      { q: "Tukarkan 2 3/5 kepada pecahan tak wajar.", options: ["13/5", "11/5", "10/5", "8/5"], answer: "13/5", explanation: "(2 × 5) + 3 = 13, maka 13/5." },
-      { q: "Hitung 4.65 + 2.8.", options: ["7.45", "6.45", "4.93", "7.35"], answer: "7.45", explanation: "Samakan titik perpuluhan: 4.65 + 2.80 = 7.45." },
-      { q: "Tulis 75% sebagai pecahan termudah.", options: ["3/4", "7/5", "1/4", "75/10"], answer: "3/4", explanation: "75/100 dibahagi dengan 25 ialah 3/4." }
-    ]
-  },
-  sci_life: {
-    en: [
-      { q: "Which organ pumps blood throughout the human body?", options: ["Heart", "Lungs", "Kidney", "Stomach"], answer: "Heart", explanation: "The heart pumps oxygen-rich blood to all parts of the body." },
-      { q: "What gas do plants absorb during photosynthesis?", options: ["Carbon dioxide", "Oxygen", "Nitrogen", "Helium"], answer: "Carbon dioxide", explanation: "Plants take in carbon dioxide and release oxygen during photosynthesis." },
-      { q: "Which animal breathes using gills?", options: ["Tilapia fish", "Frog", "Whale", "Crocodile"], answer: "Tilapia fish", explanation: "Fish use gills to absorb dissolved oxygen in water." }
+    FACTS: {
+      en: [
+        'Year 4 Math Tip: Check the digit to the right when rounding off numbers!',
+        'Year 4 Science Tip: Humans breathe in oxygen and breathe out carbon dioxide.',
+        'Year 4 Math Tip: Always solve multiplication and division before addition and subtraction.',
+        'Year 4 Science Tip: Plants make food through photosynthesis using sunlight, water, and carbon dioxide.',
+        'Year 4 Math Tip: 1 kilogram = 1,000 grams, and 1 liter = 1,000 milliliters.',
+        'Year 4 Science Tip: Earth rotates on its axis once every 24 hours, causing day and night.'
+      ],
+      ms: [
+        'Tip Matematik Tahun 4: Lihat digit di sebelah kanan apabila membundarkan nombor!',
+        'Tip Sains Tahun 4: Manusia menyedut oksigen dan menghembus karbon dioksida.',
+        'Tip Matematik Tahun 4: Selesaikan darab dan bahagi dahulu sebelum tambah dan tolak.',
+        'Tip Sains Tahun 4: Tumbuhan membuat makanan melalui fotosintesis menggunakan cahaya matahari, air, dan karbon dioksida.',
+        'Tip Matematik Tahun 4: 1 kilogram = 1,000 gram, dan 1 liter = 1,000 mililiter.',
+        'Tip Sains Tahun 4: Bumi berputar pada paksinya sekali setiap 24 jam, menyebabkan kejadian siang dan malam.'
+      ]
+    },
+    DEFAULT_BANK: {
+      math: [
+        { q:{ en:'Round off 43,782 to the nearest thousand.', ms:'Bundarkan 43,782 kepada ribu yang terdekat.' }, opts:{ en:['43,000','44,000','43,800','40,000'], ms:['43,000','44,000','43,800','40,000'] }, ans:{ en:'44,000', ms:'44,000' }, tip:{ en:'Tip: Check the hundreds digit (7) and write how you rounded it.', ms:'Tip: Semak digit ratus (7) dan tulis cara anda membundarkannya.' }, steps:[['hundred','ratus','7'],['up','naik','44000']], need:2, exp:{ en:'The hundreds digit is 7 (5 or more), so 43,782 rounds up to 44,000.', ms:'Digit ratus ialah 7 (5 atau lebih), maka 43,782 dibundarkan menjadi 44,000.' } },
+        { q:{ en:'Calculate: 36 ÷ 6 + 4 = ?', ms:'Hitung: 36 ÷ 6 + 4 = ?' }, opts:{ en:['10','6','14','40'], ms:['10','6','14','40'] }, ans:{ en:'10', ms:'10' }, tip:{ en:'Tip: Solve the division part first (36 ÷ 6 = 6), then add 4.', ms:'Tip: Selesaikan bahagi dahulu (36 ÷ 6 = 6), kemudian tambah 4.' }, steps:[['36/6','6+4'],['10']], need:2, exp:{ en:'Division comes before addition: 36 ÷ 6 = 6, then 6 + 4 = 10.', ms:'Operasi bahagi didahulukan sebelum tambah: 36 ÷ 6 = 6, kemudian 6 + 4 = 10.' } },
+        { q:{ en:'What is 64,250 + 18,900?', ms:'Berapakah 64,250 + 18,900?' }, opts:{ en:['83,150','82,150','83,050','73,150'], ms:['83,150','82,150','83,050','73,150'] }, ans:{ en:'83,150', ms:'83,150' }, tip:{ en:'Tip: Show the addition of 64250 + 18900 and your total.', ms:'Tip: Tunjukkan hasil tambah 64250 + 18900 dan jumlahnya.' }, steps:[['64250+18900','18900+64250'],['83150']], need:2, exp:{ en:'64,250 + 18,900 = 83,150.', ms:'64,250 + 18,900 = 83,150.' } },
+        { q:{ en:'Convert 2 3/5 into an improper fraction.', ms:'Tukarkan 2 3/5 kepada pecahan tak wajar.' }, opts:{ en:['13/5','11/5','10/5','8/5'], ms:['13/5','11/5','10/5','8/5'] }, ans:{ en:'13/5', ms:'13/5' }, tip:{ en:'Tip: Multiply whole number by denominator (2 × 5 = 10), then add numerator 3.', ms:'Tip: Darab nombor bulat dengan penyebut (2 × 5 = 10), kemudian tambah pengangka 3.' }, steps:[['2*5','10+3'],['13/5']], need:2, exp:{ en:'(2 × 5) + 3 = 13, so the improper fraction is 13/5.', ms:'(2 × 5) + 3 = 13, maka pecahan tak wajar ialah 13/5.' } },
+        { q:{ en:'Aisyah buys a book for RM 18.50 and pays with RM 50. What is her balance?', ms:'Aisyah membeli sebuah buku berharga RM 18.50 dan membayar dengan wang RM 50. Berapakah bakinya?' }, opts:{ en:['RM 31.50','RM 32.50','RM 21.50','RM 31.00'], ms:['RM 31.50','RM 32.50','RM 21.50','RM 31.00'] }, ans:{ en:'RM 31.50', ms:'RM 31.50' }, tip:{ en:'Tip: Subtract 50.00 − 18.50 to find the balance.', ms:'Tip: Tolak 50.00 − 18.50 untuk mencari baki wang.' }, steps:[['50-18.5','50.00-18.50'],['31.50','31.5']], need:2, exp:{ en:'RM 50.00 − RM 18.50 = RM 31.50.', ms:'RM 50.00 − RM 18.50 = RM 31.50.' } },
+        { q:{ en:'Convert 3:45 p.m. to the 24-hour system.', ms:'Tukarkan pukul 3:45 petang kepada sistem 24 jam.' }, opts:{ en:['1545 hours','0345 hours','1345 hours','1745 hours'], ms:['Jam 1545','Jam 0345','Jam 1345','Jam 1745'] }, ans:{ en:'1545 hours', ms:'Jam 1545' }, tip:{ en:'Tip: Add 12 hours to afternoon time (3 + 12 = 15).', ms:'Tip: Tambah 12 jam untuk waktu petang (3 + 12 = 15).' }, steps:[['3+12','12+3'],['1545']], need:2, exp:{ en:'Add 12 hours for p.m.: 3 + 12 = 15 → 1545 hours.', ms:'Tambah 12 jam untuk waktu petang: 3 + 12 = 15 → Jam 1545.' } },
+        { q:{ en:'Find the perimeter of a rectangle with length 8 cm and width 5 cm.', ms:'Cari perimeter sebuah segi empat tepat dengan panjang 8 cm dan lebar 5 cm.' }, opts:{ en:['26 cm','40 cm','13 cm','16 cm'], ms:['26 cm','40 cm','13 cm','16 cm'] }, ans:{ en:'26 cm', ms:'26 cm' }, tip:{ en:'Tip: Add all 4 sides: 8 + 5 + 8 + 5 or 2 × (8 + 5).', ms:'Tip: Tambah keempat-empat sisi: 8 + 5 + 8 + 5 atau 2 × (8 + 5).' }, steps:[['8+5','2*13','8+5+8+5'],['26']], need:2, exp:{ en:'Perimeter = 2 × (8 cm + 5 cm) = 26 cm.', ms:'Perimeter = 2 × (8 cm + 5 cm) = 26 cm.' } },
+        { q:{ en:'4 tickets to Zoo Negara cost RM 48. How much does 1 ticket cost?', ms:'4 keping tiket ke Zoo Negara berharga RM 48. Berapakah harga 1 keping tiket?' }, opts:{ en:['RM 12','RM 14','RM 16','RM 10'], ms:['RM 12','RM 14','RM 16','RM 10'] }, ans:{ en:'RM 12', ms:'RM 12' }, tip:{ en:'Tip: Divide total cost by 4 (48 ÷ 4).', ms:'Tip: Bahagikan jumlah harga dengan 4 (48 ÷ 4).' }, steps:[['48/4'],['12']], need:2, exp:{ en:'RM 48 ÷ 4 = RM 12 per ticket.', ms:'RM 48 ÷ 4 = RM 12 bagi sekeping tiket.' } }
+      ],
+      science: [
+        { q:{ en:'Which organ pumps blood throughout the human body?', ms:'Organ manakah yang mengepam darah ke seluruh badan manusia?' }, opts:{ en:['Heart','Lungs','Kidney','Stomach'], ms:['Jantung','Peparu','Ginjal','Perut'] }, ans:{ en:'Heart', ms:'Jantung' }, exp:{ en:'The heart pumps oxygen-rich blood to all parts of the human body.', ms:'Jantung mengepam darah beroksigen ke seluruh bahagian tubuh manusia.' } },
+        { q:{ en:'What gas do plants absorb during photosynthesis?', ms:'Apakah gas yang diserap oleh tumbuhan semasa proses fotosintesis?' }, opts:{ en:['Carbon dioxide','Oxygen','Nitrogen','Helium'], ms:['Karbon dioksida','Oksigen','Nitrogen','Helium'] }, ans:{ en:'Carbon dioxide', ms:'Karbon dioksida' }, exp:{ en:'Plants absorb carbon dioxide through stomata and release oxygen.', ms:'Tumbuhan menyerap karbon dioksida melalui liang stoma dan membebaskan oksigen.' } },
+        { q:{ en:'Which animal breathes using gills?', ms:'Haiwan manakah yang bernafas menggunakan insang?' }, opts:{ en:['Tilapia fish','Frog','Whale','Crocodile'], ms:['Ikan tilapia','Katak','Ikan paus','Buaya'] }, ans:{ en:'Tilapia fish', ms:'Ikan tilapia' }, exp:{ en:'Fish use gills to absorb dissolved oxygen in water.', ms:'Ikan menggunakan insang untuk menyerap oksigen terlarut di dalam air.' } },
+        { q:{ en:'Which part of a plant responds to sunlight (phototropism)?', ms:'Bahagian tumbuhan manakah yang bergerak balas terhadap cahaya matahari (fototropisme)?' }, opts:{ en:['Shoot and leaves','Roots','Seeds','Bark'], ms:['Pucuk dan daun','Akar','Biji benih','Kulit kayu'] }, ans:{ en:'Shoot and leaves', ms:'Pucuk dan daun' }, exp:{ en:'Plant shoots and leaves grow toward sunlight to carry out photosynthesis.', ms:'Pucuk dan daun tumbuhan tumbuh ke arah cahaya matahari untuk menjalankan fotosintesis.' } },
+        { q:{ en:'What causes day and night on Earth?', ms:'Apakah yang menyebabkan kejadian siang dan malam di Bumi?' }, opts:{ en:['Earth rotating on its axis','Earth revolving around the Sun','The Moon blocking the Sun','Clouds covering the sky'], ms:['Putaran Bumi pada paksinya','Peredaran Bumi mengelilingi Matahari','Bulan menghalang Matahari','Awan menutupi langit'] }, ans:{ en:'Earth rotating on its axis', ms:'Putaran Bumi pada paksinya' }, exp:{ en:'Earth completes one rotation on its axis every 24 hours, causing day and night.', ms:'Bumi melengkapkan satu putaran pada paksinya setiap 24 jam, menyebabkan siang dan malam.' } },
+        { q:{ en:'Which material allows all light to pass through it clearly?', ms:'Bahan manakah yang membenarkan semua cahaya menembusinya dengan jelas?' }, opts:{ en:['Transparent glass','Frosted glass','Wooden plank','Cardboard'], ms:['Kaca lutsinar','Kaca kabur','Papan kayu','Kadbod'] }, ans:{ en:'Transparent glass', ms:'Kaca lutsinar' }, exp:{ en:'Transparent materials allow almost all light to pass through clearly.', ms:'Bahan lutsinar membenarkan hampir semua cahaya melaluinya dengan jelas.' } },
+        { q:{ en:'Which simple machine is used on a flagpole to raise a flag?', ms:'Mesin ringkas manakah yang digunakan pada tiang bendera untuk menaikkan bendera?' }, opts:{ en:['Pulley','Lever','Wedge','Screw'], ms:['Takal','Tuas','Baji','Skru'] }, ans:{ en:'Pulley', ms:'Takal' }, exp:{ en:'A pulley uses a wheel and rope to lift loads like a flag easily.', ms:'Takal menggunakan roda dan tali untuk mengangkat beban seperti bendera dengan mudah.' } },
+        { q:{ en:'Which gas is released by humans during exhalation (breathing out)?', ms:'Gas manakah yang dibebaskan oleh manusia semasa menghembus nafas?' }, opts:{ en:['Carbon dioxide','Hydrogen','Helium','Argon'], ms:['Karbon dioksida','Hidrogen','Helium','Argon'] }, ans:{ en:'Carbon dioxide', ms:'Karbon dioksida' }, exp:{ en:'When we exhale, air leaves the lungs with more carbon dioxide.', ms:'Semasa menghembus nafas, udara yang keluar dari peparu mengandungi lebih banyak karbon dioksida.' } }
+      ]
+    },
+    SKIN_TONES: ['#f1c7a0','#e0ac7d','#c68642','#8d5524','#ffe0bd'],
+    HAIR_COLS: ['#2a1a10','#5a3a1c','#111118','#7a2b1c','#c9a64a','#3b5998'],
+    SHIRT_COLS: ['#3d7ed6','#16a34a','#dc2626','#9333ea','#eab308','#ec4899','#0d9488'],
+    HATS: [
+      { id:'cap', name:{ en:'Scholar Cap', ms:'Topi Sarjana' } },
+      { id:'straw', name:{ en:'Straw Hat', ms:'Topi Jerami' } },
+      { id:'songkok', name:{ en:'Songkok', ms:'Songkok' } },
+      { id:'crown', name:{ en:'Crown', ms:'Mahkota' } },
+      { id:'none', name:{ en:'No Hat', ms:'Tiada Topi' } }
     ],
-    bm: [
-      { q: "Organ manakah yang mengepam darah ke seluruh badan?", options: ["Jantung", "Peparu", "Ginjal", "Perut"], answer: "Jantung", explanation: "Jantung mengepam darah ke seluruh bahagian badan manusia." },
-      { q: "Gas apakah yang diserap tumbuhan semasa fotosintesis?", options: ["Karbon dioksida", "Oksigen", "Nitrogen", "Helium"], answer: "Karbon dioksida", explanation: "Tumbuhan menyerap karbon dioksida dan membebaskan oksigen." },
-      { q: "Haiwan manakah bernafas menggunakan insang?", options: ["Ikan tilapia", "Katak", "Ikan paus", "Buaya"], answer: "Ikan tilapia", explanation: "Ikan menggunakan insang untuk bernafas di dalam air." }
+    defaultSkin: () => ({ skin:'#f1c7a0', hair:'#2a1a10', shirt:'#3d7ed6', hat:'cap', style:'short' }),
+    defaultMissions: () => [
+      { id:'m1', title:{ en:'First Harvest', ms:'Tuaian Pertama' }, desc:{ en:'Harvest 2 crops from your farm.', ms:'Tuai 2 tanaman dari ladang anda.' }, type:'harvest', target:2, rewardCoins:40, rewardKp:2, done:false },
+      { id:'m2', title:{ en:'Year 4 Math Whiz', ms:'Jaguh Matematik Tahun 4' }, desc:{ en:'Answer 3 Year 4 Math questions correctly.', ms:'Jawab 3 soalan Matematik Tahun 4 dengan betul.' }, type:'math_ok', target:3, rewardCoins:60, rewardKp:4, done:false },
+      { id:'m3', title:{ en:'Young Scientist', ms:'Saintis Muda' }, desc:{ en:'Answer 3 Year 4 Science questions correctly.', ms:'Jawab 3 soalan Sains Tahun 4 dengan betul.' }, type:'sci_ok', target:3, rewardCoins:60, rewardKp:4, done:false }
     ]
-  },
-  math_money: {
-    en: [
-      { q: "Aisyah buys a book for RM 18.50 and pays with RM 50. What is her balance?", options: ["RM 31.50", "RM 32.50", "RM 21.50", "RM 31.00"], answer: "RM 31.50", explanation: "RM 50.00 - RM 18.50 = RM 31.50." },
-      { q: "Convert 3:45 p.m. to the 24-hour system.", options: ["1545 hours", "0345 hours", "1345 hours", "1745 hours"], answer: "1545 hours", explanation: "Add 12 hours to afternoon times: 3 + 12 = 15 → 1545 hours." },
-      { q: "4 tickets cost RM 48. How much does 1 ticket cost?", options: ["RM 12", "RM 14", "RM 16", "RM 10"], answer: "RM 12", explanation: "RM 48 ÷ 4 = RM 12." }
-    ],
-    bm: [
-      { q: "Aisyah membeli buku berharga RM 18.50 dan membayar RM 50. Berapakah bakinya?", options: ["RM 31.50", "RM 32.50", "RM 21.50", "RM 31.00"], answer: "RM 31.50", explanation: "RM 50.00 - RM 18.50 = RM 31.50." },
-      { q: "Tukarkan jam 3:45 petang kepada sistem 24 jam.", options: ["Jam 1545", "Jam 0345", "Jam 1345", "Jam 1745"], answer: "Jam 1545", explanation: "Tambah 12 jam untuk waktu petang: 3 + 12 = 15 → Jam 1545." },
-      { q: "4 tiket berharga RM 48. Berapakah harga 1 tiket?", options: ["RM 12", "RM 14", "RM 16", "RM 10"], answer: "RM 12", explanation: "RM 48 ÷ 4 = RM 12." }
-    ]
-  }
-};
+  };
+})();
