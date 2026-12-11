@@ -1,0 +1,1332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Scholar's Acre — Year 4 Math & Science</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{
+  --ink:#10262a; --panel:#183a40; --panel-2:#22505a; --line:#3a6a70;
+  --chalk:#f4efe0; --muted:#a5c4bd; --gold:#f4c24f; --leaf:#84cc7e; --bad:#e8715f; --sky:#7cc3e6;
+  --fd:'Pixelify Sans',ui-monospace,Menlo,monospace; --fb:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  width:100%;height:100%;height:100dvh;margin:0;padding:0;overflow:hidden;
+  overscroll-behavior:none;background:var(--ink);color:var(--chalk);
+  font-family:var(--fb);font-size:15px;line-height:1.4;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+#c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;background:#3f8fc4;touch-action:none}
+.panel{background:rgba(16,38,42,.92);border:2px solid var(--line);border-radius:6px;box-shadow:0 3px 0 #0a1a1d;padding:8px 10px}
+#stats{position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:max(12px,env(safe-area-inset-left,12px));width:min(230px,54vw);display:grid;gap:4px;font-size:13px;z-index:2}
+#stats .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#stats b{font-family:var(--fd);font-size:15px;font-weight:700}
+.lab{color:var(--muted);font-weight:700}
+.bar{height:8px;background:#0b1b1e;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:50%;background:var(--leaf)}
+#goal{color:var(--muted);font-size:11.5px;border-top:1px solid var(--line);padding-top:5px}
+#missionHud{color:var(--gold);font-size:12px;font-weight:800;border-top:1px solid var(--line);padding-top:4px;cursor:pointer}
+#topRight{position:fixed;top:max(12px,env(safe-area-inset-top,12px));right:max(12px,env(safe-area-inset-right,12px));display:grid;gap:6px;justify-items:end;z-index:2}
+#mini{padding:4px;cursor:pointer}
+#mm{display:block;width:min(126px,24vw);height:min(126px,24vw);image-rendering:pixelated}
+.topBtns{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:240px}
+.topBtn{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--chalk);background:rgba(16,38,42,.92);border:2px solid var(--line);border-radius:4px;padding:5px 8px;cursor:pointer;touch-action:manipulation}
+.topBtn:hover{border-color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(92vw,480px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;font-weight:700;z-index:3}
+#toast.on{opacity:1}
+#hotbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom,10px));transform:translateX(-50%);display:flex;gap:5px;padding:5px;z-index:2}
+.slot{width:clamp(44px,12vw,58px);height:clamp(48px,13vw,60px);background:var(--panel-2);border:2px solid var(--line);border-radius:4px;color:var(--chalk);font-family:var(--fb);cursor:pointer;display:grid;place-items:center;position:relative;padding:2px;touch-action:manipulation}
+.slot.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.slot .k{position:absolute;top:1px;left:4px;font-size:10px;color:var(--muted);font-weight:800}
+.slot .n{font-size:10.5px;font-weight:800;line-height:1.1;text-align:center}
+.slot .sw{width:17px;height:17px;border:2px solid #0b1b1e;border-radius:50%}
+.slot .c{position:absolute;bottom:1px;right:4px;font-size:11px;font-weight:800;color:var(--gold)}
+#touch{position:fixed;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom,0px));display:none;justify-content:space-between;align-items:flex-end;padding-inline:max(14px,env(safe-area-inset-left,14px));pointer-events:none;z-index:2}
+#touch.show{display:flex}
+#dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:3px;pointer-events:auto}
+#acts{display:grid;gap:8px;pointer-events:auto}
+.tb{background:rgba(24,58,64,.86);border:2px solid var(--line);border-radius:4px;color:var(--chalk);font-family:var(--fd);font-size:16px;touch-action:none}
+.tb.big{width:72px;height:56px}
+#modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,16,18,.68);padding:14px;z-index:5}
+#modal[hidden]{display:none}
+#card{width:min(95vw,520px);max-height:90dvh;overflow:auto;display:grid;gap:10px;padding:16px}
+#card h2{margin:0;font-family:var(--fd);font-size:22px;font-weight:700;text-wrap:balance}
+#card p{margin:0;color:var(--muted)}
+#card .q{color:var(--chalk);font-size:17px;font-weight:700}
+.btns{display:grid;gap:6px}
+.btn{font-family:var(--fb);font-weight:800;font-size:14.5px;color:var(--chalk);background:var(--panel-2);border:2px solid var(--line);border-radius:5px;padding:9px 12px;text-align:left;cursor:pointer;touch-action:manipulation}
+.btn:hover:not(:disabled){border-color:var(--gold)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.go{background:#2f7a4a;border-color:#5fbf80}
+.btn.ok{background:#2f7a4a;border-color:#84cc7e}
+.btn.no{background:#8a3b31;border-color:var(--bad)}
+.btn.sealed{border-style:dashed;border-color:rgba(244,194,79,.45);background:repeating-linear-gradient(135deg,rgba(244,194,79,.08) 0 10px,var(--panel-2) 10px 20px);color:#e6cf8b;opacity:1}
+.rowb{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.rowb .btn{padding:6px 10px;text-align:center}
+.tag{font-size:12px;font-weight:800;color:var(--gold)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px;color:var(--muted)}
+.keys b{color:var(--chalk)}
+#bigmap{width:min(84vw,520px);max-height:55dvh;object-fit:contain;image-rendering:pixelated;border:2px solid var(--line)}
+.inp, textarea.inp, select.inp{width:100%;font-family:var(--fb);font-size:15px;font-weight:600;color:var(--chalk);background:#0d2024;border:2px solid var(--line);border-radius:5px;padding:8px 10px;outline:none;user-select:text;-webkit-user-select:text}
+.inp:focus{border-color:var(--gold)}
+.workBox{background:#0e2226;border:1.5px dashed var(--sky);border-radius:6px;padding:10px;display:grid;gap:8px}
+.workBox.done{border-style:solid;border-color:var(--leaf)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.workBox.shake{animation:shake .3s ease;border-color:var(--bad)}
+.keypad{display:flex;flex-wrap:wrap;gap:5px}
+.kbtn{font-family:var(--fd);font-size:14px;font-weight:700;color:var(--chalk);background:var(--panel-2);border:1.5px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer}
+.kbtn:hover{border-color:var(--gold)}
+.skinGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.swatchRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.swBtn{width:28px;height:28px;border-radius:50%;border:2px solid #0b1b1e;cursor:pointer}
+.swBtn.on{outline:2px solid var(--gold);outline-offset:2px}
+.pillOpt{padding:5px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--panel-2);color:var(--chalk);font-weight:700;font-size:12.5px;cursor:pointer}
+.pillOpt.on{border-color:var(--gold);background:#2d6673}
+.mItem{background:#0e2226;border:1.5px solid var(--line);border-radius:5px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mItem.done{border-color:var(--leaf);opacity:.85}
+@media (max-height:520px){
+  #stats{font-size:11px;width:190px;padding:6px 8px}
+  #mm{width:84px;height:84px}
+  #dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}
+  .tb.big{width:64px;height:46px}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game world"></canvas>
+<div id="hud">
+  <div id="stats" class="panel">
+    <div class="row"><b id="sPlayer">Scholar</b><span id="sDayTime">Day 1 · 6:00 AM</span></div>
+    <div class="row"><span class="lab">Coins</span><b id="sCoins" style="color:var(--gold)">0</b></div>
+    <div class="row"><span class="lab">Knowledge</span><b id="sKp" style="color:var(--sky)">0</b></div>
+    <div><div class="row"><span class="lab">Energy</span><span id="sEn">100</span></div><div class="bar"><i id="enBar"></i></div></div>
+    <div id="goal"></div>
+    <div id="missionHud" title="Open Missions">🎯 Missions: 0/0</div>
+  </div>
+  <div id="topRight">
+    <div id="mini" class="panel" title="Open full map (M)"><canvas id="mm" width="140" height="140"></canvas></div>
+    <div class="topBtns">
+      <button id="btnSkin" class="topBtn" type="button">👕 Skin</button>
+      <button id="btnMissions" class="topBtn" type="button">🎯 Missions</button>
+      <button id="btnSheets" class="topBtn" type="button">📊 Sheet</button>
+      <button id="fsBtn" class="topBtn" type="button" title="Toggle Fullscreen (F)">Fullscreen</button>
+    </div>
+  </div>
+  <div id="toast" class="panel"></div>
+  <div id="hotbar" class="panel"></div>
+</div>
+<div id="touch">
+  <div id="dpad">
+    <span></span><button class="tb" data-d="up" aria-label="Up">&#9650;</button><span></span>
+    <button class="tb" data-d="left" aria-label="Left">&#9664;</button><span></span><button class="tb" data-d="right" aria-label="Right">&#9654;</button>
+    <span></span><button class="tb" data-d="down" aria-label="Down">&#9660;</button><span></span>
+  </div>
+  <div id="acts">
+    <button class="tb big" id="bUse">USE</button>
+    <button class="tb big" id="bTalk">TALK</button>
+  </div>
+</div>
+<div id="modal" hidden><div id="card" class="panel"></div></div>
+
+<script>
+(()=>{
+'use strict';
+const W=140,H=140,TS=32;
+const $=id=>document.getElementById(id);
+const cv=$('c'),cx=cv.getContext('2d');
+const T={GRASS:0,WATER:1,TREE:2,PATH:3,SAND:4,STONE:5,SOIL:6,BRIDGE:7};
+
+/* ---------- Fullscreen support ---------- */
+function isFS(){return!!(document.fullscreenElement||document.webkitFullscreenElement)}
+function updateFSBtn(){
+  const b=$('fsBtn');
+  if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled){b.style.display='none';return}
+  b.textContent=isFS()?'Exit FS':'Fullscreen';
+}
+async function toggleFS(){
+  try{
+    if(!isFS()){
+      const el=document.documentElement;
+      if(el.requestFullscreen)await el.requestFullscreen();
+      else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+    }else{
+      if(document.exitFullscreen)await document.exitFullscreen();
+      else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+    }
+  }catch(e){}
+  updateFSBtn();setTimeout(resize,60);
+}
+$('fsBtn').addEventListener('click',toggleFS);
+document.addEventListener('fullscreenchange',()=>{updateFSBtn();resize()});
+document.addEventListener('webkitfullscreenchange',()=>{updateFSBtn();resize()});
+updateFSBtn();
+
+/* ---------- Subjects: Year 4 Malaysia KSSR Mathematics & Science ONLY ---------- */
+const SUBJ={
+  math:{name:'Year 4 Mathematics',crop:'Number Bean',fruit:'Number Beans',col:'#e8a33d',cost:10,price:24,grow:2,unlock:1},
+  science:{name:'Year 4 Science',crop:'Science Sprout',fruit:'Science Sprouts',col:'#43c59e',cost:14,price:32,grow:3,unlock:1}
+};
+const ORDER=['math','science'];
+const LEVELS=[
+  {name:'Sekolah Rendah (Year 4)',cost:0,kp:0},
+  {name:'Village Academy',cost:120,kp:6},
+  {name:'District STEM Hub',cost:320,kp:16},
+  {name:'State Science Center',cost:700,kp:32},
+  {name:'National University',cost:1400,kp:60}
+];
+const BDEFS=[
+  {id:'home',name:'Farmhouse',x:66,y:61,w:5,h:4,kind:'home',col:'#c9774a'},
+  {id:'school',name:'Year 4 School',x:68,y:36,w:7,h:5,kind:'school',col:'#c8483f'},
+  {id:'library',name:'STEM Library',x:100,y:67,w:6,h:4,kind:'library',col:'#6c5aa8'},
+  {id:'science',name:'Science Lab',x:104,y:100,w:6,h:4,kind:'subject',subj:'science',col:'#2f9f86',rx:97},
+  {id:'math',name:'Math Market',x:26,y:70,w:6,h:4,kind:'subject',subj:'math',col:'#d68a1f'},
+  {id:'questboard',name:'Mission Hall',x:42,y:104,w:6,h:4,kind:'missions',col:'#3b82f6'}
+];
+const FACTS=[
+  'Year 4 Math Tip: Check the digit to the right when rounding off numbers!',
+  'Year 4 Science Tip: Humans breathe in oxygen and breathe out carbon dioxide.',
+  'Year 4 Math Tip: Always solve multiplication and division before addition and subtraction.',
+  'Year 4 Science Tip: Plants make their own food through photosynthesis using sunlight, water, and carbon dioxide.',
+  'Year 4 Math Tip: 1 kilogram = 1,000 grams, and 1 liter = 1,000 milliliters.',
+  'Year 4 Science Tip: Earth rotates on its axis once every 24 hours, causing day and night.'
+];
+
+/* ---------- Year 4 Malaysian KSSR Question Bank (Math & Science) ---------- */
+/* Math questions include working steps & need (from index claude.html mechanism). */
+const DEFAULT_BANK={
+  math:[
+    {
+      q:'Round off 43,782 to the nearest thousand.',
+      opts:['43,000','44,000','43,800','40,000'],
+      ans:'44,000',
+      tip:'Tip: Check the hundreds digit (7) and write how you rounded it.',
+      steps:[['hundred','7'],['up','44000']],
+      need:2,
+      exp:'The hundreds digit is 7 (5 or more), so 43,782 rounds up to 44,000.'
+    },
+    {
+      q:'Calculate: 36 ÷ 6 + 4 = ?',
+      opts:['10','6','14','40'],
+      ans:'10',
+      tip:'Tip: Solve the division part first (36 ÷ 6 = 6), then add 4.',
+      steps:[['36/6','6+4'],['10']],
+      need:2,
+      exp:'Division comes before addition: 36 ÷ 6 = 6, then 6 + 4 = 10.'
+    },
+    {
+      q:'What is 64,250 + 18,900?',
+      opts:['83,150','82,150','83,050','73,150'],
+      ans:'83,150',
+      tip:'Tip: Show the addition of 64250 + 18900 and your total.',
+      steps:[['64250+18900','18900+64250'],['83150']],
+      need:2,
+      exp:'64,250 + 18,900 = 83,150.'
+    },
+    {
+      q:'Convert 2 3/5 into an improper fraction.',
+      opts:['13/5','11/5','10/5','8/5'],
+      ans:'13/5',
+      tip:'Tip: Multiply whole number by denominator (2 × 5 = 10), then add numerator 3.',
+      steps:[['2*5','10+3'],['13/5']],
+      need:2,
+      exp:'(2 × 5) + 3 = 13, so the improper fraction is 13/5.'
+    },
+    {
+      q:'Aisyah buys a book for RM 18.50 and pays with RM 50. What is her balance?',
+      opts:['RM 31.50','RM 32.50','RM 21.50','RM 31.00'],
+      ans:'RM 31.50',
+      tip:'Tip: Subtract 50.00 − 18.50 to find the balance.',
+      steps:[['50-18.5','50.00-18.50'],['31.50','31.5']],
+      need:2,
+      exp:'RM 50.00 − RM 18.50 = RM 31.50.'
+    },
+    {
+      q:'Convert 3:45 p.m. to the 24-hour system.',
+      opts:['1545 hours','0345 hours','1345 hours','1745 hours'],
+      ans:'1545 hours',
+      tip:'Tip: Add 12 hours to afternoon time (3 + 12 = 15).',
+      steps:[['3+12','12+3'],['1545']],
+      need:2,
+      exp:'Add 12 hours for p.m.: 3 + 12 = 15 → 1545 hours.'
+    },
+    {
+      q:'Find the perimeter of a rectangle with length 8 cm and width 5 cm.',
+      opts:['26 cm','40 cm','13 cm','16 cm'],
+      ans:'26 cm',
+      tip:'Tip: Add all 4 sides: 8 + 5 + 8 + 5 or 2 × (8 + 5).',
+      steps:[['8+5','2*13','8+5+8+5'],['26']],
+      need:2,
+      exp:'Perimeter = 2 × (8 cm + 5 cm) = 26 cm.'
+    },
+    {
+      q:'4 tickets to Zoo Negara cost RM 48. How much does 1 ticket cost?',
+      opts:['RM 12','RM 14','RM 16','RM 10'],
+      ans:'RM 12',
+      tip:'Tip: Divide total cost by 4 (48 ÷ 4).',
+      steps:[['48/4'],['12']],
+      need:2,
+      exp:'RM 48 ÷ 4 = RM 12 per ticket.'
+    }
+  ],
+  science:[
+    {
+      q:'Which organ pumps blood throughout the human body?',
+      opts:['Heart','Lungs','Kidney','Stomach'],
+      ans:'Heart',
+      exp:'The heart pumps oxygen-rich blood to all parts of the human body.'
+    },
+    {
+      q:'What gas do plants absorb during photosynthesis?',
+      opts:['Carbon dioxide','Oxygen','Nitrogen','Helium'],
+      ans:'Carbon dioxide',
+      exp:'Plants absorb carbon dioxide through stomata and release oxygen.'
+    },
+    {
+      q:'Which animal breathes using gills?',
+      opts:['Tilapia fish','Frog','Whale','Crocodile'],
+      ans:'Tilapia fish',
+      exp:'Fish use gills to absorb dissolved oxygen in water.'
+    },
+    {
+      q:'Which part of a plant responds to sunlight (phototropism)?',
+      opts:['Shoot and leaves','Roots','Seeds','Bark'],
+      ans:'Shoot and leaves',
+      exp:'Plant shoots and leaves grow toward sunlight to carry out photosynthesis.'
+    },
+    {
+      q:'What causes day and night on Earth?',
+      opts:['Earth rotating on its axis','Earth revolving around the Sun','The Moon blocking the Sun','Clouds covering the sky'],
+      ans:'Earth rotating on its axis',
+      exp:'Earth completes one rotation on its axis every 24 hours, causing day and night.'
+    },
+    {
+      q:'Which material allows all light to pass through it clearly?',
+      opts:['Transparent glass','Frosted glass','Wooden plank','Cardboard'],
+      ans:'Transparent glass',
+      exp:'Transparent materials allow almost all light to pass through clearly.'
+    },
+    {
+      q:'Which simple machine is used on a flagpole to raise a flag?',
+      opts:['Pulley','Lever','Wedge','Screw'],
+      ans:'Pulley',
+      exp:'A pulley uses a wheel and rope to lift loads like a flag easily.'
+    },
+    {
+      q:'Which gas is released by humans during exhalation (breathing out)?',
+      opts:['Carbon dioxide','Hydrogen','Helium','Argon'],
+      ans:'Carbon dioxide',
+      exp:'When we exhale, air leaves the lungs with more carbon dioxide.'
+    }
+  ]
+};
+let BANK=JSON.parse(JSON.stringify(DEFAULT_BANK));
+
+/* ---------- Skin Customization Presets ---------- */
+const SKIN_TONES=['#f1c7a0','#e0ac7d','#c68642','#8d5524','#ffe0bd'];
+const HAIR_COLS=['#2a1a10','#5a3a1c','#111118','#7a2b1c','#c9a64a','#3b5998'];
+const SHIRT_COLS=['#3d7ed6','#16a34a','#dc2626','#9333ea','#eab308','#ec4899','#0d9488'];
+const HATS=[
+  {id:'cap',name:'Scholar Cap'},
+  {id:'straw',name:'Straw Hat'},
+  {id:'songkok',name:'Songkok'},
+  {id:'crown',name:'Crown'},
+  {id:'none',name:'No Hat'}
+];
+const defaultSkin=()=>({skin:'#f1c7a0',hair:'#2a1a10',shirt:'#3d7ed6',hat:'cap',style:'short'});
+
+/* ---------- Missions System (Built-in + Custom Creator) ---------- */
+const defaultMissions=()=>[
+  {id:'m1',title:'First Harvest',desc:'Harvest 2 crops from your farm.',type:'harvest',target:2,rewardCoins:40,rewardKp:2,done:false},
+  {id:'m2',title:'Year 4 Math Whiz',desc:'Answer 3 Year 4 Math questions correctly.',type:'math_ok',target:3,rewardCoins:60,rewardKp:4,done:false},
+  {id:'m3',title:'Young Scientist',desc:'Answer 3 Year 4 Science questions correctly.',type:'sci_ok',target:3,rewardCoins:60,rewardKp:4,done:false}
+];
+
+/* ---------- World generation ---------- */
+function hash(x,y,s){let h=(x*374761393+y*668265263+s*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+function vnoise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  const a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y,s){return vnoise(x,y,s)*.55+vnoise(x*2,y*2,s+1)*.3+vnoise(x*4,y*4,s+2)*.15}
+
+const tiles=new Uint8Array(W*H), deco=new Uint8Array(W*H), occ=new Uint8Array(W*H), wet=new Uint8Array(W*H);
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const k=y*W+x, d=Math.hypot(x-70,y-72)/72;
+  const e=fbm(x*.07,y*.07,7)-Math.pow(d,3)*.55+.12, m=fbm(x*.09+50,y*.09+50,11);
+  let t=T.GRASS;
+  if(e<.30)t=T.WATER; else if(e<.345)t=T.SAND; else if(e>.72)t=T.STONE;
+  else if(m>.55&&hash(x,y,3)<.6)t=T.TREE;
+  else if(hash(x,y,5)<.035)deco[k]=1+((hash(x,y,6)*4)|0);
+  tiles[k]=t;
+}
+const BLD=BDEFS.map((b,i)=>({...b,i,dx:b.x+(b.w>>1),dy:b.y+b.h}));
+function setGrass(x,y){if(x<0||y<0||x>=W||y>=H)return;const k=y*W+x;tiles[k]=T.GRASS;deco[k]=0}
+for(let y=64;y<=86;y++)for(let x=54;x<=84;x++)setGrass(x,y);
+for(const b of BLD){
+  for(let y=b.y-2;y<=b.y+b.h+2;y++)for(let x=b.x-3;x<=b.x+b.w+2;x++)setGrass(x,y);
+  for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)occ[y*W+x]=b.i+1;
+}
+function carve(x,y){if(x<0||y<0||x>=W||y>=H)return;const k=y*W+x;if(occ[k])return;tiles[k]=tiles[k]===T.WATER?T.BRIDGE:T.PATH;deco[k]=0}
+function carveH(y,x0,x1){for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++){carve(x,y);carve(x,y+1)}}
+function carveV(x,y0,y1){for(let y=Math.min(y0,y1);y<=Math.max(y0,y1);y++){carve(x,y);carve(x+1,y)}}
+const HUBX=68,HUBY=66;
+carveV(HUBX,65,HUBY+1);
+for(const b of BLD){
+  if(b.id==='home')continue;
+  if(b.y<HUBY-2){carveH(HUBY,HUBX,b.dx);carveV(b.dx,b.dy,HUBY)}
+  else{const c=b.rx||b.x-3;carveH(HUBY,HUBX,c);carveV(c,HUBY,b.dy);carveH(b.dy,c,b.dx)}
+}
+
+/* ---------- State ---------- */
+const defaults=()=>({
+  playerName:'',
+  skin:defaultSkin(),
+  sheetUrl:'',
+  day:1,min:360,coins:30,kp:0,level:1,energy:100,
+  seeds:{math:4,science:4},
+  fruits:{math:0,science:0},
+  crops:{},tool:0,px:(HUBX+.5)*TS,py:68.5*TS,dir:'d',streak:0,rain:false,
+  prog:{harvest:0,math_ok:0,sci_ok:0,water:0},
+  missions:defaultMissions()
+});
+let S=defaults();
+const maxEn=()=>80+S.level*20;
+const KEY='scholars-acre-y4-v1';
+const DV={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+const NPCS=[],FX=[];
+let started=false,modalOpen=false,keyHook=null,useHeld=false,useCd=0,nearB=null,fade=0,hudT=0,saveT=0;
+const down=new Set(),tdir={up:0,down:0,left:0,right:0};
+const cam={x:0,y:0};
+
+/* ---------- Utilities ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fmtTime(){const h=Math.floor(S.min/60),m=Math.floor(S.min%60),ap=h>=12&&h<24?'PM':'AM';const hh=h%12===0?12:h%12;return hh+':'+String(m).padStart(2,'0')+' '+ap}
+let ac=null;
+function beep(f,d=.08,type='square',v=.025){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}}
+let tt=0;
+function toast(m,ms=3000){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)}
+function fx(x,y,txt,col){FX.push({x,y,t:1.3,txt,col:col||'#fff'})}
+function stageOf(c){const g=SUBJ[c.s].grow;return c.p>=g?3:c.p>=g*.66?2:c.p>0?1:0}
+function spend(n){if(S.energy<n){toast('Too tired! Stand by the farmhouse and press E to sleep.');return false}S.energy-=n;return true}
+
+/* ---------- Mission Progress Checker ---------- */
+function checkMissions(){
+  let completedNow=false;
+  for(const m of S.missions){
+    if(m.done)continue;
+    const cur=S.prog[m.type]||0;
+    if(cur>=m.target){
+      m.done=true;
+      S.coins+=m.rewardCoins;
+      S.kp+=m.rewardKp;
+      completedNow=true;
+      beep(660,.1);setTimeout(()=>beep(880,.15),100);
+      toast(`🎯 Mission Complete: "${m.title}" (+${m.rewardCoins} coins, +${m.rewardKp} KP)!`,4200);
+    }
+  }
+  if(completedNow){save();refresh();}
+}
+
+/* ---------- HUD ---------- */
+function buildHotbar(){
+  const hb=$('hotbar');hb.innerHTML='';
+  for(let i=0;i<4;i++){
+    const b=document.createElement('button');b.className='slot';b.type='button';
+    if(i===0){b.title='Hoe (1): tills grass into soil';b.innerHTML='<span class="k">1</span><span class="n">Hoe</span>'}
+    else if(i===1){b.title='Watering Can (2)';b.innerHTML='<span class="k">2</span><span class="n">Can</span>'}
+    else{
+      const s=ORDER[i-2];
+      b.title=SUBJ[s].crop+' seeds ('+(i+1)+')';
+      b.innerHTML='<span class="k">'+(i+1)+'</span><span class="sw" style="background:'+SUBJ[s].col+'"></span><span class="c"></span>';
+    }
+    b.addEventListener('click',()=>selectSlot(i));
+    hb.appendChild(b);
+  }
+}
+function selectSlot(i){
+  if(i<0||i>3)return;
+  S.tool=i;refresh();
+}
+function refresh(){
+  const me=maxEn();
+  $('sPlayer').textContent=S.playerName||'Scholar';
+  $('sDayTime').textContent='Day '+S.day+' · '+fmtTime();
+  $('sCoins').textContent=Math.floor(S.coins);
+  $('sKp').textContent=S.kp;
+  $('sEn').textContent=Math.ceil(S.energy)+'/'+me;
+  $('enBar').style.width=Math.max(0,100*S.energy/me)+'%';
+  $('enBar').style.background=S.energy/me<.25?'var(--bad)':'var(--leaf)';
+  const N=LEVELS[S.level];
+  const fr=ORDER.filter(s=>S.fruits[s]>0).map(s=>SUBJ[s].name.replace('Year 4 ','')+' '+S.fruits[s]).join(' · ')||'none yet';
+  $('goal').innerHTML=LEVELS[S.level-1].name+' (Lv '+S.level+'/5)<br>'+(N?'Next: '+N.cost+' coins, '+N.kp+' KP':'Max Level!')+'<br>Harvest: '+fr;
+  const doneCnt=S.missions.filter(m=>m.done).length;
+  $('missionHud').textContent=`🎯 Missions: ${doneCnt}/${S.missions.length} (Click to manage)`;
+  [...$('hotbar').children].forEach((b,i)=>{
+    b.classList.toggle('on',i===S.tool);
+    if(i>=2){const s=ORDER[i-2];b.querySelector('.c').textContent=S.seeds[s]}
+  });
+}
+
+/* ---------- Modal ---------- */
+function openModal(html,btns,opts){
+  opts=opts||{};
+  const c=$('card');c.innerHTML=html;
+  const wrap=document.createElement('div');wrap.className='btns';
+  const mk=b=>{const e=document.createElement('button');e.type='button';e.className='btn '+(b.cls||'');e.textContent=b.t;e.disabled=!!b.off;e.addEventListener('click',b.fn);return e};
+  (btns||[]).forEach(b=>{
+    if(b.row){const r=document.createElement('div');r.className='rowb';const l=document.createElement('span');l.style.cssText='flex:1;font-size:13px';l.textContent=b.row.label;r.appendChild(l);b.row.btns.forEach(x=>r.appendChild(mk(x)));wrap.appendChild(r)}
+    else wrap.appendChild(mk(b));
+  });
+  c.appendChild(wrap);
+  $('modal').hidden=false;modalOpen=true;keyHook=opts.key||null;
+  down.clear();useHeld=false;
+  const first=wrap.querySelector('button:not(:disabled)');if(first&&!opts.noFocus)first.focus({preventScroll:true});
+}
+function closeModal(){
+  if(!started&&!S.playerName.trim())return; // Must enter name before playing
+  $('modal').hidden=true;modalOpen=false;keyHook=null;down.clear();
+}
+
+/* ---------- Day cycle, saving ---------- */
+function newDay(forced){
+  for(const k in S.crops){const c=S.crops[k];if(wet[k]&&c.p<SUBJ[c.s].grow)c.p++}
+  wet.fill(0);
+  S.day++;S.min=360;S.streak=0;S.rain=Math.random()<.2;
+  S.energy=maxEn()*(forced?.65:1);
+  if(S.rain)for(const k in S.crops)wet[k]=1;
+  S.px=(HUBX+.5)*TS;S.py=68.5*TS;S.dir='d';
+  fade=1.4;save();refresh();
+  toast('Day '+S.day+'. '+(S.rain?'It is raining, so your crops are watered.':'A fresh morning. Water your crops!'),3600);
+}
+function save(){
+  try{
+    const soil=[];for(let i=0;i<tiles.length;i++)if(tiles[i]===T.SOIL)soil.push(i);
+    localStorage.setItem(KEY,JSON.stringify({S,soil,customBank:BANK}));
+  }catch(e){}
+}
+function loadSave(){
+  try{const raw=localStorage.getItem(KEY);if(!raw)return null;const d=JSON.parse(raw);return d&&d.S?d:null}catch(e){return null}
+}
+function applySave(d){
+  S=Object.assign(defaults(),d.S);
+  S.seeds=Object.assign(defaults().seeds,d.S.seeds);
+  S.fruits=Object.assign(defaults().fruits,d.S.fruits);
+  S.skin=Object.assign(defaultSkin(),d.S.skin);
+  S.prog=Object.assign(defaults().prog,d.S.prog);
+  if(Array.isArray(d.S.missions))S.missions=d.S.missions;
+  if(d.customBank){BANK=d.customBank;}
+  (d.soil||[]).forEach(i=>{if(tiles[i]===T.GRASS)tiles[i]=T.SOIL});
+  if(S.rain)for(const k in S.crops)wet[k]=1;
+}
+
+/* ---------- Collision & movement ---------- */
+function blockedTile(tx,ty){
+  if(tx<0||ty<0||tx>=W||ty>=H)return true;
+  const k=ty*W+tx,t=tiles[k];
+  return t===T.WATER||t===T.TREE||t===T.STONE||occ[k]>0;
+}
+const blockedPx=(x,y)=>blockedTile(Math.floor(x/TS),Math.floor(y/TS));
+function canStand(x,y){const r=8;return!(blockedPx(x-r,y-4)||blockedPx(x+r,y-4)||blockedPx(x-r,y+6)||blockedPx(x+r,y+6))}
+function target(){const d=DV[S.dir];return[Math.floor(S.px/TS)+d[0],Math.floor((S.py-2)/TS)+d[1]]}
+
+/* ---------- Farming ---------- */
+function useTool(){
+  if(modalOpen||!started)return;
+  const[tx,ty]=target();
+  if(tx<0||ty<0||tx>=W||ty>=H)return;
+  const k=ty*W+tx,c=S.crops[k],t=tiles[k],cxp=(tx+.5)*TS,cyp=ty*TS;
+  if(c&&stageOf(c)===3){
+    if(!spend(1))return;
+    S.fruits[c.s]++;S.kp++;delete S.crops[k];
+    S.prog.harvest=(S.prog.harvest||0)+1;
+    fx(cxp,cyp,'+1 '+SUBJ[c.s].crop,SUBJ[c.s].col);beep(700,.1);
+    checkMissions();refresh();return;
+  }
+  if(S.tool===0){
+    if(occ[k]){toast('The hoe is for open grass.');return}
+    if(t===T.GRASS){if(!spend(3))return;tiles[k]=T.SOIL;deco[k]=0;beep(180,.06,'triangle');refresh()}
+    else if(t===T.SOIL)toast('Already tilled. Switch to seeds (3-4) or the can (2).');
+    else toast('You can only till grass.');
+  }else if(S.tool===1){
+    if(t===T.SOIL){
+      if(wet[k]){toast('Already watered today.');return}
+      if(!spend(1.5))return;
+      wet[k]=1;S.prog.water=(S.prog.water||0)+1;beep(300,.07,'sine',.04);
+      checkMissions();refresh();
+    }
+    else toast('Water works on tilled soil.');
+  }else{
+    const s=ORDER[S.tool-2];
+    if(!s)return;
+    if(t!==T.SOIL){toast('Plant seeds on tilled soil. Use the hoe (1) on grass first.');return}
+    if(c){toast('Something is already growing here.');return}
+    if(S.seeds[s]<=0){toast('No '+SUBJ[s].crop+' seeds. Buy more in the farmhouse.');return}
+    if(!spend(1))return;
+    S.seeds[s]--;S.crops[k]={s:s,p:0};beep(420,.06,'triangle');refresh();
+  }
+}
+
+/* ---------- Buildings & menus ---------- */
+function nearBuilding(){
+  let best=null,bd=1e9;
+  for(const b of BLD){
+    const x0=b.x*TS,y0=b.y*TS,x1=(b.x+b.w)*TS,y1=(b.y+b.h)*TS;
+    const qx=Math.max(x0,Math.min(S.px,x1)),qy=Math.max(y0,Math.min(S.py,y1));
+    const d=Math.hypot(S.px-qx,S.py-qy);
+    if(d<TS*1.7&&d<bd){bd=d;best=b}
+  }
+  return best;
+}
+function interact(){
+  if(!started||modalOpen)return;
+  const b=nearBuilding();
+  if(b){beep(500,.06);openBuilding(b);return}
+  for(const n of NPCS){if(Math.hypot(n.x-S.px,n.y-S.py)<TS*1.6){
+    let m='Classmate: '+FACTS[Math.random()*FACTS.length|0];
+    if(Math.random()<.2){S.coins+=3;m+=' (+3 coins)';refresh()}
+    toast(m,4200);return}}
+  toast('Walk up to a building or a student and press E.');
+}
+function openBuilding(b){
+  if(b.kind==='home')openHome();
+  else if(b.kind==='school')openSchool();
+  else if(b.kind==='library')openLibrary();
+  else if(b.kind==='missions')openMissionBoard();
+  else openSubject(b);
+}
+function openHome(){
+  openModal('<h2>Farmhouse</h2><p>Welcome home, <b style="color:var(--chalk)">'+escapeHtml(S.playerName)+'</b>! Day '+S.day+', '+fmtTime()+'. Sleep to start a new day.</p>',[
+    {t:'Sleep until morning',cls:'go',fn:()=>{closeModal();newDay(false)}},
+    {t:'Seed shop (Math & Science)',fn:openShop},
+    {t:'Customize Character Skin',fn:openSkinModal},
+    {t:'Leave',fn:closeModal}]);
+}
+function buy(s,n){const c=SUBJ[s].cost*n;if(S.coins<c)return;S.coins-=c;S.seeds[s]+=n;beep(520);refresh();openShop()}
+function openShop(){
+  const rows=ORDER.map(s=>{const d=SUBJ[s];
+    return{row:{label:d.crop+' seed, '+d.cost+' coins (own '+S.seeds[s]+', grows in '+d.grow+' days)',btns:[
+      {t:'Buy 1',off:S.coins<d.cost,fn:()=>buy(s,1)},{t:'Buy 5',off:S.coins<d.cost*5,fn:()=>buy(s,5)}]}}});
+  openModal('<h2>Seed Shop</h2><p>You have <b style="color:var(--gold)">'+Math.floor(S.coins)+' coins</b>. Till grass, plant seeds, and water daily.</p>',
+    rows.concat([{t:'Back',fn:openHome}]),{noFocus:true});
+}
+function sellAll(mult,only){
+  let total=0;
+  for(const s of ORDER){if(only&&s!==only)continue;total+=Math.round(S.fruits[s]*SUBJ[s].price*mult);S.fruits[s]=0}
+  S.coins+=total;beep(880,.12);refresh();return total;
+}
+function openSubject(b){
+  const s=SUBJ[b.subj],n=S.fruits[b.subj],price=Math.round(s.price*1.25);
+  openModal('<h2>'+b.name+'</h2><p>Answer Year 4 '+s.name.replace('Year 4 ','')+' questions to earn coins and knowledge. Pays a 25% bonus for '+s.fruit.toLowerCase()+'.</p>',[
+    {t:'Take '+s.name+' Quiz (20 min)',cls:'go',fn:()=>startQuiz(b.subj)},
+    {t:'Sell '+n+' '+s.fruit+' at '+price+' coins each',off:n<1,fn:()=>{const g=sellAll(1.25,b.subj);toast('Sold for '+g+' coins.');openSubject(b)}},
+    {t:'Leave',fn:closeModal}]);
+}
+function openLibrary(){
+  const tot=ORDER.reduce((a,s)=>a+S.fruits[s]*SUBJ[s].price,0),cnt=ORDER.reduce((a,s)=>a+S.fruits[s],0);
+  openModal('<h2>STEM Library</h2><p>Mixed Year 4 Mathematics & Science quizzes, plus Google Sheets question sync.</p>',[
+    {t:'Take Mixed Year 4 Quiz (Math + Science)',cls:'go',fn:()=>startQuiz('mix')},
+    {t:'Manage Questions via Google Sheet',fn:openSheetsModal},
+    {t:'Sell all harvest ('+cnt+' items, '+tot+' coins)',off:cnt<1,fn:()=>{const g=sellAll(1,null);toast('Sold for '+g+' coins.');openLibrary()}},
+    {t:'Leave',fn:closeModal}]);
+}
+function openSchool(){
+  const L=LEVELS[S.level-1],N=LEVELS[S.level];
+  let html='<h2>'+L.name+'</h2><p>Level '+S.level+' of 5. '+NPCS.length+' Year 4 classmates are on campus.</p>';
+  const btns=[];
+  if(N){
+    html+='<p>Next: <b style="color:var(--chalk)">'+N.name+'</b> costs '+N.cost+' coins and '+N.kp+' knowledge. You have '+Math.floor(S.coins)+' coins and '+S.kp+' knowledge.</p>';
+    btns.push({t:'Upgrade to '+N.name,cls:'go',off:S.coins<N.cost||S.kp<N.kp,fn:upgrade});
+  }else html+='<p>Your school reached the top University level!</p>';
+  btns.push({t:'Leave',fn:closeModal});
+  openModal(html,btns);
+}
+function upgrade(){
+  const N=LEVELS[S.level];if(!N||S.coins<N.cost||S.kp<N.kp)return;
+  S.coins-=N.cost;S.level++;S.energy=Math.min(maxEn(),S.energy+20);
+  spawnStudents();beep(660,.15);setTimeout(()=>beep(880,.2),140);refresh();save();
+  if(S.level===5){
+    openModal('<h2>National University Unlocked!</h2><p>Congratulations '+escapeHtml(S.playerName)+'! You upgraded the Year 4 school all the way to a National University.</p>',[{t:'Keep playing',cls:'go',fn:closeModal}]);
+  }else openSchool();
+}
+
+/* ---------- Mission Hall & Custom Mission Creator ---------- */
+function openMissionBoard(){
+  const listHtml=S.missions.map(m=>{
+    const cur=Math.min(m.target,S.prog[m.type]||0);
+    return `<div class="mItem ${m.done?'done':''}">
+      <div>
+        <div style="font-weight:800;color:${m.done?'var(--leaf)':'var(--chalk)'}">${m.done?'✅':'🎯'} ${escapeHtml(m.title)}</div>
+        <div style="font-size:12.5px;color:var(--muted)">${escapeHtml(m.desc)} (${cur}/${m.target})</div>
+      </div>
+      <div style="text-align:right;font-size:12px;font-weight:800;color:var(--gold)">+${m.rewardCoins} 🪙<br>+${m.rewardKp} KP</div>
+    </div>`;
+  }).join('');
+  openModal(`<h2>Mission Hall</h2><p>Complete missions to earn extra coins & knowledge, or create your own custom mission!</p><div style="display:grid;gap:6px">${listHtml}</div>`,[
+    {t:'+ Create New Mission',cls:'go',fn:openCreateMission},
+    {t:'Close',fn:closeModal}
+  ],{noFocus:true});
+}
+
+function openCreateMission(){
+  openModal(`<h2>Create a Mission</h2>
+    <p>Design a custom learning or farming mission for <b style="color:var(--chalk)">${escapeHtml(S.playerName)}</b>:</p>
+    <div style="display:grid;gap:8px">
+      <label class="tag">Mission Title</label>
+      <input id="mTitle" class="inp" type="text" placeholder="e.g., Master 5 Math Sums" maxlength="40">
+      <label class="tag">Mission Goal Type</label>
+      <select id="mType" class="inp">
+        <option value="math_ok">Solve Year 4 Math Questions</option>
+        <option value="sci_ok">Solve Year 4 Science Questions</option>
+        <option value="harvest">Harvest Crops</option>
+        <option value="water">Water Soil Tiles</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div>
+          <label class="tag">Target Count</label>
+          <input id="mTarget" class="inp" type="number" min="1" max="50" value="3">
+        </div>
+        <div>
+          <label class="tag">Coin Reward</label>
+          <input id="mCoins" class="inp" type="number" min="10" max="500" value="50">
+        </div>
+      </div>
+    </div>`,[
+    {t:'Save Mission',cls:'go',fn:()=>{
+      const title=$('mTitle').value.trim();
+      const type=$('mType').value;
+      const target=Math.max(1,Math.min(50,parseInt($('mTarget').value,10)||3));
+      const rewardCoins=Math.max(10,Math.min(500,parseInt($('mCoins').value,10)||50));
+      if(!title){toast('Please enter a mission title.');return;}
+      const labels={
+        math_ok:`Solve ${target} Year 4 Math question(s).`,
+        sci_ok:`Solve ${target} Year 4 Science question(s).`,
+        harvest:`Harvest ${target} crop(s).`,
+        water:`Water ${target} soil tile(s).`
+      };
+      S.missions.push({
+        id:'custom_'+Date.now(),
+        title,
+        desc:labels[type],
+        type,
+        target,
+        rewardCoins,
+        rewardKp:Math.max(1,Math.round(rewardCoins/15)),
+        done:false
+      });
+      save();refresh();openMissionBoard();
+      toast('New mission added!');
+    }},
+    {t:'Back',fn:openMissionBoard}
+  ],{noFocus:true});
+}
+$('btnMissions').addEventListener('click',()=>{if(started)openMissionBoard()});
+$('missionHud').addEventListener('click',()=>{if(started)openMissionBoard()});
+
+/* ---------- Character Skin Customizer ---------- */
+function openSkinModal(){
+  const sk=S.skin;
+  const sw=(arr,cur,attr)=>arr.map(c=>`<button type="button" class="swBtn ${c===cur?'on':''}" data-${attr}="${c}" style="background:${c}"></button>`).join('');
+  const hats=HATS.map(h=>`<button type="button" class="pillOpt ${h.id===sk.hat?'on':''}" data-hat="${h.id}">${h.name}</button>`).join('');
+  const styles=['short','long'].map(st=>`<button type="button" class="pillOpt ${st===sk.style?'on':''}" data-style="${st}">${st==='short'?'Short Hair':'Long Hair'}</button>`).join('');
+
+  openModal(`<h2>Customize Character Skin</h2>
+    <div class="skinGrid">
+      <div style="background:#0e2226;border:2px solid var(--line);border-radius:6px;padding:12px;text-align:center">
+        <canvas id="skinPrev" width="96" height="110" style="image-rendering:pixelated"></canvas>
+        <div style="font-weight:800;color:var(--gold);margin-top:4px">${escapeHtml(S.playerName||'Scholar')}</div>
+      </div>
+      <div style="display:grid;gap:8px">
+        <div><span class="tag">Skin Tone</span><div class="swatchRow">${sw(SKIN_TONES,sk.skin,'skin')}</div></div>
+        <div><span class="tag">Hair Color</span><div class="swatchRow">${sw(HAIR_COLS,sk.hair,'hair')}</div></div>
+        <div><span class="tag">Outfit Color</span><div class="swatchRow">${sw(SHIRT_COLS,sk.shirt,'shirt')}</div></div>
+      </div>
+    </div>
+    <div><span class="tag">Hair Style</span><div class="swatchRow">${styles}</div></div>
+    <div><span class="tag">Hat / Headgear</span><div class="swatchRow">${hats}</div></div>`,[
+    {t:'Done & Save Skin',cls:'go',fn:()=>{save();closeModal();toast('Character look saved!')}}
+  ],{noFocus:true});
+
+  const drawPrev=()=>{
+    const pc=$('skinPrev');if(!pc)return;
+    const g=pc.getContext('2d');g.clearRect(0,0,96,110);
+    g.save();g.scale(2.2,2.2);
+    drawHeroSprite(g,22,44,'d',false,performance.now(),S.skin);
+    g.restore();
+  };
+  drawPrev();
+
+  $('card').querySelectorAll('[data-skin]').forEach(b=>b.addEventListener('click',()=>{S.skin.skin=b.dataset.skin;openSkinModal()}));
+  $('card').querySelectorAll('[data-hair]').forEach(b=>b.addEventListener('click',()=>{S.skin.hair=b.dataset.hair;openSkinModal()}));
+  $('card').querySelectorAll('[data-shirt]').forEach(b=>b.addEventListener('click',()=>{S.skin.shirt=b.dataset.shirt;openSkinModal()}));
+  $('card').querySelectorAll('[data-hat]').forEach(b=>b.addEventListener('click',()=>{S.skin.hat=b.dataset.hat;openSkinModal()}));
+  $('card').querySelectorAll('[data-style]').forEach(b=>b.addEventListener('click',()=>{S.skin.style=b.dataset.style;openSkinModal()}));
+}
+$('btnSkin').addEventListener('click',()=>{if(started)openSkinModal()});
+
+/* ---------- Google Sheets CSV Sync (Add / Remove Year 4 Math & Science Questions) ---------- */
+function parseCSVRow(row){
+  const res=[];let cur='',inQ=false;
+  for(let i=0;i<row.length;i++){
+    const ch=row[i];
+    if(ch==='"'){if(inQ&&row[i+1]==='"'){cur+='"';i++;}else inQ=!inQ;}
+    else if(ch===','&&!inQ){res.push(cur.trim());cur='';}
+    else cur+=ch;
+  }
+  res.push(cur.trim());return res;
+}
+async function syncGoogleSheet(url){
+  const res=await fetch(url);
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const text=await res.text();
+  const rows=text.split(/\r?\n/).slice(1).filter(l=>l.trim()).map(parseCSVRow);
+  const nextBank={math:[],science:[]};
+  let count=0;
+  rows.forEach(cols=>{
+    // Columns: subject (math/science), question, optA, optB, optC, optD, answer (A/B/C/D or exact text), explanation, step1, step2
+    const [rawSubj,q,a,b,c,d,rawAns,exp,step1,step2]=cols;
+    const subj=(rawSubj||'').toLowerCase().includes('sci')?'science':'math';
+    if(!q||!a||!b)return;
+    const opts=[a,b,c,d].filter(Boolean);
+    const map={A:a,B:b,C:c,D:d};
+    const ans=map[(rawAns||'').toUpperCase()]||rawAns||a;
+    const item={q,opts,ans,exp:exp||'Great job!'};
+    if(subj==='math'){
+      const s1=(step1||'').split('|').map(x=>x.trim()).filter(Boolean);
+      const s2=(step2||'').split('|').map(x=>x.trim()).filter(Boolean);
+      const steps=[];
+      if(s1.length)steps.push(s1);
+      if(s2.length)steps.push(s2);
+      if(!steps.length)steps.push([ans.replace(/[^0-9a-zA-Z./]/g,'')]);
+      item.steps=steps;
+      item.need=steps.length;
+      item.tip='Tip: Show your calculation steps to unlock the choices.';
+    }
+    nextBank[subj].push(item);
+    count++;
+  });
+  if(nextBank.math.length)BANK.math=nextBank.math;
+  if(nextBank.science.length)BANK.science=nextBank.science;
+  S.sheetUrl=url;save();
+  return `Synced ${nextBank.math.length} Math & ${nextBank.science.length} Science questions (${count} total).`;
+}
+
+function downloadSampleCSV(){
+  const csv=[
+    'subject,question,optionA,optionB,optionC,optionD,answer,explanation,step1,step2',
+    'math,"Round off 52,810 to the nearest thousand.","52,000","53,000","52,800","50,000","B","Hundreds digit is 8, so round up to 53,000.","hundred|8","up|53000"',
+    'math,"Calculate 24 ÷ 4 + 9.","15","3","13","6","A","Divide first: 24 ÷ 4 = 6, then 6 + 9 = 15.","24/4|6+9","15"',
+    'science,"Which organ is used by humans to breathe?","Lungs","Heart","Liver","Stomach","A","Humans breathe using their lungs.","",""'
+  ].join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='year4_questions_template.csv';a.click();
+}
+
+function openSheetsModal(){
+  openModal(`<h2>Google Sheet Questions</h2>
+    <p>Add or remove Year 4 Math & Science questions in Google Sheets! Publish your sheet via <b>File → Share → Publish to web → CSV</b> and paste the link below.</p>
+    <div style="font-size:12px;color:var(--muted);background:#0e2226;padding:8px;border-radius:5px;border:1px solid var(--line)">
+      <b>Columns:</b> subject (math / science), question, optionA, optionB, optionC, optionD, answer (A/B/C/D), explanation, step1, step2
+    </div>
+    <input id="sheetInp" class="inp" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" value="${escapeHtml(S.sheetUrl||'')}">
+    <p id="sheetMsg" style="font-size:13px;color:var(--sky);font-weight:700">Currently loaded: ${BANK.math.length} Math, ${BANK.science.length} Science questions.</p>`,[
+    {t:'Sync from Google Sheet CSV',cls:'go',fn:async()=>{
+      const url=$('sheetInp').value.trim();
+      if(!url){$('sheetMsg').textContent='Please paste a published CSV URL first.';return;}
+      $('sheetMsg').textContent='Syncing questions...';
+      try{
+        const msg=await syncGoogleSheet(url);
+        $('sheetMsg').textContent='✅ '+msg;
+        toast(msg);
+      }catch(e){
+        $('sheetMsg').textContent='⚠️ Failed to load CSV. Check that Publish to Web (CSV) is enabled.';
+      }
+    }},
+    {t:'Download Sample CSV Template',fn:downloadSampleCSV},
+    {t:'Reset to Built-in Year 4 Bank',fn:()=>{
+      BANK=JSON.parse(JSON.stringify(DEFAULT_BANK));S.sheetUrl='';save();
+      $('sheetInp').value='';$('sheetMsg').textContent='Reset to built-in Year 4 Math & Science questions.';
+    }},
+    {t:'Close',fn:closeModal}
+  ],{noFocus:true});
+}
+$('btnSheets').addEventListener('click',()=>{if(started)openSheetsModal()});
+
+/* ---------- Quizzes: Sealed-MCQ + Show Working for MATH ONLY (from index claude.html) ---------- */
+let lastQ='';
+function normalizeWork(text){
+  return String(text||'')
+    .toLowerCase()
+    .replace(/[×·]/g,'*')
+    .replace(/(\d)\s*x\s*(?=\d)/g,'$1*')
+    .replace(/÷/g,'/')
+    .replace(/[−–]/g,'-')
+    .replace(/[,\s]/g,'');
+}
+function checkMathWorking(qObj,raw){
+  const s=normalizeWork(raw);
+  const steps=qObj.steps||[[qObj.ans]];
+  const need=qObj.need||steps.length;
+  const found=steps.filter(alts=>alts.some(a=>s.includes(normalizeWork(a)))).length;
+  return{pass:found>=need,found,need};
+}
+
+function pickQ(key){
+  let subj=key;
+  if(subj==='mix')subj=ORDER[Math.random()*ORDER.length|0];
+  const pool=BANK[subj]&&BANK[subj].length?BANK[subj]:DEFAULT_BANK[subj];
+  let q,guard=0;
+  do{q=pool[Math.random()*pool.length|0]}while(q.q===lastQ&&guard++<20);
+  lastQ=q.q;
+  return{...q,subj,opts:shuffle(q.opts)};
+}
+
+function startQuiz(key){
+  const Q=pickQ(key);
+  const isMath=Q.subj==='math';
+  const lab=(key==='mix'?'STEM Library: ':'')+SUBJ[Q.subj].name;
+  let unlocked=!isMath; // Science unlocks immediately; Math stays sealed until working passes!
+  let done=false;
+
+  let html=`<h2>${lab}</h2>
+    <p class="tag">Student: ${escapeHtml(S.playerName)} · Streak: ${S.streak}</p>
+    <div class="q">${escapeHtml(Q.q)}</div>`;
+
+  if(isMath){
+    html+=`<div id="workBox" class="workBox">
+      <div class="tag">✏️ Step 1: Show your math working to unlock choices</div>
+      <textarea id="workInp" class="inp" rows="2" placeholder="Write your calculation or reason..."></textarea>
+      <div style="font-size:12px;color:var(--muted)">${escapeHtml(Q.tip||'Write your working steps, then click Unlock Choices.')}</div>
+      <div class="keypad" id="mathPad">
+        <button type="button" class="kbtn" data-k=" + ">+</button>
+        <button type="button" class="kbtn" data-k=" − ">−</button>
+        <button type="button" class="kbtn" data-k=" × ">×</button>
+        <button type="button" class="kbtn" data-k=" ÷ ">÷</button>
+        <button type="button" class="kbtn" data-k=" = ">=</button>
+        <button type="button" class="kbtn" data-k=" → ">→</button>
+      </div>
+      <button type="button" id="unlockBtn" class="btn go" style="text-align:center">Unlock Choices 🔓</button>
+      <div id="workStatus" style="font-size:12.5px;color:var(--gold);font-weight:700">🔒 Choices are sealed until you show your math steps.</div>
+    </div>`;
+  }
+
+  const btns=Q.opts.map((o,i)=>({
+    t:isMath?`${'ABCD'[i]}.  Sealed 🔒`:`${i+1}.  ${o}`,
+    cls:isMath?'sealed':'',
+    off:isMath,
+    fn:()=>answer(i)
+  }));
+
+  openModal(html,btns,{
+    noFocus:true,
+    key:e=>{
+      if(done&&e.key==='Enter'){startQuiz(key);return;}
+      if(!unlocked)return;
+      const n=+e.key;
+      if(n>=1&&n<=Q.opts.length&&!done)answer(n-1);
+    }
+  });
+
+  if(isMath){
+    const wInp=$('workInp'),wBox=$('workBox'),uBtn=$('unlockBtn'),wStat=$('workStatus');
+    $('mathPad').addEventListener('click',e=>{
+      const b=e.target.closest('.kbtn');if(!b||wInp.readOnly)return;
+      const k=b.dataset.k,st=wInp.selectionStart,en=wInp.selectionEnd;
+      wInp.value=wInp.value.slice(0,st)+k+wInp.value.slice(en);
+      wInp.focus();wInp.selectionStart=wInp.selectionEnd=st+k.length;
+    });
+    uBtn.addEventListener('click',()=>{
+      if(unlocked)return;
+      const chk=checkMathWorking(Q,wInp.value);
+      if(!chk.pass){
+        wStat.style.color='var(--bad)';
+        wStat.textContent=wInp.value.trim()===''
+          ?'✏️ Write your math working first before unlocking!'
+          :`✏️ Found ${chk.found} of ${chk.need} key steps. Add the missing step and try again.`;
+        wBox.classList.remove('shake');void wBox.offsetWidth;wBox.classList.add('shake');
+        wInp.focus();
+        return;
+      }
+      unlocked=true;
+      wInp.readOnly=true;
+      wBox.classList.remove('shake');
+      wBox.classList.add('done');
+      uBtn.style.display='none';
+      wStat.style.color='var(--leaf)';
+      wStat.textContent='✅ Working accepted! Pick your answer below.';
+      beep(580,.08);
+      const optBtns=[...$('card').querySelectorAll('.btns > .btn')];
+      optBtns.forEach((b,idx)=>{
+        b.disabled=false;
+        b.classList.remove('sealed');
+        b.textContent=`${idx+1}.  ${Q.opts[idx]}`;
+      });
+    });
+  }
+
+  function answer(i){
+    if(done||!unlocked)return;
+    done=true;
+    const ok=Q.opts[i]===Q.ans,c=$('card'),bs=[...c.querySelectorAll('.btns > .btn')];
+    bs.forEach((b,j)=>{
+      b.disabled=true;
+      if(Q.opts[j]===Q.ans)b.classList.add('ok');
+      else if(j===i)b.classList.add('no');
+    });
+    let msg;
+    if(ok){
+      const gain=8+S.level*3+Math.min(S.streak,5);
+      S.coins+=gain;S.kp++;S.streak++;
+      if(Q.subj==='math')S.prog.math_ok=(S.prog.math_ok||0)+1;
+      else S.prog.sci_ok=(S.prog.sci_ok||0)+1;
+      msg=`Correct! +${gain} coins and +1 knowledge. ${Q.exp||''}`;
+      beep(700,.1);setTimeout(()=>beep(930,.12),90);
+      checkMissions();
+    }else{
+      S.streak=0;
+      msg=`Not quite. The answer is ${Q.ans}. ${Q.exp||''}`;
+      beep(160,.2,'sawtooth');
+    }
+    S.min+=20;refresh();save();
+    const p=document.createElement('p');
+    p.style.color=ok?'var(--leaf)':'var(--bad)';
+    p.style.fontWeight='800';
+    p.textContent=msg;
+    c.insertBefore(p,c.querySelector('.btns'));
+    const w=document.createElement('div');w.className='btns';
+    const nx=document.createElement('button');nx.type='button';nx.className='btn go';nx.textContent='Next Question (Enter)';nx.addEventListener('click',()=>startQuiz(key));
+    const dn=document.createElement('button');dn.type='button';dn.className='btn';dn.textContent='Done';dn.addEventListener('click',closeModal);
+    w.appendChild(nx);w.appendChild(dn);c.appendChild(w);nx.focus({preventScroll:true});
+  }
+}
+
+/* ---------- Students ---------- */
+const SHIRTS=['#d9534f','#5b8dd9','#e0a43a','#7a63d6','#43c59e','#d8527d','#e8e0cf'],HAIRS=['#2a1a10','#5a3a1c','#c9a64a','#111','#7a2b1c'];
+function spawnStudents(){
+  const sc=BLD.find(b=>b.id==='school'),want=Math.min(24,4*S.level);
+  let guard=0;
+  while(NPCS.length<want&&guard++<300){
+    const tx=sc.dx+Math.round((Math.random()*2-1)*7),ty=sc.dy+Math.floor(Math.random()*8);
+    if(blockedTile(tx,ty)||tiles[ty*W+tx]===T.SOIL)continue;
+    const x=(tx+.5)*TS,y=(ty+.5)*TS;
+    NPCS.push({x,y,hx:x,hy:y,dx:0,dy:0,t:Math.random()*2,dir:'d',skin:{skin:'#f1c7a0',shirt:SHIRTS[Math.random()*SHIRTS.length|0],hair:HAIRS[Math.random()*HAIRS.length|0],hat:'none',style:'short'}});
+  }
+}
+function updateNPC(n,dt){
+  n.t-=dt;
+  if(n.t<=0){
+    n.t=1+Math.random()*2.5;
+    if(Math.random()<.4){n.dx=n.dy=0}
+    else{const a=Math.floor(Math.random()*4);n.dx=[1,-1,0,0][a];n.dy=[0,0,1,-1][a]}
+    if(Math.hypot(n.x-n.hx,n.y-n.hy)>TS*6){n.dx=Math.sign(n.hx-n.x);n.dy=0}
+  }
+  if(n.dx||n.dy){
+    const sp=34*dt,nx=n.x+n.dx*sp,ny=n.y+n.dy*sp;
+    if(canStand(nx,ny)&&!(Math.abs(nx-S.px)<14&&Math.abs(ny-S.py)<14)){n.x=nx;n.y=ny;n.dir=n.dx?(n.dx<0?'l':'r'):(n.dy<0?'u':'d')}else n.dx=n.dy=0;
+  }
+}
+
+/* ---------- Minimap ---------- */
+const mm0=document.createElement('canvas');mm0.width=W;mm0.height=H;
+(function(){
+  const g=mm0.getContext('2d'),im=g.createImageData(W,H);
+  const col={[T.GRASS]:[121,184,95],[T.WATER]:[63,143,196],[T.TREE]:[52,128,66],[T.PATH]:[207,171,114],[T.SAND]:[230,215,156],[T.STONE]:[141,153,155],[T.SOIL]:[110,75,48],[T.BRIDGE]:[162,113,63]};
+  for(let i=0;i<W*H;i++){const c=col[tiles[i]]||[0,0,0];im.data[i*4]=c[0];im.data[i*4+1]=c[1];im.data[i*4+2]=c[2];im.data[i*4+3]=255}
+  g.putImageData(im,0,0);
+})();
+const mmx=$('mm').getContext('2d');
+function drawMini(t){
+  mmx.imageSmoothingEnabled=false;mmx.clearRect(0,0,W,H);mmx.drawImage(mm0,0,0);
+  for(const b of BLD){mmx.fillStyle=b.col;mmx.fillRect(b.x,b.y,b.w,b.h);mmx.strokeStyle='#fff';mmx.lineWidth=1;mmx.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1)}
+  mmx.strokeStyle='rgba(255,255,255,.75)';mmx.lineWidth=1;mmx.strokeRect(cam.x/TS,cam.y/TS,vw/Z/TS,vh/Z/TS);
+  const bl=Math.floor(t/350)%2===0;
+  mmx.fillStyle='#111';mmx.fillRect(S.px/TS-3,S.py/TS-3,6,6);mmx.fillStyle=bl?'#fff':'#f4c24f';mmx.fillRect(S.px/TS-2,S.py/TS-2,4,4);
+}
+function openBigMap(){
+  if(modalOpen)return;
+  openModal('<h2>Island Map</h2><canvas id="bigmap" width="560" height="560"></canvas><p>Buildings are labeled. The white dot is you. Paths and bridges connect every building.</p>',[{t:'Close',fn:closeModal}]);
+  const c=$('bigmap'),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(mm0,0,0,560,560);
+  g.font='bold 11px Nunito,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#10262a';g.fillStyle='#f4efe0';
+  for(const b of BLD){g.fillStyle=b.col;g.fillRect(b.x*4,b.y*4,b.w*4,b.h*4);g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(b.x*4,b.y*4,b.w*4,b.h*4);
+    g.lineWidth=3;g.strokeStyle='#10262a';g.fillStyle='#f4efe0';g.strokeText(b.name,(b.x+b.w/2)*4,b.y*4-4);g.fillText(b.name,(b.x+b.w/2)*4,b.y*4-4)}
+  g.fillStyle='#111';g.fillRect(S.px/TS*4-5,S.py/TS*4-5,10,10);g.fillStyle='#fff';g.fillRect(S.px/TS*4-3,S.py/TS*4-3,6,6);
+}
+$('mini').addEventListener('click',openBigMap);
+
+/* ---------- Rendering ---------- */
+let vw=0,vh=0,dpr=1,Z=1;
+function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  vw=document.documentElement.clientWidth||window.innerWidth;
+  vh=document.documentElement.clientHeight||window.innerHeight;
+  cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);
+  Z=Math.max(.85,Math.min(1.5,Math.min(vw/760,vh/520)));
+}
+const GR=['#79b85f','#73b159','#80bf66','#6eaa56'];
+const fillT=(x,y,c)=>{cx.fillStyle=c;cx.fillRect(x,y,TS+1,TS+1)};
+function drawCrop(c,px,py,t){
+  const s=stageOf(c),col=SUBJ[c.s].col;
+  if(s===0){cx.fillStyle='#d8c9a0';cx.fillRect(px+11,py+19,3,3);cx.fillRect(px+19,py+16,3,3);return}
+  cx.fillStyle='#4f9c45';
+  if(s===1){cx.fillRect(px+15,py+16,2,10);cx.fillRect(px+10,py+15,6,3);cx.fillRect(px+16,py+13,6,3);return}
+  if(s===2){cx.fillRect(px+15,py+8,3,18);cx.fillRect(px+8,py+14,8,3);cx.fillRect(px+17,py+10,8,3);cx.fillStyle='#6cc25b';cx.fillRect(px+9,py+13,3,2);cx.fillRect(px+21,py+9,3,2);return}
+  cx.fillRect(px+15,py+8,3,18);cx.fillRect(px+7,py+13,9,3);cx.fillRect(px+17,py+10,9,3);
+  const b=Math.sin(t/300+px)*1;
+  cx.fillStyle='#0b1b1e';[[10,12],[22,9],[16,5]].forEach(p=>{cx.beginPath();cx.arc(px+p[0],py+p[1]+b,6,0,7);cx.fill()});
+  cx.fillStyle=col;[[10,12],[22,9],[16,5]].forEach(p=>{cx.beginPath();cx.arc(px+p[0],py+p[1]+b,4.5,0,7);cx.fill()});
+  cx.fillStyle='rgba(255,255,255,.75)';[[8.5,10.5],[20.5,7.5],[14.5,3.5]].forEach(p=>cx.fillRect(px+p[0],py+p[1]+b,2,2));
+}
+function drawTile(x,y,t){
+  const k=y*W+x,tt=tiles[k],px=x*TS,py=y*TS,h=hash(x,y,9);
+  switch(tt){
+    case T.WATER:
+      fillT(px,py,'#3f8fc4');
+      if(h>.7){cx.fillStyle='rgba(255,255,255,.3)';cx.fillRect(px+6+Math.sin(t/700+x*.7+y)*3,py+10+(h*10|0),12,2)}
+      break;
+    case T.SAND:
+      fillT(px,py,'#e6d79c');if(h>.6){cx.fillStyle='#d2c283';cx.fillRect(px+(h*20|0),py+(h*37%24|0),3,2)}break;
+    case T.STONE:
+      fillT(px,py,'#8d999b');cx.fillStyle='#7a8688';cx.fillRect(px+3,py+4,13,10);cx.fillRect(px+17,py+16,11,11);
+      cx.fillStyle='#a9b4b5';cx.fillRect(px+3,py+4,13,2);cx.fillRect(px+17,py+16,11,2);break;
+    case T.PATH:
+      fillT(px,py,'#cfab72');cx.fillStyle='#b8935c';cx.fillRect(px+(h*22|0),py+(h*31%24|0),3,3);cx.fillRect(px+((h*97)%22|0),py+((h*53)%26|0),2,2);break;
+    case T.BRIDGE:
+      fillT(px,py,'#3f8fc4');cx.fillStyle='#a2713f';cx.fillRect(px,py+1,TS,TS-2);cx.fillStyle='#7d5530';for(let i=0;i<4;i++)cx.fillRect(px,py+i*8+7,TS,1);break;
+    case T.SOIL:{
+      const w=wet[k]===1;
+      fillT(px,py,w?'#4b3321':'#6e4b30');cx.fillStyle=w?'#3a281a':'#5a3c25';cx.fillRect(px,py+7,TS,2);cx.fillRect(px,py+15,TS,2);cx.fillRect(px,py+23,TS,2);
+      const c=S.crops[k];if(c)drawCrop(c,px,py,t);break;}
+    default:{
+      fillT(px,py,GR[(h*4)|0]);
+      if(h>.86){cx.fillStyle='#5f9a4a';cx.fillRect(px+8,py+14,2,6);cx.fillRect(px+11,py+16,2,4)}
+      const d=deco[k];
+      if(d){cx.fillStyle=['','#f2f2f2','#f4c24f','#e0668a','#8f7be0'][d];cx.fillRect(px+13,py+13,4,4);cx.fillStyle='#e8c030';cx.fillRect(px+14,py+14,2,2)}
+    }
+  }
+}
+function drawTree(x,y){
+  const px=x*TS,py=y*TS,h=hash(x,y,4),r=13+h*3;
+  cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(px+16,py+30,12,4,0,0,7);cx.fill();
+  cx.fillStyle='#6b4a2c';cx.fillRect(px+13,py+16,6,15);
+  cx.fillStyle='#2f7a3a';cx.beginPath();cx.arc(px+16,py+9,r,0,7);cx.fill();
+  cx.fillStyle='#3f9a4a';cx.beginPath();cx.arc(px+12,py+5,r*.6,0,7);cx.fill();
+  cx.fillStyle='#58b25c';cx.beginPath();cx.arc(px+9,py+2,r*.28,0,7);cx.fill();
+}
+function drawHeroSprite(g,x,y,dir,walk,t,sk,label){
+  const bob=walk?Math.sin(t/90)*1.4:0,lg=walk?Math.sin(t/90)*3:0;
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(x,y+1,9,4,0,0,7);g.fill();
+  g.fillStyle='#35405a';g.fillRect(x-5,y-8,4,8+lg*.3);g.fillRect(x+1,y-8,4,8-lg*.3);
+  g.fillStyle=sk.shirt;g.fillRect(x-7,y-20+bob,14,13);
+  if(dir==='u'){g.fillStyle='#8a5a33';g.fillRect(x-6,y-19+bob,12,10)}
+  else if(dir==='l'||dir==='r'){g.fillStyle='#8a5a33';g.fillRect(x+(dir==='l'?3:-8),y-18+bob,5,9)}
+  g.fillStyle=sk.shirt;g.fillRect(x-9,y-19+bob,3,9);g.fillRect(x+6,y-19+bob,3,9);
+  g.fillStyle=sk.skin;g.beginPath();g.arc(x,y-26+bob,7,0,7);g.fill();
+  g.fillStyle=sk.hair;g.beginPath();g.arc(x,y-28+bob,7,Math.PI,0);g.fill();
+  if(sk.style==='long'){g.fillRect(x-7,y-28+bob,3,10);g.fillRect(x+4,y-28+bob,3,10);}
+  if(dir==='u')g.fillRect(x-7,y-28+bob,14,6);
+  if(dir!=='u'){g.fillStyle='#222';const ex=dir==='r'?1:-3;g.fillRect(x+ex,y-26+bob,2,2);if(dir==='d')g.fillRect(x+1,y-26+bob,2,2)}
+  if(sk.hat==='cap'){
+    g.fillStyle='#1b1b24';g.beginPath();g.moveTo(x-10,y-34+bob);g.lineTo(x,y-38+bob);g.lineTo(x+10,y-34+bob);g.lineTo(x,y-30+bob);g.closePath();g.fill();
+    g.fillRect(x-5,y-34+bob,10,4);g.fillStyle='#f4c24f';g.fillRect(x+8,y-34+bob,2,7);
+  }else if(sk.hat==='straw'){
+    g.fillStyle='#eab308';g.fillRect(x-10,y-33+bob,20,3);g.fillRect(x-6,y-37+bob,12,4);g.fillStyle='#dc2626';g.fillRect(x-6,y-34+bob,12,1.5);
+  }else if(sk.hat==='songkok'){
+    g.fillStyle='#18181b';g.fillRect(x-6,y-37+bob,12,6);g.fillStyle='#f4c24f';g.fillRect(x-6,y-32+bob,12,1.5);
+  }else if(sk.hat==='crown'){
+    g.fillStyle='#f4c24f';g.fillRect(x-6,y-35+bob,12,4);g.fillRect(x-6,y-38+bob,2,3);g.fillRect(x-1,y-39+bob,2,4);g.fillRect(x+4,y-38+bob,2,3);
+  }
+  if(label){
+    g.font='800 10px Nunito,sans-serif';g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#10262a';g.fillStyle='#f4efe0';
+    g.strokeText(label,x,y-41+bob);g.fillText(label,x,y-41+bob);
+  }
+}
+function drawBuilding(b,t){
+  const x=b.x*TS,y=b.y*TS,w=b.w*TS,h=b.h*TS,wt=y+TS*.9,wh=h-TS*.9;
+  cx.fillStyle='rgba(0,0,0,.2)';cx.fillRect(x+4,y+h-4,w,8);
+  cx.fillStyle='#eadfc4';cx.fillRect(x,wt,w,wh);
+  cx.fillStyle='#d6c7a3';cx.fillRect(x,y+h-10,w,10);
+  cx.strokeStyle=(b.kind==='school'&&S.level>=3)?'#f4c24f':'#8a7a58';cx.lineWidth=2;cx.strokeRect(x+1,wt,w-2,wh-1);
+  let rc=b.col;if(b.kind==='school')rc=['#c8483f','#b8402f','#3b64b5','#2f8a5c','#6a3fb5'][S.level-1];
+  const top=y-4,bot=wt+6;
+  cx.fillStyle=rc;cx.beginPath();cx.moveTo(x-10,bot);cx.lineTo(x+14,top);cx.lineTo(x+w-14,top);cx.lineTo(x+w+10,bot);cx.closePath();cx.fill();
+  cx.strokeStyle='rgba(0,0,0,.2)';cx.lineWidth=2;
+  [y+8,y+18].forEach(yy=>{const f=(yy-top)/(bot-top);cx.beginPath();cx.moveTo(x+14-24*f,yy);cx.lineTo(x+w-14+24*f,yy);cx.stroke()});
+  cx.fillStyle='rgba(0,0,0,.22)';cx.fillRect(x-10,bot-3,w+20,3);
+  if(b.kind==='home'){cx.fillStyle='#7a4a3a';cx.fillRect(x+w-30,y-12,10,18)}
+  if(b.kind==='subject'){cx.fillStyle='#4a3a28';cx.fillRect(x+w/2-1,top-18,2,20);cx.fillStyle=SUBJ[b.subj].col;cx.fillRect(x+w/2+1,top-18,14,8)}
+  if(b.kind==='library'||b.kind==='missions'){cx.fillStyle='#4a3a28';cx.fillRect(x+w/2-1,top-18,2,20);cx.fillStyle=b.kind==='missions'?'#f4c24f':'#f4efe0';cx.fillRect(x+w/2+1,top-18,14,8)}
+  if(b.kind==='school'){
+    cx.fillStyle='#eadfc4';cx.fillRect(x+w/2-13,top-22,26,22);cx.strokeStyle='#8a7a58';cx.strokeRect(x+w/2-13,top-22,26,22);
+    cx.fillStyle=rc;cx.beginPath();cx.moveTo(x+w/2-17,top-22);cx.lineTo(x+w/2,top-38);cx.lineTo(x+w/2+17,top-22);cx.closePath();cx.fill();
+    cx.fillStyle='#f4c24f';cx.beginPath();cx.arc(x+w/2,top-12,5,0,7);cx.fill();
+  }
+  cx.font='700 11px "Pixelify Sans",ui-monospace,monospace';cx.textAlign='center';cx.textBaseline='middle';
+  const tw=cx.measureText(b.name).width;cx.fillStyle='#2a1d12';cx.fillRect(x+w/2-tw/2-7,wt+9,tw+14,17);cx.fillStyle='#f4efe0';cx.fillText(b.name,x+w/2,wt+18);
+  const wy=wt+36;
+  for(let i=0;i<b.w;i++){if(i===(b.w>>1)||i%2)continue;const wx=x+i*TS+7;cx.fillStyle='#8cc7e8';cx.fillRect(wx,wy,18,14);cx.strokeStyle='#5a6a73';cx.lineWidth=2;cx.strokeRect(wx,wy,18,14);cx.beginPath();cx.moveTo(wx+9,wy);cx.lineTo(wx+9,wy+14);cx.stroke()}
+  const dx=b.dx*TS;cx.fillStyle='#5a3a22';cx.fillRect(dx+3,y+h-TS+3,TS-6,TS-3);cx.fillStyle='#f4c24f';cx.fillRect(dx+TS-10,y+h-TS*.5,3,3);
+  if(nearB===b&&!modalOpen){const by=y+h-TS-12+Math.sin(t/200)*2;cx.fillStyle='#f4efe0';cx.beginPath();cx.arc(dx+16,by,10,0,7);cx.fill();cx.strokeStyle='#10262a';cx.lineWidth=2;cx.stroke();cx.fillStyle='#10262a';cx.font='800 13px Nunito,sans-serif';cx.fillText('E',dx+16,by+1)}
+}
+function darkness(){const h=S.min/60;let a=0;if(h<7)a=.38*(7-h);else if(h>=17.5)a=Math.min(.62,(h-17.5)/4.5*.62);if(S.rain)a+=.1;return Math.min(.7,a)}
+function render(t){
+  cx.setTransform(dpr*Z,0,0,dpr*Z,0,0);
+  const vwW=vw/Z,vhW=vh/Z;
+  cx.fillStyle='#3f8fc4';cx.fillRect(0,0,vwW,vhW);
+  cx.save();cx.translate(-Math.round(cam.x),-Math.round(cam.y));
+  const x0=Math.max(0,Math.floor(cam.x/TS)),x1=Math.min(W-1,Math.floor((cam.x+vwW)/TS)),y0=Math.max(0,Math.floor(cam.y/TS)),y1=Math.min(H-1,Math.floor((cam.y+vhW)/TS));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)drawTile(x,y,t);
+  if(started&&!modalOpen){const[tx,ty]=target();cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=2;cx.setLineDash([5,4]);cx.strokeRect(tx*TS+2,ty*TS+2,TS-4,TS-4);cx.setLineDash([])}
+  const spr=[];
+  for(let y=Math.max(0,y0-1);y<=Math.min(H-1,y1+1);y++)for(let x=x0;x<=x1;x++)if(tiles[y*W+x]===T.TREE)spr.push({y:(y+1)*TS,f:()=>drawTree(x,y)});
+  for(const b of BLD){if((b.x+b.w)*TS<cam.x-40||b.x*TS>cam.x+vwW+40||(b.y+b.h)*TS<cam.y-60||(b.y-2)*TS>cam.y+vhW)continue;spr.push({y:(b.y+b.h)*TS-2,f:()=>drawBuilding(b,t)})}
+  for(const n of NPCS)spr.push({y:n.y,f:()=>drawHeroSprite(cx,n.x,n.y,n.dir,n.dx||n.dy,t,n.skin)});
+  const mv=!!(down.size||tdir.up||tdir.down||tdir.left||tdir.right)&&!modalOpen;
+  spr.push({y:S.py,f:()=>drawHeroSprite(cx,S.px,S.py,S.dir,mv,t,S.skin,S.playerName)});
+  spr.sort((a,b)=>a.y-b.y);spr.forEach(s=>s.f());
+  cx.font='800 12px Nunito,sans-serif';cx.textAlign='center';cx.textBaseline='alphabetic';cx.lineWidth=3;cx.strokeStyle='#10262a';
+  for(const f of FX){cx.globalAlpha=Math.min(1,f.t*2);cx.strokeText(f.txt,f.x,f.y);cx.fillStyle=f.col;cx.fillText(f.txt,f.x,f.y)}
+  cx.globalAlpha=1;cx.restore();
+  const a=darkness();
+  if(a>0){cx.fillStyle='rgba(10,18,60,'+a.toFixed(3)+')';cx.fillRect(0,0,vwW,vhW)}
+  if(S.rain){cx.strokeStyle='rgba(190,215,255,.5)';cx.lineWidth=1;cx.beginPath();for(let i=0;i<110;i++){const rx=(i*97+t*.25)%(vwW+40),ry=(i*53+t*.9)%vhW;cx.moveTo(rx,ry);cx.lineTo(rx-4,ry+9)}cx.stroke()}
+  if(fade>0){cx.fillStyle='rgba(0,0,0,'+Math.min(1,fade)+')';cx.fillRect(0,0,vwW,vhW)}
+}
+
+/* ---------- Update loop ---------- */
+function snapCam(){cam.x=S.px-vw/Z/2;cam.y=S.py-vh/Z/2}
+let last=0;
+function loop(ts){
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(started&&!modalOpen){
+    S.min+=dt*7.5;
+    if(S.min>=1440){toast('It got late. You head home and fall asleep.');newDay(true)}
+    let mx=0,my=0;
+    if(down.has('a')||down.has('arrowleft')||tdir.left)mx-=1;
+    if(down.has('d')||down.has('arrowright')||tdir.right)mx+=1;
+    if(down.has('w')||down.has('arrowup')||tdir.up)my-=1;
+    if(down.has('s')||down.has('arrowdown')||tdir.down)my+=1;
+    if(mx||my){
+      const l=Math.hypot(mx,my);mx/=l;my/=l;
+      S.dir=Math.abs(mx)>Math.abs(my)?(mx<0?'l':'r'):(my<0?'u':'d');
+      const sp=150*dt,nx=S.px+mx*sp;if(canStand(nx,S.py))S.px=nx;
+      const ny=S.py+my*sp;if(canStand(S.px,ny))S.py=ny;
+    }
+    if(useHeld){useCd-=dt;if(useCd<=0){useTool();useCd=.28}}
+    nearB=nearBuilding();
+  }else nearB=null;
+  if(started)for(const n of NPCS)updateNPC(n,dt);
+  for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t-=dt;f.y-=22*dt;if(f.t<=0)FX.splice(i,1)}
+  if(fade>0)fade-=dt*.9;
+  const k=1-Math.exp(-9*dt),tx=S.px-vw/Z/2,ty=S.py-vh/Z/2;
+  cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
+  cam.x=Math.max(0,Math.min(W*TS-vw/Z,cam.x));cam.y=Math.max(0,Math.min(H*TS-vh/Z,cam.y));
+  hudT+=dt;if(hudT>.25){hudT=0;refresh()}
+  if(started){saveT+=dt;if(saveT>15){saveT=0;save()}}
+  render(ts);drawMini(ts);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Input ---------- */
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='f'&&!e.repeat&&!modalOpen){toggleFS();return}
+  if(modalOpen){
+    if(k==='escape'){closeModal();return}
+    if(keyHook)keyHook(e);
+    return;
+  }
+  if(!started)return;
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
+  if('wasd'.includes(k)&&k.length===1||k.startsWith('arrow'))down.add(k);
+  else if(k===' '||k==='enter'){if(!e.repeat){useTool();useCd=.28}useHeld=true}
+  else if(k==='e'&&!e.repeat)interact();
+  else if(k==='m'&&!e.repeat)openBigMap();
+  else if(k>='1'&&k<='4')selectSlot(+k-1);
+});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();down.delete(k);if(k===' '||k==='enter')useHeld=false});
+addEventListener('blur',()=>{down.clear();useHeld=false;for(const d in tdir)tdir[d]=0});
+document.querySelectorAll('#dpad [data-d]').forEach(b=>{
+  const d=b.dataset.d,on=e=>{e.preventDefault();tdir[d]=1},off=()=>{tdir[d]=0};
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+});
+$('bUse').addEventListener('pointerdown',e=>{e.preventDefault();useTool();useCd=.28;useHeld=true});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('bUse').addEventListener(ev,()=>{useHeld=false}));
+$('bTalk').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
+if(window.matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)$('touch').classList.add('show');
+addEventListener('resize',resize);
+
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+/* ---------- Start Screen: Mandatory Name Entry Before Playing ---------- */
+function begin(saved,nameOverride){
+  if(saved)applySave(saved);
+  if(nameOverride)S.playerName=nameOverride;
+  if(!S.playerName||!S.playerName.trim()){
+    toast('Please enter your name first before playing!');
+    return;
+  }
+  started=true;spawnStudents();snapCam();refresh();save();closeModal();
+  toast(`Welcome, ${S.playerName}! Use Hoe (1), Plant Seeds (3-4), Water (2), or visit buildings (E).`,5000);
+}
+
+function intro(){
+  const sv=loadSave();
+  const savedName=(sv&&sv.S&&sv.S.playerName)||'';
+  const btns=[];
+  if(sv&&savedName){
+    btns.push({
+      t:`Continue as ${savedName} (Day ${sv.S.day}, Lv ${sv.S.level||1})`,
+      cls:'go',
+      fn:()=>{
+        const typed=$('playerNameInp').value.trim();
+        begin(sv,typed||savedName);
+      }
+    });
+  }
+  btns.push({
+    t:sv?'Start New Game':'Enter Scholar\'s Acre',
+    cls:sv?'':'go',
+    fn:()=>{
+      const typed=$('playerNameInp').value.trim();
+      if(!typed){
+        toast('Please enter your name first!');
+        $('playerNameInp').focus();
+        return;
+      }
+      try{localStorage.removeItem(KEY)}catch(e){}
+      S=defaults();
+      begin(null,typed);
+    }
+  });
+
+  openModal(`<h2>Scholar's Acre — Year 4 Edition</h2>
+    <p>Farm crops, complete missions, customize your character skin, and master <b>Year 4 Malaysian Mathematics & Science</b>!</p>
+    <div style="display:grid;gap:6px">
+      <label class="tag" for="playerNameInp">Enter Your Name First:</label>
+      <input id="playerNameInp" class="inp" type="text" maxlength="20" placeholder="Type your name (e.g., Aisyah, Zarif)..." value="${escapeHtml(savedName)}">
+    </div>
+    <div class="keys"><b>Move</b><span>WASD, arrows, or touch D-pad</span><b>Farm</b><span>Space / USE (1 Hoe, 2 Can, 3–4 Seeds)</span><b>Buildings</b><span>E / TALK near doors</span><b>Menu</b><span>👕 Skin · 🎯 Missions · 📊 Google Sheet</span></div>`,
+    btns,
+    {
+      noFocus:true,
+      key:e=>{
+        if(e.key==='Enter'){
+          const typed=$('playerNameInp').value.trim();
+          if(sv&&savedName&&(!typed||typed===savedName))begin(sv,savedName);
+          else if(typed){try{localStorage.removeItem(KEY)}catch(err){}S=defaults();begin(null,typed);}
+          else{toast('Please enter your name first!');$('playerNameInp').focus();}
+        }
+      }
+    }
+  );
+  setTimeout(()=>{const inp=$('playerNameInp');if(inp)inp.focus();},50);
+}
+
+resize();buildHotbar();refresh();snapCam();intro();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

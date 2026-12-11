@@ -1,0 +1,479 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: #0f172a;
+  color: #f8fafc;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #1e293b;
+  border-bottom: 2px solid #334155;
+}
+
+.brand-badge {
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: #facc15;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-stats {
+  display: flex;
+  gap: 10px;
+}
+
+.hud-pill {
+  background: #0f172a;
+  border: 1px solid #475569;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav-btn, .secondary-btn {
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-btn:hover, .secondary-btn:hover {
+  background: #475569;
+}
+
+.app-shell {
+  max-width: 1120px;
+  margin: 20px auto;
+  padding: 0 16px;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.start-card {
+  max-width: 620px;
+  margin: 30px auto;
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 20px;
+  padding: 32px;
+  text-align: center;
+}
+
+.hero-icons { font-size: 2.2rem; margin-bottom: 10px; }
+
+.pill-tag {
+  display: inline-block;
+  background: #facc15;
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 0.75rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.game-title {
+  font-size: 2.3rem;
+  font-weight: 900;
+  margin: 10px 0;
+  color: #38bdf8;
+}
+
+.game-desc {
+  color: #cbd5e1;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.lang-switch-row, .gender-row, .name-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.lang-btn, .gender-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: 2px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lang-btn.active, .gender-btn.active {
+  border-color: #facc15;
+  background: #1e3a8a;
+  color: #fff;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.setup-box {
+  background: #0f172a;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+}
+
+.setup-box label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #38bdf8;
+  margin-bottom: 8px;
+}
+
+input[type="text"], input[type="url"] {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #1e293b;
+  color: #fff;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #22c55e;
+  color: #052e16;
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.primary-btn:hover { background: #4ade80; }
+
+.game-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 16px;
+}
+
+.canvas-panel, .panel-card {
+  background: #1e293b;
+  border: 2px solid #334155;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.zone-bar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #facc15;
+}
+
+#world-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 3px solid #475569;
+  background: #15803d;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.controls-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+.mobile-pad {
+  display: flex;
+  gap: 6px;
+}
+
+.pad-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #64748b;
+  background: #334155;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pad-btn.action { background: #0284c7; }
+.pad-btn.attack { background: #dc2626; }
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-card h3 {
+  font-size: 1rem;
+  margin-bottom: 10px;
+  color: #38bdf8;
+}
+
+.directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.npc-card-item {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.small-note {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.full-w { width: 100%; }
+
+/* MODALS */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-backdrop.hidden, .hidden { display: none !important; }
+
+.modal-card {
+  background: #1e293b;
+  border: 2px solid #475569;
+  border-radius: 18px;
+  max-width: 580px;
+  width: 100%;
+  padding: 22px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.wide-modal { max-width: 760px; }
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.npc-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.npc-big-icon { font-size: 2.2rem; }
+
+.role-tag {
+  font-size: 0.78rem;
+  background: #334155;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: #facc15;
+}
+
+.close-btn {
+  background: #334155;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.dialogue-box {
+  background: #0f172a;
+  border-left: 4px solid #facc15;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-style: italic;
+  color: #e2e8f0;
+}
+
+.quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+.reward-pill {
+  background: #713f12;
+  color: #fef08a;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.question-text {
+  margin-bottom: 12px;
+  font-size: 1.08rem;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.opt-btn {
+  padding: 12px;
+  border-radius: 10px;
+  border: 2px solid #475569;
+  background: #0f172a;
+  color: #fff;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opt-btn:hover { border-color: #38bdf8; }
+.opt-btn.correct { background: #14532d; border-color: #22c55e; }
+.opt-btn.wrong { background: #7f1d1d; border-color: #ef4444; }
+
+.feedback-box {
+  background: #0f172a;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+/* WARDROBE */
+.wardrobe-layout {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 16px;
+}
+
+.preview-box {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+#preview-canvas {
+  background: #1e293b;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.shop-item-card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+
+.shop-item-card .item-icon { font-size: 1.8rem; }
+.shop-item-card h4 { margin: 6px 0 4px; font-size: 0.95rem; }
+.shop-item-card .item-slot { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }
+
+.buy-btn {
+  margin-top: 8px;
+  width: 100%;
+  padding: 7px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  background: #facc15;
+  color: #0f172a;
+}
+
+.buy-btn.equipped { background: #22c55e; color: #052e16; }
+.buy-btn.owned { background: #38bdf8; color: #0f172a; }
+
+.sheet-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sheet-form label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.status-banner {
+  background: #0f172a;
+  border: 1px solid #334155;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #38bdf8;
+}
+
+@media (max-width: 840px) {
+  .game-layout, .setup-grid, .wardrobe-layout, .options-grid {
+    grid-template-columns: 1fr;
+  }
+}
