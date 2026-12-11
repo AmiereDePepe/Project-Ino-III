@@ -1382,14 +1382,15 @@ requestAnimationFrame(loop);
     const prog = (raw.S && raw.S.prog) ? raw.S.prog : {};
     if (!missions.length) return;
 
-    let activeId = getActiveMissionId();
-    let chosen = missions.find(m => m.id === activeId && !m.done) || missions.find(m => !m.done) || missions[0];
+    const activeId = getActiveMissionId();
+    const chosen = missions.find(m => m.id === activeId && !m.done) || missions.find(m => !m.done) || missions[0];
     if (chosen) {
       if (chosen.id !== activeId) setActiveMissionId(chosen.id);
       const cur = Math.min(chosen.target, prog[chosen.type] || 0);
-      hud.textContent = chosen.done
+      const nextText = chosen.done
         ? `✅ ${chosen.title} (Done!)`
         : `🎯 ${chosen.title} (${cur}/${chosen.target})`;
+      if (hud.textContent !== nextText) hud.textContent = nextText;
     }
   }
 
@@ -1410,39 +1411,46 @@ requestAnimationFrame(loop);
       const isActive = m.id === activeId;
       el.classList.toggle('activeMission', isActive);
 
-      if (!el.querySelector('.chooseBtn') && !m.done) {
-        const btn = document.createElement('button');
+      let btn = el.querySelector('.chooseBtn');
+      if (!btn && !m.done) {
+        btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'chooseBtn' + (isActive ? ' on' : '');
-        btn.textContent = isActive ? 'Active' : 'Choose';
+        btn.className = 'chooseBtn';
         btn.onclick = () => {
           setActiveMissionId(m.id);
-          enhanceMissionModal();
-          updateActiveMissionHud();
+          runSafeUI();
         };
         el.appendChild(btn);
-      } else if (el.querySelector('.chooseBtn')) {
-        const btn = el.querySelector('.chooseBtn');
+      }
+      if (btn) {
         btn.classList.toggle('on', isActive);
-        btn.textContent = isActive ? 'Active' : 'Choose';
+        const label = isActive ? 'Active' : 'Choose';
+        if (btn.textContent !== label) btn.textContent = label;
       }
     });
   }
 
-  function applyModeUI() {
-    const dev = isDev();
-    const sheetBtn = document.getElementById('btnSheets');
-    if (sheetBtn) sheetBtn.style.display = dev ? '' : 'none';
+  let obs = null;
+  function runSafeUI() {
+    if (obs) obs.disconnect();
+    try {
+      const dev = isDev();
+      const sheetBtn = document.getElementById('btnSheets');
+      if (sheetBtn) sheetBtn.style.display = dev ? '' : 'none';
 
-    document.querySelectorAll('#card button').forEach((btn) => {
-      const txt = btn.textContent || '';
-      if (txt.includes('Create New Mission') || txt.includes('Google Sheet')) {
-        btn.style.display = dev ? '' : 'none';
-      }
-    });
+      document.querySelectorAll('#card button').forEach((btn) => {
+        const txt = btn.textContent || '';
+        if (txt.includes('Create New Mission') || txt.includes('Google Sheet')) {
+          btn.style.display = dev ? '' : 'none';
+        }
+      });
 
-    enhanceMissionModal();
-    updateActiveMissionHud();
+      enhanceMissionModal();
+      updateActiveMissionHud();
+    } finally {
+      const card = document.getElementById('card');
+      if (obs && card) obs.observe(card, { childList: true });
+    }
   }
 
   function openDevQuestionEditor(subj = 'math') {
@@ -1542,7 +1550,6 @@ requestAnimationFrame(loop);
     };
   }
 
-  // Run immediately since this script is at the bottom of <body>
   if (isDev()) {
     const stats = document.getElementById('stats');
     if (stats && !document.getElementById('devBadge')) {
@@ -1566,10 +1573,9 @@ requestAnimationFrame(loop);
     }
   }
 
-  applyModeUI();
-  setInterval(updateActiveMissionHud, 500);
-  const obs = new MutationObserver(applyModeUI);
-  obs.observe(document.body, { childList: true, subtree: true });
+  obs = new MutationObserver(runSafeUI);
+  runSafeUI();
+  setInterval(updateActiveMissionHud, 1000);
 })();
 </script>
 </body>
