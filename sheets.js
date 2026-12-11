@@ -21,12 +21,13 @@
   }
 
   window.syncGoogleSheetCsv = async function syncGoogleSheetCsv(url, bank, onSaved) {
-    const res = await fetch(url);
+    const cleanUrl = String(url || '').trim();
+    if (!cleanUrl) throw new Error('Missing CSV URL');
+    const sep = cleanUrl.includes('?') ? '&' : '?';
+    const fetchUrl = `${cleanUrl}${sep}_cb=${Date.now()}`;
+    const res = await fetch(fetchUrl, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const text = await res.text();
-    const rows = text.split(/\r?\n/).slice(1).filter(l => l.trim()).map(parseCSVRow);
-    const nextBank = { math: [], science: [] };
-    let count = 0;
 
     rows.forEach(cols => {
       const [rawSubj, q, a, b, c, d, rawAns, exp, step1, step2] = cols;
