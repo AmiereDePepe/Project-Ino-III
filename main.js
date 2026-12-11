@@ -146,9 +146,13 @@
   const cam = { x:0, y:0 };
 
   function escapeHtml(s) {
-    const map = { '\x26': '&', '\x3c': '<', '\x3e': '>', '\x22': '"', '\x27': ''' };
-    return String(s || '').replace(/[\x26\x3c\x3e\x22\x27]/g, ch => map[ch] || ch);
-  }
+  return String(s || '')
+    .replace(/\x26/g, String.fromCharCode(38, 97, 109, 112, 59))
+    .replace(/\x3c/g, String.fromCharCode(38, 108, 116, 59))
+    .replace(/\x3e/g, String.fromCharCode(38, 103, 116, 59))
+    .replace(/\x22/g, String.fromCharCode(38, 113, 117, 111, 116, 59))
+    .replace(/\x27/g, String.fromCharCode(38, 35, 51, 57, 59));
+}
   function shuffle(a) {
     a = a.slice();
     for (let i = a.length - 1; i > 0; i--) {
