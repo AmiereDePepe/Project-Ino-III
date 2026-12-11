@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Scholar's Acre — Year 4 Math & Science</title>
+<title>Scholar's Acre — Year 4 Math & Science (EN / BM)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
 :root{
@@ -23,7 +23,7 @@ html,body{
 }
 #c{position:fixed;inset:0;width:100vw;height:100dvh;display:block;background:#3f8fc4;touch-action:none}
 .panel{background:rgba(16,38,42,.92);border:2px solid var(--line);border-radius:6px;box-shadow:0 3px 0 #0a1a1d;padding:8px 10px}
-#stats{position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:max(12px,env(safe-area-inset-left,12px));width:min(235px,54vw);display:grid;gap:4px;font-size:13px;z-index:2}
+#stats{position:fixed;top:max(12px,env(safe-area-inset-top,12px));left:max(12px,env(safe-area-inset-left,12px));width:min(242px,56vw);display:grid;gap:4px;font-size:13px;z-index:2}
 #stats .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 #stats b{font-family:var(--fd);font-size:15px;font-weight:700}
 .lab{color:var(--muted);font-weight:700}
@@ -35,14 +35,14 @@ html,body{
 #topRight{position:fixed;top:max(12px,env(safe-area-inset-top,12px));right:max(12px,env(safe-area-inset-right,12px));display:grid;gap:6px;justify-items:end;z-index:2}
 #mini{padding:4px;cursor:pointer}
 #mm{display:block;width:min(126px,24vw);height:min(126px,24vw);image-rendering:pixelated}
-.topBtns{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:245px}
+.topBtns{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:265px}
 .topBtn{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--chalk);background:rgba(16,38,42,.92);border:2px solid var(--line);border-radius:4px;padding:5px 8px;cursor:pointer;touch-action:manipulation}
 .topBtn:hover{border-color:var(--gold)}
 .topBtn.devOnly{border-color:#2dd4bf;color:#2dd4bf}
 #toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(92vw,480px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;font-weight:700;z-index:3}
 #toast.on{opacity:1}
 #hotbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom,10px));transform:translateX(-50%);display:flex;gap:5px;padding:5px;z-index:2}
-.slot{width:clamp(44px,12vw,58px);height:clamp(48px,13vw,60px);background:var(--panel-2);border:2px solid var(--line);border-radius:4px;color:var(--chalk);font-family:var(--fb);cursor:pointer;display:grid;place-items:center;position:relative;padding:2px;touch-action:manipulation}
+.slot{width:clamp(46px,12vw,60px);height:clamp(48px,13vw,60px);background:var(--panel-2);border:2px solid var(--line);border-radius:4px;color:var(--chalk);font-family:var(--fb);cursor:pointer;display:grid;place-items:center;position:relative;padding:2px;touch-action:manipulation}
 .slot.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
 .slot .k{position:absolute;top:1px;left:4px;font-size:10px;color:var(--muted);font-weight:800}
 .slot .n{font-size:10.5px;font-weight:800;line-height:1.1;text-align:center}
@@ -52,8 +52,8 @@ html,body{
 #touch.show{display:flex}
 #dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:3px;pointer-events:auto}
 #acts{display:grid;gap:8px;pointer-events:auto}
-.tb{background:rgba(24,58,64,.86);border:2px solid var(--line);border-radius:4px;color:var(--chalk);font-family:var(--fd);font-size:16px;touch-action:none}
-.tb.big{width:72px;height:56px}
+.tb{background:rgba(24,58,64,.86);border:2px solid var(--line);border-radius:4px;color:var(--chalk);font-family:var(--fd);font-size:15px;touch-action:none}
+.tb.big{width:76px;height:56px}
 #modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,16,18,.68);padding:14px;z-index:5}
 #modal[hidden]{display:none}
 #card{width:min(95vw,520px);max-height:90dvh;overflow:auto;display:grid;gap:10px;padding:16px}
@@ -87,8 +87,11 @@ html,body{
 .swatchRow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .swBtn{width:28px;height:28px;border-radius:50%;border:2px solid #0b1b1e;cursor:pointer}
 .swBtn.on{outline:2px solid var(--gold);outline-offset:2px}
-.pillOpt{padding:5px 9px;border-radius:4px;border:1.5px solid var(--line);background:var(--panel-2);color:var(--chalk);font-weight:700;font-size:12.5px;cursor:pointer}
+.pillOpt{padding:6px 10px;border-radius:4px;border:1.5px solid var(--line);background:var(--panel-2);color:var(--chalk);font-weight:700;font-size:12.5px;cursor:pointer}
 .pillOpt.on{border-color:var(--gold);background:#2d6673}
+.langGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.langBtn{padding:9px 10px;border-radius:5px;border:2px solid var(--line);background:var(--panel-2);color:var(--chalk);font-weight:800;font-size:14px;cursor:pointer;text-align:center}
+.langBtn.on{border-color:var(--gold);background:#2f7a4a}
 .mItem{background:#0e2226;border:1.5px solid var(--line);border-radius:5px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mItem.done{border-color:var(--leaf);opacity:.85}
 .mItem.activeMission{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
@@ -110,9 +113,9 @@ html,body{
 <div id="hud">
   <div id="stats" class="panel">
     <div class="row"><b id="sPlayer">Scholar</b><span id="sDayTime">Day 1 · 6:00 AM</span></div>
-    <div class="row"><span class="lab">Coins</span><b id="sCoins" style="color:var(--gold)">0</b></div>
-    <div class="row"><span class="lab">Knowledge</span><b id="sKp" style="color:var(--sky)">0</b></div>
-    <div><div class="row"><span class="lab">Energy</span><span id="sEn">100</span></div><div class="bar"><i id="enBar"></i></div></div>
+    <div class="row"><span id="lblCoins" class="lab">Coins</span><b id="sCoins" style="color:var(--gold)">0</b></div>
+    <div class="row"><span id="lblKp" class="lab">Knowledge</span><b id="sKp" style="color:var(--sky)">0</b></div>
+    <div><div class="row"><span id="lblEn" class="lab">Energy</span><span id="sEn">100</span></div><div class="bar"><i id="enBar"></i></div></div>
     <div id="goal"></div>
     <div id="missionHud" title="Open Missions">🎯 Missions: 0/0</div>
     <div id="devBadge">🛠 Developer Mode</div>
@@ -120,11 +123,12 @@ html,body{
   <div id="topRight">
     <div id="mini" class="panel" title="Open full map (M)"><canvas id="mm" width="140" height="140"></canvas></div>
     <div class="topBtns">
+      <button id="btnLang" class="topBtn" type="button">🌐 EN</button>
       <button id="btnSkin" class="topBtn" type="button">👕 Skin</button>
       <button id="btnMissions" class="topBtn" type="button">🎯 Missions</button>
       <button id="btnQuestions" class="topBtn devOnly" type="button" style="display:none">🛠 Questions</button>
       <button id="btnSheets" class="topBtn devOnly" type="button" style="display:none">📊 Sheet</button>
-      <button id="fsBtn" class="topBtn" type="button" title="Toggle Fullscreen (F)">Fullscreen</button>
+      <button id="fsBtn" class="topBtn" type="button">Fullscreen</button>
     </div>
   </div>
   <div id="toast" class="panel"></div>
@@ -175,12 +179,231 @@ function syncDeveloperChrome() {
 }
 syncDeveloperChrome();
 
+/* ---------- Bilingual Dictionary (English & Bahasa Melayu) ---------- */
+const LANG_KEY = 'scholars-acre-lang-v1';
+let LANG = 'en';
+try {
+  const savedLang = localStorage.getItem(LANG_KEY);
+  if (savedLang === 'en' || savedLang === 'ms') LANG = savedLang;
+} catch (e) {}
+
+const I18N = {
+  en: {
+    day: 'Day', coins: 'Coins', knowledge: 'Knowledge', energy: 'Energy',
+    next: 'Next', maxLevel: 'Max Level!', harvest: 'Harvest', noneYet: 'none yet',
+    missions: 'Missions', skin: 'Skin', questions: 'Questions', sheet: 'Sheet',
+    fullscreen: 'Fullscreen', exitFs: 'Exit FS', use: 'USE', talk: 'TALK',
+    hoe: 'Hoe', can: 'Can', close: 'Close', leave: 'Leave', back: 'Back', done: 'Done',
+    devBadge: '🛠 Developer Mode',
+    tooTired: 'Too tired! Stand by the farmhouse and press E to sleep.',
+    trackingMission: 'Tracking mission: "{title}"',
+    missionComplete: '🎯 Mission Complete: "{title}" (+{coins} coins, +{kp} KP)!',
+    newDayRain: 'Day {day}. It is raining, so your crops are watered.',
+    newDaySun: 'Day {day}. A fresh morning. Water your crops!',
+    hoeOpenGrass: 'The hoe is for open grass.',
+    alreadyTilled: 'Already tilled. Switch to seeds (3-4) or the can (2).',
+    onlyTillGrass: 'You can only till grass.',
+    alreadyWatered: 'Already watered today.',
+    waterSoilOnly: 'Water works on tilled soil.',
+    plantSoilOnly: 'Plant seeds on tilled soil. Use the hoe (1) on grass first.',
+    alreadyGrowing: 'Something is already growing here.',
+    noSeeds: 'No {crop} seeds. Buy more in the farmhouse.',
+    interactHint: 'Walk up to a building or a student and press E.',
+    classmate: 'Classmate',
+    homeTitle: 'Farmhouse',
+    homeDesc: 'Welcome home, {name}! Day {day}, {time}. Sleep to start a new day.',
+    sleepBtn: 'Sleep until morning',
+    seedShopBtn: 'Seed shop (Math & Science)',
+    skinBtn: 'Customize Character Skin',
+    seedShopTitle: 'Seed Shop',
+    seedShopDesc: 'You have {coins} coins. Till grass, plant seeds, and water daily.',
+    seedRow: '{crop} seed, {cost} coins (own {own}, grows in {grow} days)',
+    buy1: 'Buy 1', buy5: 'Buy 5',
+    soldFor: 'Sold for {coins} coins.',
+    subjDesc: 'Answer Year 4 {subj} questions to earn coins and knowledge. Pays a 25% bonus for {fruit}.',
+    takeQuizBtn: 'Take {subj} Quiz (20 min)',
+    sellBonusBtn: 'Sell {n} {fruit} at {price} coins each',
+    libTitle: 'STEM Library',
+    libDesc: 'Mixed Year 4 Mathematics & Science quizzes.',
+    libMixBtn: 'Take Mixed Year 4 Quiz (Math + Science)',
+    libSheetBtn: 'Manage Questions via Google Sheet',
+    sellAllBtn: 'Sell all harvest ({cnt} items, {tot} coins)',
+    schoolDesc: 'Level {lv} of 5. {cnt} Year 4 classmates are on campus.',
+    schoolNext: 'Next: {name} costs {cost} coins and {kp} knowledge. You have {coins} coins and {myKp} knowledge.',
+    schoolMax: 'Your school reached the top University level!',
+    upgradeBtn: 'Upgrade to {name}',
+    uniTitle: 'National University Unlocked!',
+    uniDesc: 'Congratulations {name}! You upgraded the Year 4 school all the way to a National University.',
+    keepPlaying: 'Keep playing',
+    missionHall: 'Mission Hall',
+    missionDescPlayer: 'Choose a mission to track on your HUD and earn extra coins & knowledge!',
+    missionDescDev: 'Choose a mission to test or create a new mission.',
+    choose: 'Choose', active: 'Active', createMissionBtn: '+ Create New Mission',
+    mapTitle: 'Island Map',
+    mapDesc: 'Buildings are labeled. The white dot is you. Paths and bridges connect every building.',
+    skinTitle: 'Customize Character Skin',
+    skinTone: 'Skin Tone', hairColor: 'Hair Color', outfitColor: 'Outfit Color',
+    hairStyle: 'Hair Style', shortHair: 'Short Hair', longHair: 'Long Hair',
+    hatLabel: 'Hat / Headgear', saveSkinBtn: 'Done & Save Skin', skinSaved: 'Character look saved!',
+    student: 'Student', streak: 'Streak',
+    workStep1: '✏️ Step 1: Show your math working to unlock choices',
+    workPlaceholder: 'Write your calculation or reason...',
+    unlockBtn: 'Unlock Choices 🔓',
+    workSealed: '🔒 Choices are sealed until you show your math steps.',
+    workEmpty: '✏️ Write your math working first before unlocking!',
+    workPartial: '✏️ Found {found} of {need} key steps. Add the missing step and try again.',
+    workAccepted: '✅ Working accepted! Pick your answer below.',
+    sealedLabel: 'Sealed 🔒',
+    correctMsg: 'Correct! +{gain} coins and +1 knowledge. {exp}',
+    wrongMsg: 'Not quite. The answer is {ans}. {exp}',
+    nextQBtn: 'Next Question (Enter)',
+    lateSleep: 'It got late. You head home and fall asleep.',
+    welcomeToast: 'Welcome, {name}! Use Hoe (1), Plant Seeds (3-4), Water (2), or visit buildings (E).',
+    startTitle: "Scholar's Acre — Year 4 Edition",
+    startDesc: 'Farm crops, complete missions, customize your character skin, and master Year 4 Malaysian Mathematics & Science!',
+    chooseLangLabel: 'Choose Language / Pilih Bahasa:',
+    enterNameLabel: 'Enter Your Name First:',
+    namePlaceholder: 'Type your name (e.g., Aisyah, Zarif)...',
+    continueBtn: 'Continue as {name} (Day {day}, Lv {lv})',
+    newGameBtn: 'Start New Game',
+    enterGameBtn: "Enter Scholar's Acre",
+    enterNameAlert: 'Please enter your name first!',
+    kMove: 'Move', kMoveV: 'WASD, arrows, or touch D-pad',
+    kFarm: 'Farm', kFarmV: 'Space / USE (1 Hoe, 2 Can, 3–4 Seeds)',
+    kBuild: 'Buildings', kBuildV: 'E / TALK near doors',
+    langChanged: 'Language switched to English.'
+  },
+  ms: {
+    day: 'Hari', coins: 'Syiling', knowledge: 'Pengetahuan', energy: 'Tenaga',
+    next: 'Seterusnya', maxLevel: 'Tahap Maksimum!', harvest: 'Hasil', noneYet: 'tiada lagi',
+    missions: 'Misi', skin: 'Watak', questions: 'Soalan', sheet: 'Helaian',
+    fullscreen: 'Skrin Penuh', exitFs: 'Keluar Skrin', use: 'GUNA', talk: 'CAKAP',
+    hoe: 'Cangkul', can: 'Penyiram', close: 'Tutup', leave: 'Keluar', back: 'Kembali', done: 'Selesai',
+    devBadge: '🛠 Mod Pembangun',
+    tooTired: 'Terlalu penat! Pergi ke Rumah Ladang dan tekan E untuk tidur.',
+    trackingMission: 'Misi dipilih: "{title}"',
+    missionComplete: '🎯 Misi Selesai: "{title}" (+{coins} syiling, +{kp} KP)!',
+    newDayRain: 'Hari {day}. Hari hujan, semua tanaman anda telah disiram.',
+    newDaySun: 'Hari {day}. Pagi yang segar. Siram tanaman anda!',
+    hoeOpenGrass: 'Cangkul hanya untuk kawasan rumput lapang.',
+    alreadyTilled: 'Tanah sudah digembur. Tukar ke benih (3-4) atau penyiram (2).',
+    onlyTillGrass: 'Anda hanya boleh mencangkul rumput.',
+    alreadyWatered: 'Sudah disiram hari ini.',
+    waterSoilOnly: 'Penyiram hanya digunakan pada tanah yang digembur.',
+    plantSoilOnly: 'Tanam benih di tanah yang digembur. Guna cangkul (1) dahulu.',
+    alreadyGrowing: 'Sudah ada tanaman di petak ini.',
+    noSeeds: 'Tiada benih {crop}. Beli lagi di Rumah Ladang.',
+    interactHint: 'Dekati bangunan atau rakan sekelas dan tekan E.',
+    classmate: 'Rakan Sekelas',
+    homeTitle: 'Rumah Ladang',
+    homeDesc: 'Selamat pulang, {name}! Hari {day}, {time}. Tidur untuk mula hari baharu.',
+    sleepBtn: 'Tidur hingga pagi',
+    seedShopBtn: 'Kedai Benih (Matematik & Sains)',
+    skinBtn: 'Ubah Suai Rupa Watak',
+    seedShopTitle: 'Kedai Benih',
+    seedShopDesc: 'Anda ada {coins} syiling. Cangkul rumput, tanam benih, dan siram setiap hari.',
+    seedRow: 'Benih {crop}, {cost} syiling (milik {own}, matang {grow} hari)',
+    buy1: 'Beli 1', buy5: 'Beli 5',
+    soldFor: 'Dijual pada harga {coins} syiling.',
+    subjDesc: 'Jawab soalan {subj} Tahun 4 untuk dapat syiling dan pengetahuan. Bonus 25% untuk {fruit}.',
+    takeQuizBtn: 'Jawab Kuiz {subj} (20 min)',
+    sellBonusBtn: 'Jual {n} {fruit} pada {price} syiling setiap satu',
+    libTitle: 'Perpustakaan STEM',
+    libDesc: 'Kuiz campuran Matematik & Sains Tahun 4.',
+    libMixBtn: 'Kuiz Campuran Tahun 4 (Matematik + Sains)',
+    libSheetBtn: 'Urus Soalan melalui Google Sheet',
+    sellAllBtn: 'Jual semua hasil ({cnt} unit, {tot} syiling)',
+    schoolDesc: 'Tahap {lv} daripada 5. Terdapat {cnt} rakan sekelas Tahun 4 di kampus.',
+    schoolNext: 'Seterusnya: {name} perlukan {cost} syiling dan {kp} pengetahuan. Anda ada {coins} syiling dan {myKp} pengetahuan.',
+    schoolMax: 'Sekolah anda telah mencapai tahap Universiti Kebangsaan!',
+    upgradeBtn: 'Naik Taraf ke {name}',
+    uniTitle: 'Universiti Kebangsaan Dibuka!',
+    uniDesc: 'Tahniah {name}! Anda berjaya menaik taraf sekolah Tahun 4 hingga ke peringkat Universiti Kebangsaan.',
+    keepPlaying: 'Teruskan bermain',
+    missionHall: 'Dewan Misi',
+    missionDescPlayer: 'Pilih satu misi untuk dipaparkan di skrin dan kumpul syiling & pengetahuan!',
+    missionDescDev: 'Pilih misi untuk diuji atau cipta misi baharu.',
+    choose: 'Pilih', active: 'Aktif', createMissionBtn: '+ Cipta Misi Baharu',
+    mapTitle: 'Peta Pulau',
+    mapDesc: 'Semua bangunan dilabelkan. Titik putih ialah anda. Laluan dan jambatan menghubungkan setiap bangunan.',
+    skinTitle: 'Ubah Suai Rupa Watak',
+    skinTone: 'Warna Kulit', hairColor: 'Warna Rambut', outfitColor: 'Warna Baju',
+    hairStyle: 'Gaya Rambut', shortHair: 'Rambut Pendek', longHair: 'Rambut Panjang',
+    hatLabel: 'Topi / Penutup Kepala', saveSkinBtn: 'Simpan Rupa Watak', skinSaved: 'Rupa watak disimpan!',
+    student: 'Murid', streak: 'Berturut-turut',
+    workStep1: '✏️ Langkah 1: Tulis jalan kerja matematik untuk buka pilihan jawapan',
+    workPlaceholder: 'Tulis pengiraan atau langkah kerja anda...',
+    unlockBtn: 'Buka Pilihan Jawapan 🔓',
+    workSealed: '🔒 Pilihan jawapan dikunci sehingga anda tulis langkah kerja matematik.',
+    workEmpty: '✏️ Sila tulis langkah kerja matematik dahulu sebelum membuka pilihan!',
+    workPartial: '✏️ Ditemui {found} daripada {need} langkah penting. Lengkapkan langkah kerja dan cuba lagi.',
+    workAccepted: '✅ Jalan kerja diterima! Pilih jawapan anda di bawah.',
+    sealedLabel: 'Dikunci 🔒',
+    correctMsg: 'Betul! +{gain} syiling dan +1 pengetahuan. {exp}',
+    wrongMsg: 'Kurang tepat. Jawapan sebenar ialah {ans}. {exp}',
+    nextQBtn: 'Soalan Seterusnya (Enter)',
+    lateSleep: 'Hari sudah lewat malam. Anda pulang ke rumah dan tidur.',
+    welcomeToast: 'Selamat datang, {name}! Guna Cangkul (1), Tanam Benih (3-4), Penyiram (2), atau masuk bangunan (E).',
+    startTitle: "Scholar's Acre — Edisi Tahun 4",
+    startDesc: 'Bercucuk tanam, selesaikan misi, ubah suai watak, dan kuasai Matematik & Sains Tahun 4 KSSR!',
+    chooseLangLabel: 'Pilih Bahasa / Choose Language:',
+    enterNameLabel: 'Masukkan Nama Anda Dahulu:',
+    namePlaceholder: 'Taip nama anda (cth: Aisyah, Zarif)...',
+    continueBtn: 'Sambung sebagai {name} (Hari {day}, Tahap {lv})',
+    newGameBtn: 'Mula Permainan Baharu',
+    enterGameBtn: "Masuk Scholar's Acre",
+    enterNameAlert: 'Sila masukkan nama anda dahulu!',
+    kMove: 'Gerak', kMoveV: 'WASD, anak panah, atau pad sentuh',
+    kFarm: 'Ladang', kFarmV: 'Space / GUNA (1 Cangkul, 2 Penyiram, 3–4 Benih)',
+    kBuild: 'Bangunan', kBuildV: 'E / CAKAP di pintu bangunan',
+    langChanged: 'Bahasa ditukar ke Bahasa Melayu.'
+  }
+};
+
+function tr(key, vars) {
+  let str = (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key;
+  if (vars) {
+    for (const k in vars) str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+  }
+  return str;
+}
+
+function setLanguage(nextLang, silent) {
+  LANG = nextLang === 'ms' ? 'ms' : 'en';
+  try { localStorage.setItem(LANG_KEY, LANG); } catch (e) {}
+  document.documentElement.lang = LANG;
+  applyLanguageChrome();
+  buildHotbar();
+  refresh();
+  if (!silent) toast(tr('langChanged'));
+}
+
+function applyLanguageChrome() {
+  $('btnLang').textContent = LANG === 'ms' ? '🌐 BM' : '🌐 EN';
+  $('lblCoins').textContent = tr('coins');
+  $('lblKp').textContent = tr('knowledge');
+  $('lblEn').textContent = tr('energy');
+  $('btnSkin').textContent = '👕 ' + tr('skin');
+  $('btnMissions').textContent = '🎯 ' + tr('missions');
+  $('btnQuestions').textContent = '🛠 ' + tr('questions');
+  $('btnSheets').textContent = '📊 ' + tr('sheet');
+  $('devBadge').textContent = tr('devBadge');
+  $('bUse').textContent = tr('use');
+  $('bTalk').textContent = tr('talk');
+  updateFSBtn();
+}
+
+$('btnLang').addEventListener('click', () => {
+  setLanguage(LANG === 'en' ? 'ms' : 'en', false);
+  if (!started && modalOpen) intro();
+});
+
 /* ---------- Fullscreen support ---------- */
 function isFS() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 function updateFSBtn() {
   const b = $('fsBtn');
   if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) { b.style.display = 'none'; return; }
-  b.textContent = isFS() ? 'Exit FS' : 'Fullscreen';
+  b.textContent = isFS() ? tr('exitFs') : tr('fullscreen');
 }
 async function toggleFS() {
   try {
@@ -199,162 +422,185 @@ async function toggleFS() {
 $('fsBtn').addEventListener('click', toggleFS);
 document.addEventListener('fullscreenchange', () => { updateFSBtn(); resize(); });
 document.addEventListener('webkitfullscreenchange', () => { updateFSBtn(); resize(); });
-updateFSBtn();
 
-/* ---------- Subjects: Year 4 Malaysia KSSR Mathematics & Science ONLY ---------- */
+/* ---------- Subjects, Levels & Buildings (EN + BM) ---------- */
 const SUBJ = {
-  math: { name:'Year 4 Mathematics', crop:'Number Bean', fruit:'Number Beans', col:'#e8a33d', cost:10, price:24, grow:2, unlock:1 },
-  science: { name:'Year 4 Science', crop:'Science Sprout', fruit:'Science Sprouts', col:'#43c59e', cost:14, price:32, grow:3, unlock:1 }
+  math: {
+    name: { en:'Year 4 Mathematics', ms:'Matematik Tahun 4' },
+    short: { en:'Math', ms:'Matematik' },
+    crop: { en:'Number Bean', ms:'Kacang Nombor' },
+    fruit: { en:'Number Beans', ms:'Kacang Nombor' },
+    col:'#e8a33d', cost:10, price:24, grow:2
+  },
+  science: {
+    name: { en:'Year 4 Science', ms:'Sains Tahun 4' },
+    short: { en:'Science', ms:'Sains' },
+    crop: { en:'Science Sprout', ms:'Tunas Sains' },
+    fruit: { en:'Science Sprouts', ms:'Tunas Sains' },
+    col:'#43c59e', cost:14, price:32, grow:3
+  }
 };
+const sText = (obj) => (typeof obj === 'string' ? obj : (obj[LANG] || obj.en));
 const ORDER = ['math', 'science'];
+
 const LEVELS = [
-  { name:'Sekolah Rendah (Year 4)', cost:0, kp:0 },
-  { name:'Village Academy', cost:120, kp:6 },
-  { name:'District STEM Hub', cost:320, kp:16 },
-  { name:'State Science Center', cost:700, kp:32 },
-  { name:'National University', cost:1400, kp:60 }
+  { name:{ en:'Sekolah Rendah (Year 4)', ms:'Sekolah Rendah (Tahun 4)' }, cost:0, kp:0 },
+  { name:{ en:'Village Academy', ms:'Akademi Desa' }, cost:120, kp:6 },
+  { name:{ en:'District STEM Hub', ms:'Hab STEM Daerah' }, cost:320, kp:16 },
+  { name:{ en:'State Science Center', ms:'Pusat Sains Negeri' }, cost:700, kp:32 },
+  { name:{ en:'National University', ms:'Universiti Kebangsaan' }, cost:1400, kp:60 }
 ];
 const BDEFS = [
-  { id:'home', name:'Farmhouse', x:66, y:61, w:5, h:4, kind:'home', col:'#c9774a' },
-  { id:'school', name:'Year 4 School', x:68, y:36, w:7, h:5, kind:'school', col:'#c8483f' },
-  { id:'library', name:'STEM Library', x:100, y:67, w:6, h:4, kind:'library', col:'#6c5aa8' },
-  { id:'science', name:'Science Lab', x:104, y:100, w:6, h:4, kind:'subject', subj:'science', col:'#2f9f86', rx:97 },
-  { id:'math', name:'Math Market', x:26, y:70, w:6, h:4, kind:'subject', subj:'math', col:'#d68a1f' },
-  { id:'questboard', name:'Mission Hall', x:42, y:104, w:6, h:4, kind:'missions', col:'#3b82f6' }
+  { id:'home', name:{ en:'Farmhouse', ms:'Rumah Ladang' }, x:66, y:61, w:5, h:4, kind:'home', col:'#c9774a' },
+  { id:'school', name:{ en:'Year 4 School', ms:'Sekolah Tahun 4' }, x:68, y:36, w:7, h:5, kind:'school', col:'#c8483f' },
+  { id:'library', name:{ en:'STEM Library', ms:'Perpustakaan STEM' }, x:100, y:67, w:6, h:4, kind:'library', col:'#6c5aa8' },
+  { id:'science', name:{ en:'Science Lab', ms:'Makmal Sains' }, x:104, y:100, w:6, h:4, kind:'subject', subj:'science', col:'#2f9f86', rx:97 },
+  { id:'math', name:{ en:'Math Market', ms:'Pasar Matematik' }, x:26, y:70, w:6, h:4, kind:'subject', subj:'math', col:'#d68a1f' },
+  { id:'questboard', name:{ en:'Mission Hall', ms:'Dewan Misi' }, x:42, y:104, w:6, h:4, kind:'missions', col:'#3b82f6' }
 ];
-const FACTS = [
-  'Year 4 Math Tip: Check the digit to the right when rounding off numbers!',
-  'Year 4 Science Tip: Humans breathe in oxygen and breathe out carbon dioxide.',
-  'Year 4 Math Tip: Always solve multiplication and division before addition and subtraction.',
-  'Year 4 Science Tip: Plants make their own food through photosynthesis using sunlight, water, and carbon dioxide.',
-  'Year 4 Math Tip: 1 kilogram = 1,000 grams, and 1 liter = 1,000 milliliters.',
-  'Year 4 Science Tip: Earth rotates on its axis once every 24 hours, causing day and night.'
-];
+const FACTS = {
+  en: [
+    'Year 4 Math Tip: Check the digit to the right when rounding off numbers!',
+    'Year 4 Science Tip: Humans breathe in oxygen and breathe out carbon dioxide.',
+    'Year 4 Math Tip: Always solve multiplication and division before addition and subtraction.',
+    'Year 4 Science Tip: Plants make food through photosynthesis using sunlight, water, and carbon dioxide.',
+    'Year 4 Math Tip: 1 kilogram = 1,000 grams, and 1 liter = 1,000 milliliters.',
+    'Year 4 Science Tip: Earth rotates on its axis once every 24 hours, causing day and night.'
+  ],
+  ms: [
+    'Tip Matematik Tahun 4: Lihat digit di sebelah kanan apabila membundarkan nombor!',
+    'Tip Sains Tahun 4: Manusia menyedut oksigen dan menghembus karbon dioksida.',
+    'Tip Matematik Tahun 4: Selesaikan darab dan bahagi dahulu sebelum tambah dan tolak.',
+    'Tip Sains Tahun 4: Tumbuhan membuat makanan melalui fotosintesis menggunakan cahaya matahari, air, dan karbon dioksida.',
+    'Tip Matematik Tahun 4: 1 kilogram = 1,000 gram, dan 1 liter = 1,000 mililiter.',
+    'Tip Sains Tahun 4: Bumi berputar pada paksinya sekali setiap 24 jam, menyebabkan kejadian siang dan malam.'
+  ]
+};
 
-/* ---------- Year 4 Malaysian KSSR Question Bank (Math & Science) ---------- */
+/* ---------- Bilingual Year 4 Malaysian KSSR Question Bank ---------- */
 const DEFAULT_BANK = {
   math: [
     {
-      q:'Round off 43,782 to the nearest thousand.',
-      opts:['43,000','44,000','43,800','40,000'],
-      ans:'44,000',
-      tip:'Tip: Check the hundreds digit (7) and write how you rounded it.',
-      steps:[['hundred','7'],['up','44000']],
+      q:{ en:'Round off 43,782 to the nearest thousand.', ms:'Bundarkan 43,782 kepada ribu yang terdekat.' },
+      opts:{ en:['43,000','44,000','43,800','40,000'], ms:['43,000','44,000','43,800','40,000'] },
+      ans:{ en:'44,000', ms:'44,000' },
+      tip:{ en:'Tip: Check the hundreds digit (7) and write how you rounded it.', ms:'Tip: Semak digit ratus (7) dan tulis cara anda membundarkannya.' },
+      steps:[['hundred','ratus','7'],['up','naik','44000']],
       need:2,
-      exp:'The hundreds digit is 7 (5 or more), so 43,782 rounds up to 44,000.'
+      exp:{ en:'The hundreds digit is 7 (5 or more), so 43,782 rounds up to 44,000.', ms:'Digit ratus ialah 7 (5 atau lebih), maka 43,782 dibundarkan menjadi 44,000.' }
     },
     {
-      q:'Calculate: 36 ÷ 6 + 4 = ?',
-      opts:['10','6','14','40'],
-      ans:'10',
-      tip:'Tip: Solve the division part first (36 ÷ 6 = 6), then add 4.',
+      q:{ en:'Calculate: 36 ÷ 6 + 4 = ?', ms:'Hitung: 36 ÷ 6 + 4 = ?' },
+      opts:{ en:['10','6','14','40'], ms:['10','6','14','40'] },
+      ans:{ en:'10', ms:'10' },
+      tip:{ en:'Tip: Solve the division part first (36 ÷ 6 = 6), then add 4.', ms:'Tip: Selesaikan bahagi dahulu (36 ÷ 6 = 6), kemudian tambah 4.' },
       steps:[['36/6','6+4'],['10']],
       need:2,
-      exp:'Division comes before addition: 36 ÷ 6 = 6, then 6 + 4 = 10.'
+      exp:{ en:'Division comes before addition: 36 ÷ 6 = 6, then 6 + 4 = 10.', ms:'Operasi bahagi didahulukan sebelum tambah: 36 ÷ 6 = 6, kemudian 6 + 4 = 10.' }
     },
     {
-      q:'What is 64,250 + 18,900?',
-      opts:['83,150','82,150','83,050','73,150'],
-      ans:'83,150',
-      tip:'Tip: Show the addition of 64250 + 18900 and your total.',
+      q:{ en:'What is 64,250 + 18,900?', ms:'Berapakah 64,250 + 18,900?' },
+      opts:{ en:['83,150','82,150','83,050','73,150'], ms:['83,150','82,150','83,050','73,150'] },
+      ans:{ en:'83,150', ms:'83,150' },
+      tip:{ en:'Tip: Show the addition of 64250 + 18900 and your total.', ms:'Tip: Tunjukkan hasil tambah 64250 + 18900 dan jumlahnya.' },
       steps:[['64250+18900','18900+64250'],['83150']],
       need:2,
-      exp:'64,250 + 18,900 = 83,150.'
+      exp:{ en:'64,250 + 18,900 = 83,150.', ms:'64,250 + 18,900 = 83,150.' }
     },
     {
-      q:'Convert 2 3/5 into an improper fraction.',
-      opts:['13/5','11/5','10/5','8/5'],
-      ans:'13/5',
-      tip:'Tip: Multiply whole number by denominator (2 × 5 = 10), then add numerator 3.',
+      q:{ en:'Convert 2 3/5 into an improper fraction.', ms:'Tukarkan 2 3/5 kepada pecahan tak wajar.' },
+      opts:{ en:['13/5','11/5','10/5','8/5'], ms:['13/5','11/5','10/5','8/5'] },
+      ans:{ en:'13/5', ms:'13/5' },
+      tip:{ en:'Tip: Multiply whole number by denominator (2 × 5 = 10), then add numerator 3.', ms:'Tip: Darab nombor bulat dengan penyebut (2 × 5 = 10), kemudian tambah pengangka 3.' },
       steps:[['2*5','10+3'],['13/5']],
       need:2,
-      exp:'(2 × 5) + 3 = 13, so the improper fraction is 13/5.'
+      exp:{ en:'(2 × 5) + 3 = 13, so the improper fraction is 13/5.', ms:'(2 × 5) + 3 = 13, maka pecahan tak wajar ialah 13/5.' }
     },
     {
-      q:'Aisyah buys a book for RM 18.50 and pays with RM 50. What is her balance?',
-      opts:['RM 31.50','RM 32.50','RM 21.50','RM 31.00'],
-      ans:'RM 31.50',
-      tip:'Tip: Subtract 50.00 − 18.50 to find the balance.',
+      q:{ en:'Aisyah buys a book for RM 18.50 and pays with RM 50. What is her balance?', ms:'Aisyah membeli sebuah buku berharga RM 18.50 dan membayar dengan wang RM 50. Berapakah bakinya?' },
+      opts:{ en:['RM 31.50','RM 32.50','RM 21.50','RM 31.00'], ms:['RM 31.50','RM 32.50','RM 21.50','RM 31.00'] },
+      ans:{ en:'RM 31.50', ms:'RM 31.50' },
+      tip:{ en:'Tip: Subtract 50.00 − 18.50 to find the balance.', ms:'Tip: Tolak 50.00 − 18.50 untuk mencari baki wang.' },
       steps:[['50-18.5','50.00-18.50'],['31.50','31.5']],
       need:2,
-      exp:'RM 50.00 − RM 18.50 = RM 31.50.'
+      exp:{ en:'RM 50.00 − RM 18.50 = RM 31.50.', ms:'RM 50.00 − RM 18.50 = RM 31.50.' }
     },
     {
-      q:'Convert 3:45 p.m. to the 24-hour system.',
-      opts:['1545 hours','0345 hours','1345 hours','1745 hours'],
-      ans:'1545 hours',
-      tip:'Tip: Add 12 hours to afternoon time (3 + 12 = 15).',
+      q:{ en:'Convert 3:45 p.m. to the 24-hour system.', ms:'Tukarkan pukul 3:45 petang kepada sistem 24 jam.' },
+      opts:{ en:['1545 hours','0345 hours','1345 hours','1745 hours'], ms:['Jam 1545','Jam 0345','Jam 1345','Jam 1745'] },
+      ans:{ en:'1545 hours', ms:'Jam 1545' },
+      tip:{ en:'Tip: Add 12 hours to afternoon time (3 + 12 = 15).', ms:'Tip: Tambah 12 jam untuk waktu petang (3 + 12 = 15).' },
       steps:[['3+12','12+3'],['1545']],
       need:2,
-      exp:'Add 12 hours for p.m.: 3 + 12 = 15 → 1545 hours.'
+      exp:{ en:'Add 12 hours for p.m.: 3 + 12 = 15 → 1545 hours.', ms:'Tambah 12 jam untuk waktu petang: 3 + 12 = 15 → Jam 1545.' }
     },
     {
-      q:'Find the perimeter of a rectangle with length 8 cm and width 5 cm.',
-      opts:['26 cm','40 cm','13 cm','16 cm'],
-      ans:'26 cm',
-      tip:'Tip: Add all 4 sides: 8 + 5 + 8 + 5 or 2 × (8 + 5).',
+      q:{ en:'Find the perimeter of a rectangle with length 8 cm and width 5 cm.', ms:'Cari perimeter sebuah segi empat tepat dengan panjang 8 cm dan lebar 5 cm.' },
+      opts:{ en:['26 cm','40 cm','13 cm','16 cm'], ms:['26 cm','40 cm','13 cm','16 cm'] },
+      ans:{ en:'26 cm', ms:'26 cm' },
+      tip:{ en:'Tip: Add all 4 sides: 8 + 5 + 8 + 5 or 2 × (8 + 5).', ms:'Tip: Tambah keempat-empat sisi: 8 + 5 + 8 + 5 atau 2 × (8 + 5).' },
       steps:[['8+5','2*13','8+5+8+5'],['26']],
       need:2,
-      exp:'Perimeter = 2 × (8 cm + 5 cm) = 26 cm.'
+      exp:{ en:'Perimeter = 2 × (8 cm + 5 cm) = 26 cm.', ms:'Perimeter = 2 × (8 cm + 5 cm) = 26 cm.' }
     },
     {
-      q:'4 tickets to Zoo Negara cost RM 48. How much does 1 ticket cost?',
-      opts:['RM 12','RM 14','RM 16','RM 10'],
-      ans:'RM 12',
-      tip:'Tip: Divide total cost by 4 (48 ÷ 4).',
+      q:{ en:'4 tickets to Zoo Negara cost RM 48. How much does 1 ticket cost?', ms:'4 keping tiket ke Zoo Negara berharga RM 48. Berapakah harga 1 keping tiket?' },
+      opts:{ en:['RM 12','RM 14','RM 16','RM 10'], ms:['RM 12','RM 14','RM 16','RM 10'] },
+      ans:{ en:'RM 12', ms:'RM 12' },
+      tip:{ en:'Tip: Divide total cost by 4 (48 ÷ 4).', ms:'Tip: Bahagikan jumlah harga dengan 4 (48 ÷ 4).' },
       steps:[['48/4'],['12']],
       need:2,
-      exp:'RM 48 ÷ 4 = RM 12 per ticket.'
+      exp:{ en:'RM 48 ÷ 4 = RM 12 per ticket.', ms:'RM 48 ÷ 4 = RM 12 bagi sekeping tiket.' }
     }
   ],
   science: [
     {
-      q:'Which organ pumps blood throughout the human body?',
-      opts:['Heart','Lungs','Kidney','Stomach'],
-      ans:'Heart',
-      exp:'The heart pumps oxygen-rich blood to all parts of the human body.'
+      q:{ en:'Which organ pumps blood throughout the human body?', ms:'Organ manakah yang mengepam darah ke seluruh badan manusia?' },
+      opts:{ en:['Heart','Lungs','Kidney','Stomach'], ms:['Jantung','Peparu','Ginjal','Perut'] },
+      ans:{ en:'Heart', ms:'Jantung' },
+      exp:{ en:'The heart pumps oxygen-rich blood to all parts of the human body.', ms:'Jantung mengepam darah beroksigen ke seluruh bahagian tubuh manusia.' }
     },
     {
-      q:'What gas do plants absorb during photosynthesis?',
-      opts:['Carbon dioxide','Oxygen','Nitrogen','Helium'],
-      ans:'Carbon dioxide',
-      exp:'Plants absorb carbon dioxide through stomata and release oxygen.'
+      q:{ en:'What gas do plants absorb during photosynthesis?', ms:'Apakah gas yang diserap oleh tumbuhan semasa proses fotosintesis?' },
+      opts:{ en:['Carbon dioxide','Oxygen','Nitrogen','Helium'], ms:['Karbon dioksida','Oksigen','Nitrogen','Helium'] },
+      ans:{ en:'Carbon dioxide', ms:'Karbon dioksida' },
+      exp:{ en:'Plants absorb carbon dioxide through stomata and release oxygen.', ms:'Tumbuhan menyerap karbon dioksida melalui liang stoma dan membebaskan oksigen.' }
     },
     {
-      q:'Which animal breathes using gills?',
-      opts:['Tilapia fish','Frog','Whale','Crocodile'],
-      ans:'Tilapia fish',
-      exp:'Fish use gills to absorb dissolved oxygen in water.'
+      q:{ en:'Which animal breathes using gills?', ms:'Haiwan manakah yang bernafas menggunakan insang?' },
+      opts:{ en:['Tilapia fish','Frog','Whale','Crocodile'], ms:['Ikan tilapia','Katak','Ikan paus','Buaya'] },
+      ans:{ en:'Tilapia fish', ms:'Ikan tilapia' },
+      exp:{ en:'Fish use gills to absorb dissolved oxygen in water.', ms:'Ikan menggunakan insang untuk menyerap oksigen terlarut di dalam air.' }
     },
     {
-      q:'Which part of a plant responds to sunlight (phototropism)?',
-      opts:['Shoot and leaves','Roots','Seeds','Bark'],
-      ans:'Shoot and leaves',
-      exp:'Plant shoots and leaves grow toward sunlight to carry out photosynthesis.'
+      q:{ en:'Which part of a plant responds to sunlight (phototropism)?', ms:'Bahagian tumbuhan manakah yang bergerak balas terhadap cahaya matahari (fototropisme)?' },
+      opts:{ en:['Shoot and leaves','Roots','Seeds','Bark'], ms:['Pucuk dan daun','Akar','Biji benih','Kulit kayu'] },
+      ans:{ en:'Shoot and leaves', ms:'Pucuk dan daun' },
+      exp:{ en:'Plant shoots and leaves grow toward sunlight to carry out photosynthesis.', ms:'Pucuk dan daun tumbuhan tumbuh ke arah cahaya matahari untuk menjalankan fotosintesis.' }
     },
     {
-      q:'What causes day and night on Earth?',
-      opts:['Earth rotating on its axis','Earth revolving around the Sun','The Moon blocking the Sun','Clouds covering the sky'],
-      ans:'Earth rotating on its axis',
-      exp:'Earth completes one rotation on its axis every 24 hours, causing day and night.'
+      q:{ en:'What causes day and night on Earth?', ms:'Apakah yang menyebabkan kejadian siang dan malam di Bumi?' },
+      opts:{ en:['Earth rotating on its axis','Earth revolving around the Sun','The Moon blocking the Sun','Clouds covering the sky'], ms:['Putaran Bumi pada paksinya','Peredaran Bumi mengelilingi Matahari','Bulan menghalang Matahari','Awan menutupi langit'] },
+      ans:{ en:'Earth rotating on its axis', ms:'Putaran Bumi pada paksinya' },
+      exp:{ en:'Earth completes one rotation on its axis every 24 hours, causing day and night.', ms:'Bumi melengkapkan satu putaran pada paksinya setiap 24 jam, menyebabkan siang dan malam.' }
     },
     {
-      q:'Which material allows all light to pass through it clearly?',
-      opts:['Transparent glass','Frosted glass','Wooden plank','Cardboard'],
-      ans:'Transparent glass',
-      exp:'Transparent materials allow almost all light to pass through clearly.'
+      q:{ en:'Which material allows all light to pass through it clearly?', ms:'Bahan manakah yang membenarkan semua cahaya menembusinya dengan jelas?' },
+      opts:{ en:['Transparent glass','Frosted glass','Wooden plank','Cardboard'], ms:['Kaca lutsinar','Kaca kabur','Papan kayu','Kadbod'] },
+      ans:{ en:'Transparent glass', ms:'Kaca lutsinar' },
+      exp:{ en:'Transparent materials allow almost all light to pass through clearly.', ms:'Bahan lutsinar membenarkan hampir semua cahaya melaluinya dengan jelas.' }
     },
     {
-      q:'Which simple machine is used on a flagpole to raise a flag?',
-      opts:['Pulley','Lever','Wedge','Screw'],
-      ans:'Pulley',
-      exp:'A pulley uses a wheel and rope to lift loads like a flag easily.'
+      q:{ en:'Which simple machine is used on a flagpole to raise a flag?', ms:'Mesin ringkas manakah yang digunakan pada tiang bendera untuk menaikkan bendera?' },
+      opts:{ en:['Pulley','Lever','Wedge','Screw'], ms:['Takal','Tuas','Baji','Skru'] },
+      ans:{ en:'Pulley', ms:'Takal' },
+      exp:{ en:'A pulley uses a wheel and rope to lift loads like a flag easily.', ms:'Takal menggunakan roda dan tali untuk mengangkat beban seperti bendera dengan mudah.' }
     },
     {
-      q:'Which gas is released by humans during exhalation (breathing out)?',
-      opts:['Carbon dioxide','Hydrogen','Helium','Argon'],
-      ans:'Carbon dioxide',
-      exp:'When we exhale, air leaves the lungs with more carbon dioxide.'
+      q:{ en:'Which gas is released by humans during exhalation (breathing out)?', ms:'Gas manakah yang dibebaskan oleh manusia semasa menghembus nafas?' },
+      opts:{ en:['Carbon dioxide','Hydrogen','Helium','Argon'], ms:['Karbon dioksida','Hidrogen','Helium','Argon'] },
+      ans:{ en:'Carbon dioxide', ms:'Karbon dioksida' },
+      exp:{ en:'When we exhale, air leaves the lungs with more carbon dioxide.', ms:'Semasa menghembus nafas, udara yang keluar dari peparu mengandungi lebih banyak karbon dioksida.' }
     }
   ]
 };
@@ -365,19 +611,34 @@ const SKIN_TONES = ['#f1c7a0','#e0ac7d','#c68642','#8d5524','#ffe0bd'];
 const HAIR_COLS = ['#2a1a10','#5a3a1c','#111118','#7a2b1c','#c9a64a','#3b5998'];
 const SHIRT_COLS = ['#3d7ed6','#16a34a','#dc2626','#9333ea','#eab308','#ec4899','#0d9488'];
 const HATS = [
-  { id:'cap', name:'Scholar Cap' },
-  { id:'straw', name:'Straw Hat' },
-  { id:'songkok', name:'Songkok' },
-  { id:'crown', name:'Crown' },
-  { id:'none', name:'No Hat' }
+  { id:'cap', name:{ en:'Scholar Cap', ms:'Topi Sarjana' } },
+  { id:'straw', name:{ en:'Straw Hat', ms:'Topi Jerami' } },
+  { id:'songkok', name:{ en:'Songkok', ms:'Songkok' } },
+  { id:'crown', name:{ en:'Crown', ms:'Mahkota' } },
+  { id:'none', name:{ en:'No Hat', ms:'Tiada Topi' } }
 ];
 const defaultSkin = () => ({ skin:'#f1c7a0', hair:'#2a1a10', shirt:'#3d7ed6', hat:'cap', style:'short' });
 
-/* ---------- Missions System (Built-in + Custom Creator + Player Selection) ---------- */
+/* ---------- Missions System (Bilingual Built-in + Custom Creator) ---------- */
 const defaultMissions = () => [
-  { id:'m1', title:'First Harvest', desc:'Harvest 2 crops from your farm.', type:'harvest', target:2, rewardCoins:40, rewardKp:2, done:false },
-  { id:'m2', title:'Year 4 Math Whiz', desc:'Answer 3 Year 4 Math questions correctly.', type:'math_ok', target:3, rewardCoins:60, rewardKp:4, done:false },
-  { id:'m3', title:'Young Scientist', desc:'Answer 3 Year 4 Science questions correctly.', type:'sci_ok', target:3, rewardCoins:60, rewardKp:4, done:false }
+  {
+    id:'m1',
+    title:{ en:'First Harvest', ms:'Tuaian Pertama' },
+    desc:{ en:'Harvest 2 crops from your farm.', ms:'Tuai 2 tanaman dari ladang anda.' },
+    type:'harvest', target:2, rewardCoins:40, rewardKp:2, done:false
+  },
+  {
+    id:'m2',
+    title:{ en:'Year 4 Math Whiz', ms:'Jaguh Matematik Tahun 4' },
+    desc:{ en:'Answer 3 Year 4 Math questions correctly.', ms:'Jawab 3 soalan Matematik Tahun 4 dengan betul.' },
+    type:'math_ok', target:3, rewardCoins:60, rewardKp:4, done:false
+  },
+  {
+    id:'m3',
+    title:{ en:'Young Scientist', ms:'Saintis Muda' },
+    desc:{ en:'Answer 3 Year 4 Science questions correctly.', ms:'Jawab 3 soalan Sains Tahun 4 dengan betul.' },
+    type:'sci_ok', target:3, rewardCoins:60, rewardKp:4, done:false
+  }
 ];
 
 /* ---------- World generation ---------- */
@@ -459,9 +720,9 @@ let started = false, modalOpen = false, keyHook = null, useHeld = false, useCd =
 const down = new Set(), tdir = { up:0, down:0, left:0, right:0 };
 const cam = { x:0, y:0 };
 
-/* ---------- Utilities ---------- */
+/* ---------- Safe Utilities (No nested quote tokens) ---------- */
 function escapeHtml(s) {
-  const map = { '\x26': '&amp;', '\x3c': '&lt;', '\x3e': '&gt;', '\x22': '&quot;', '\x27': '&#39;' };
+  const map = { '\x26': '&', '\x3c': '<', '\x3e': '>', '\x22': '"', '\x27': ''' };
   return String(s || '').replace(/[\x26\x3c\x3e\x22\x27]/g, ch => map[ch] || ch);
 }
 function shuffle(a) {
@@ -499,7 +760,7 @@ function toast(m, ms = 3000) {
 function fx(x, y, txt, col) { FX.push({ x, y, t:1.3, txt, col:col || '#fff' }); }
 function stageOf(c) { const g = SUBJ[c.s].grow; return c.p >= g ? 3 : c.p >= g * .66 ? 2 : c.p > 0 ? 1 : 0; }
 function spend(n) {
-  if (S.energy < n) { toast('Too tired! Stand by the farmhouse and press E to sleep.'); return false; }
+  if (S.energy < n) { toast(tr('tooTired')); return false; }
   S.energy -= n;
   return true;
 }
@@ -514,7 +775,7 @@ function selectMission(id) {
   S.activeMissionId = found.id;
   save();
   refresh();
-  toast(`Tracking mission: "${found.title}"`);
+  toast(tr('trackingMission', { title: sText(found.title) }));
   openMissionBoard();
 }
 function checkMissions() {
@@ -529,7 +790,7 @@ function checkMissions() {
       completedNow = true;
       beep(660, .1);
       setTimeout(() => beep(880, .15), 100);
-      toast(`🎯 Mission Complete: "${m.title}" (+${m.rewardCoins} coins, +${m.rewardKp} KP)!`, 4200);
+      toast(tr('missionComplete', { title: sText(m.title), coins: m.rewardCoins, kp: m.rewardKp }), 4200);
     }
   }
   const nextOpen = S.missions.find(m => !m.done);
@@ -547,12 +808,11 @@ function buildHotbar() {
     const b = document.createElement('button');
     b.className = 'slot';
     b.type = 'button';
-    if (i === 0) { b.title = 'Hoe (1): tills grass into soil'; b.innerHTML = '<span class="k">1</span><span class="n">Hoe</span>'; }
-    else if (i === 1) { b.title = 'Watering Can (2)'; b.innerHTML = '<span class="k">2</span><span class="n">Can</span>'; }
+    if (i === 0) { b.innerHTML = `<span class="k">1</span><span class="n">${escapeHtml(tr('hoe'))}</span>`; }
+    else if (i === 1) { b.innerHTML = `<span class="k">2</span><span class="n">${escapeHtml(tr('can'))}</span>`; }
     else {
       const s = ORDER[i - 2];
-      b.title = SUBJ[s].crop + ' seeds (' + (i + 1) + ')';
-      b.innerHTML = '<span class="k">' + (i + 1) + '</span><span class="sw" style="background:' + SUBJ[s].col + '"></span><span class="c"></span>';
+      b.innerHTML = `<span class="k">${i + 1}</span><span class="sw" style="background:${SUBJ[s].col}"></span><span class="c"></span>`;
     }
     b.addEventListener('click', () => selectSlot(i));
     hb.appendChild(b);
@@ -566,23 +826,26 @@ function selectSlot(i) {
 function refresh() {
   const me = maxEn();
   $('sPlayer').textContent = S.playerName || 'Scholar';
-  $('sDayTime').textContent = 'Day ' + S.day + ' · ' + fmtTime();
+  $('sDayTime').textContent = `${tr('day')} ${S.day} · ${fmtTime()}`;
   $('sCoins').textContent = Math.floor(S.coins);
   $('sKp').textContent = S.kp;
   $('sEn').textContent = Math.ceil(S.energy) + '/' + me;
   $('enBar').style.width = Math.max(0, 100 * S.energy / me) + '%';
   $('enBar').style.background = S.energy / me < .25 ? 'var(--bad)' : 'var(--leaf)';
   const N = LEVELS[S.level];
-  const fr = ORDER.filter(s => S.fruits[s] > 0).map(s => SUBJ[s].name.replace('Year 4 ', '') + ' ' + S.fruits[s]).join(' · ') || 'none yet';
-  $('goal').innerHTML = LEVELS[S.level - 1].name + ' (Lv ' + S.level + '/5)<br>' + (N ? 'Next: ' + N.cost + ' coins, ' + N.kp + ' KP' : 'Max Level!') + '<br>Harvest: ' + fr;
+  const fr = ORDER.filter(s => S.fruits[s] > 0).map(s => `${sText(SUBJ[s].short)} ${S.fruits[s]}`).join(' · ') || tr('noneYet');
+  const nextLine = N
+    ? `${tr('next')}: ${N.cost} ${tr('coins').toLowerCase()}, ${N.kp} KP`
+    : tr('maxLevel');
+  $('goal').innerHTML = `${escapeHtml(sText(LEVELS[S.level - 1].name))} (Lv ${S.level}/5)<br>${escapeHtml(nextLine)}<br>${escapeHtml(tr('harvest'))}: ${escapeHtml(fr)}`;
 
   const doneCnt = S.missions.filter(m => m.done).length;
   const tracked = getTrackedMission();
   if (tracked && !tracked.done) {
     const cur = Math.min(tracked.target, S.prog[tracked.type] || 0);
-    $('missionHud').textContent = `🎯 ${tracked.title} (${cur}/${tracked.target}) · ${doneCnt}/${S.missions.length}`;
+    $('missionHud').textContent = `🎯 ${sText(tracked.title)} (${cur}/${tracked.target}) · ${doneCnt}/${S.missions.length}`;
   } else {
-    $('missionHud').textContent = `🎯 Missions: ${doneCnt}/${S.missions.length}`;
+    $('missionHud').textContent = `🎯 ${tr('missions')}: ${doneCnt}/${S.missions.length}`;
   }
 
   [...$('hotbar').children].forEach((b, i) => {
@@ -645,7 +908,7 @@ function newDay(forced) {
   S.px = (HUBX + .5) * TS; S.py = 68.5 * TS; S.dir = 'd';
   fade = 1.4;
   save(); refresh();
-  toast('Day ' + S.day + '. ' + (S.rain ? 'It is raining, so your crops are watered.' : 'A fresh morning. Water your crops!'), 3600);
+  toast(tr(S.rain ? 'newDayRain' : 'newDaySun', { day: S.day }), 3600);
 }
 function save() {
   try {
@@ -700,28 +963,28 @@ function useTool() {
     if (!spend(1)) return;
     S.fruits[c.s]++; S.kp++; delete S.crops[k];
     S.prog.harvest = (S.prog.harvest || 0) + 1;
-    fx(cxp, cyp, '+1 ' + SUBJ[c.s].crop, SUBJ[c.s].col);
+    fx(cxp, cyp, '+1 ' + sText(SUBJ[c.s].crop), SUBJ[c.s].col);
     beep(700, .1);
     checkMissions(); refresh(); return;
   }
   if (S.tool === 0) {
-    if (occ[k]) { toast('The hoe is for open grass.'); return; }
+    if (occ[k]) { toast(tr('hoeOpenGrass')); return; }
     if (t === T.GRASS) { if (!spend(3)) return; tiles[k] = T.SOIL; deco[k] = 0; beep(180, .06, 'triangle'); refresh(); }
-    else if (t === T.SOIL) toast('Already tilled. Switch to seeds (3-4) or the can (2).');
-    else toast('You can only till grass.');
+    else if (t === T.SOIL) toast(tr('alreadyTilled'));
+    else toast(tr('onlyTillGrass'));
   } else if (S.tool === 1) {
     if (t === T.SOIL) {
-      if (wet[k]) { toast('Already watered today.'); return; }
+      if (wet[k]) { toast(tr('alreadyWatered')); return; }
       if (!spend(1.5)) return;
       wet[k] = 1; S.prog.water = (S.prog.water || 0) + 1; beep(300, .07, 'sine', .04);
       checkMissions(); refresh();
-    } else toast('Water works on tilled soil.');
+    } else toast(tr('waterSoilOnly'));
   } else {
     const s = ORDER[S.tool - 2];
     if (!s) return;
-    if (t !== T.SOIL) { toast('Plant seeds on tilled soil. Use the hoe (1) on grass first.'); return; }
-    if (c) { toast('Something is already growing here.'); return; }
-    if (S.seeds[s] <= 0) { toast('No ' + SUBJ[s].crop + ' seeds. Buy more in the farmhouse.'); return; }
+    if (t !== T.SOIL) { toast(tr('plantSoilOnly')); return; }
+    if (c) { toast(tr('alreadyGrowing')); return; }
+    if (S.seeds[s] <= 0) { toast(tr('noSeeds', { crop: sText(SUBJ[s].crop) })); return; }
     if (!spend(1)) return;
     S.seeds[s]--; S.crops[k] = { s:s, p:0 }; beep(420, .06, 'triangle'); refresh();
   }
@@ -744,12 +1007,13 @@ function interact() {
   if (b) { beep(500, .06); openBuilding(b); return; }
   for (const n of NPCS) {
     if (Math.hypot(n.x - S.px, n.y - S.py) < TS * 1.6) {
-      let m = 'Classmate: ' + FACTS[Math.random() * FACTS.length | 0];
-      if (Math.random() < .2) { S.coins += 3; m += ' (+3 coins)'; refresh(); }
+      const fList = FACTS[LANG] || FACTS.en;
+      let m = tr('classmate') + ': ' + fList[Math.random() * fList.length | 0];
+      if (Math.random() < .2) { S.coins += 3; m += ` (+3 ${tr('coins').toLowerCase()})`; refresh(); }
       toast(m, 4200); return;
     }
   }
-  toast('Walk up to a building or a student and press E.');
+  toast(tr('interactHint'));
 }
 function openBuilding(b) {
   if (b.kind === 'home') openHome();
@@ -759,24 +1023,24 @@ function openBuilding(b) {
   else openSubject(b);
 }
 function openHome() {
-  openModal('<h2>Farmhouse</h2><p>Welcome home, <b style="color:var(--chalk)">' + escapeHtml(S.playerName) + '</b>! Day ' + S.day + ', ' + fmtTime() + '. Sleep to start a new day.</p>', [
-    { t:'Sleep until morning', cls:'go', fn:() => { closeModal(); newDay(false); } },
-    { t:'Seed shop (Math & Science)', fn:openShop },
-    { t:'Customize Character Skin', fn:openSkinModal },
-    { t:'Leave', fn:closeModal }
+  openModal(`<h2>${escapeHtml(tr('homeTitle'))}</h2><p>${escapeHtml(tr('homeDesc', { name: S.playerName, day: S.day, time: fmtTime() }))}</p>`, [
+    { t:tr('sleepBtn'), cls:'go', fn:() => { closeModal(); newDay(false); } },
+    { t:tr('seedShopBtn'), fn:openShop },
+    { t:tr('skinBtn'), fn:openSkinModal },
+    { t:tr('leave'), fn:closeModal }
   ]);
 }
 function buy(s, n) { const c = SUBJ[s].cost * n; if (S.coins < c) return; S.coins -= c; S.seeds[s] += n; beep(520); refresh(); openShop(); }
 function openShop() {
   const rows = ORDER.map(s => {
     const d = SUBJ[s];
-    return { row:{ label:d.crop + ' seed, ' + d.cost + ' coins (own ' + S.seeds[s] + ', grows in ' + d.grow + ' days)', btns:[
-      { t:'Buy 1', off:S.coins < d.cost, fn:() => buy(s, 1) },
-      { t:'Buy 5', off:S.coins < d.cost * 5, fn:() => buy(s, 5) }
+    return { row:{ label:tr('seedRow', { crop:sText(d.crop), cost:d.cost, own:S.seeds[s], grow:d.grow }), btns:[
+      { t:tr('buy1'), off:S.coins < d.cost, fn:() => buy(s, 1) },
+      { t:tr('buy5'), off:S.coins < d.cost * 5, fn:() => buy(s, 5) }
     ]}};
   });
-  openModal('<h2>Seed Shop</h2><p>You have <b style="color:var(--gold)">' + Math.floor(S.coins) + ' coins</b>. Till grass, plant seeds, and water daily.</p>',
-    rows.concat([{ t:'Back', fn:openHome }]), { noFocus:true });
+  openModal(`<h2>${escapeHtml(tr('seedShopTitle'))}</h2><p>${escapeHtml(tr('seedShopDesc', { coins: Math.floor(S.coins) }))}</p>`,
+    rows.concat([{ t:tr('back'), fn:openHome }]), { noFocus:true });
 }
 function sellAll(mult, only) {
   let total = 0;
@@ -785,33 +1049,33 @@ function sellAll(mult, only) {
 }
 function openSubject(b) {
   const s = SUBJ[b.subj], n = S.fruits[b.subj], price = Math.round(s.price * 1.25);
-  openModal('<h2>' + b.name + '</h2><p>Answer Year 4 ' + s.name.replace('Year 4 ', '') + ' questions to earn coins and knowledge. Pays a 25% bonus for ' + s.fruit.toLowerCase() + '.</p>', [
-    { t:'Take ' + s.name + ' Quiz (20 min)', cls:'go', fn:() => startQuiz(b.subj) },
-    { t:'Sell ' + n + ' ' + s.fruit + ' at ' + price + ' coins each', off:n < 1, fn:() => { const g = sellAll(1.25, b.subj); toast('Sold for ' + g + ' coins.'); openSubject(b); } },
-    { t:'Leave', fn:closeModal }
+  openModal(`<h2>${escapeHtml(sText(b.name))}</h2><p>${escapeHtml(tr('subjDesc', { subj: sText(s.short), fruit: sText(s.fruit).toLowerCase() }))}</p>`, [
+    { t:tr('takeQuizBtn', { subj: sText(s.name) }), cls:'go', fn:() => startQuiz(b.subj) },
+    { t:tr('sellBonusBtn', { n, fruit: sText(s.fruit), price }), off:n < 1, fn:() => { const g = sellAll(1.25, b.subj); toast(tr('soldFor', { coins: g })); openSubject(b); } },
+    { t:tr('leave'), fn:closeModal }
   ]);
 }
 function openLibrary() {
   const tot = ORDER.reduce((a, s) => a + S.fruits[s] * SUBJ[s].price, 0), cnt = ORDER.reduce((a, s) => a + S.fruits[s], 0);
   const btns = [
-    { t:'Take Mixed Year 4 Quiz (Math + Science)', cls:'go', fn:() => startQuiz('mix') }
+    { t:tr('libMixBtn'), cls:'go', fn:() => startQuiz('mix') }
   ];
   if (DEV_MODE) {
-    btns.push({ t:'Manage Questions via Google Sheet', fn:openSheetsModal });
+    btns.push({ t:tr('libSheetBtn'), fn:openSheetsModal });
   }
-  btns.push({ t:'Sell all harvest (' + cnt + ' items, ' + tot + ' coins)', off:cnt < 1, fn:() => { const g = sellAll(1, null); toast('Sold for ' + g + ' coins.'); openLibrary(); } });
-  btns.push({ t:'Leave', fn:closeModal });
-  openModal('<h2>STEM Library</h2><p>Mixed Year 4 Mathematics & Science quizzes' + (DEV_MODE ? ', plus Google Sheets question sync.' : '.') + '</p>', btns);
+  btns.push({ t:tr('sellAllBtn', { cnt, tot }), off:cnt < 1, fn:() => { const g = sellAll(1, null); toast(tr('soldFor', { coins: g })); openLibrary(); } });
+  btns.push({ t:tr('leave'), fn:closeModal });
+  openModal(`<h2>${escapeHtml(tr('libTitle'))}</h2><p>${escapeHtml(tr('libDesc'))}</p>`, btns);
 }
 function openSchool() {
   const L = LEVELS[S.level - 1], N = LEVELS[S.level];
-  let html = '<h2>' + L.name + '</h2><p>Level ' + S.level + ' of 5. ' + NPCS.length + ' Year 4 classmates are on campus.</p>';
+  let html = `<h2>${escapeHtml(sText(L.name))}</h2><p>${escapeHtml(tr('schoolDesc', { lv: S.level, cnt: NPCS.length }))}</p>`;
   const btns = [];
   if (N) {
-    html += '<p>Next: <b style="color:var(--chalk)">' + N.name + '</b> costs ' + N.cost + ' coins and ' + N.kp + ' knowledge. You have ' + Math.floor(S.coins) + ' coins and ' + S.kp + ' knowledge.</p>';
-    btns.push({ t:'Upgrade to ' + N.name, cls:'go', off:S.coins < N.cost || S.kp < N.kp, fn:upgrade });
-  } else html += '<p>Your school reached the top University level!</p>';
-  btns.push({ t:'Leave', fn:closeModal });
+    html += `<p>${escapeHtml(tr('schoolNext', { name: sText(N.name), cost: N.cost, kp: N.kp, coins: Math.floor(S.coins), myKp: S.kp }))}</p>`;
+    btns.push({ t:tr('upgradeBtn', { name: sText(N.name) }), cls:'go', off:S.coins < N.cost || S.kp < N.kp, fn:upgrade });
+  } else html += `<p>${escapeHtml(tr('schoolMax'))}</p>`;
+  btns.push({ t:tr('leave'), fn:closeModal });
   openModal(html, btns);
 }
 function upgrade() {
@@ -819,22 +1083,22 @@ function upgrade() {
   S.coins -= N.cost; S.level++; S.energy = Math.min(maxEn(), S.energy + 20);
   spawnStudents(); beep(660, .15); setTimeout(() => beep(880, .2), 140); refresh(); save();
   if (S.level === 5) {
-    openModal('<h2>National University Unlocked!</h2><p>Congratulations ' + escapeHtml(S.playerName) + '! You upgraded the Year 4 school all the way to a National University.</p>', [{ t:'Keep playing', cls:'go', fn:closeModal }]);
+    openModal(`<h2>${escapeHtml(tr('uniTitle'))}</h2><p>${escapeHtml(tr('uniDesc', { name: S.playerName }))}</p>`, [{ t:tr('keepPlaying'), cls:'go', fn:closeModal }]);
   } else openSchool();
 }
 
-/* ---------- Mission Hall (Choose Mission for Players + Create for Developer) ---------- */
+/* ---------- Mission Hall ---------- */
 function openMissionBoard() {
   const listHtml = S.missions.map(m => {
     const cur = Math.min(m.target, S.prog[m.type] || 0);
     const isActive = !m.done && m.id === S.activeMissionId;
     const actionBtn = m.done
       ? ''
-      : `<button type="button" class="chooseBtn ${isActive ? 'on' : ''}" data-pick="${escapeHtml(m.id)}">${isActive ? 'Active' : 'Choose'}</button>`;
+      : `<button type="button" class="chooseBtn ${isActive ? 'on' : ''}" data-pick="${escapeHtml(m.id)}">${escapeHtml(isActive ? tr('active') : tr('choose'))}</button>`;
     return `<div class="mItem ${m.done ? 'done' : ''} ${isActive ? 'activeMission' : ''}">
       <div style="flex:1;min-width:0">
-        <div style="font-weight:800;color:${m.done ? 'var(--leaf)' : 'var(--chalk)'}">${m.done ? '✅' : '🎯'} ${escapeHtml(m.title)}</div>
-        <div style="font-size:12.5px;color:var(--muted)">${escapeHtml(m.desc)} (${cur}/${m.target})</div>
+        <div style="font-weight:800;color:${m.done ? 'var(--leaf)' : 'var(--chalk)'}">${m.done ? '✅' : '🎯'} ${escapeHtml(sText(m.title))}</div>
+        <div style="font-size:12.5px;color:var(--muted)">${escapeHtml(sText(m.desc))} (${cur}/${m.target})</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
         <div style="text-align:right;font-size:12px;font-weight:800;color:var(--gold)">+${m.rewardCoins} 🪙<br>+${m.rewardKp} KP</div>
@@ -845,12 +1109,12 @@ function openMissionBoard() {
 
   const btns = [];
   if (DEV_MODE) {
-    btns.push({ t:'+ Create New Mission', cls:'go', fn:openCreateMission });
+    btns.push({ t:tr('createMissionBtn'), cls:'go', fn:openCreateMission });
   }
-  btns.push({ t:'Close', fn:closeModal });
+  btns.push({ t:tr('close'), fn:closeModal });
 
   openModal(
-    `<h2>Mission Hall</h2><p>${DEV_MODE ? 'Choose a mission to test or create a new mission.' : 'Choose a mission to track on your HUD and earn extra coins & knowledge!'}</p><div style="display:grid;gap:6px">${listHtml}</div>`,
+    `<h2>${escapeHtml(tr('missionHall'))}</h2><p>${escapeHtml(DEV_MODE ? tr('missionDescDev') : tr('missionDescPlayer'))}</p><div style="display:grid;gap:6px">${listHtml}</div>`,
     btns,
     { noFocus:true }
   );
@@ -861,9 +1125,8 @@ function openMissionBoard() {
 }
 
 function openCreateMission() {
-  if (!DEV_MODE) { toast('Only Developer Mode can create missions.'); return; }
-  openModal(`<h2>Create a Mission</h2>
-    <p>Design a custom learning or farming mission for <b style="color:var(--chalk)">${escapeHtml(S.playerName)}</b>:</p>
+  if (!DEV_MODE) return;
+  openModal(`<h2>Create a Mission / Cipta Misi</h2>
     <div style="display:grid;gap:8px">
       <label class="tag">Mission Title</label>
       <input id="mTitle" class="inp" type="text" placeholder="e.g., Master 5 Math Sums" maxlength="40">
@@ -890,43 +1153,46 @@ function openCreateMission() {
       const type = $('mType').value;
       const target = Math.max(1, Math.min(50, parseInt($('mTarget').value, 10) || 3));
       const rewardCoins = Math.max(10, Math.min(500, parseInt($('mCoins').value, 10) || 50));
-      if (!title) { toast('Please enter a mission title.'); return; }
-      const labels = {
+      if (!title) return;
+      const labelsEn = {
         math_ok: `Solve ${target} Year 4 Math question(s).`,
         sci_ok: `Solve ${target} Year 4 Science question(s).`,
         harvest: `Harvest ${target} crop(s).`,
         water: `Water ${target} soil tile(s).`
       };
+      const labelsMs = {
+        math_ok: `Selesaikan ${target} soalan Matematik Tahun 4.`,
+        sci_ok: `Selesaikan ${target} soalan Sains Tahun 4.`,
+        harvest: `Tuai ${target} tanaman.`,
+        water: `Siram ${target} petak tanah.`
+      };
       const newId = 'custom_' + Date.now();
       S.missions.push({
         id: newId,
-        title,
-        desc: labels[type],
-        type,
-        target,
-        rewardCoins,
+        title: { en:title, ms:title },
+        desc: { en:labelsEn[type], ms:labelsMs[type] },
+        type, target, rewardCoins,
         rewardKp: Math.max(1, Math.round(rewardCoins / 15)),
         done: false
       });
       S.activeMissionId = newId;
       save(); refresh(); openMissionBoard();
-      toast('New mission added!');
     }},
-    { t:'Back', fn:openMissionBoard }
+    { t:tr('back'), fn:openMissionBoard }
   ], { noFocus:true });
 }
 $('btnMissions').addEventListener('click', () => { if (started) openMissionBoard(); });
 $('missionHud').addEventListener('click', () => { if (started) openMissionBoard(); });
 
-/* ---------- Developer Question Editor (Add / Remove Year 4 Math & Science) ---------- */
+/* ---------- Developer Question Editor ---------- */
 function openDevQuestionEditor(subj = 'math') {
-  if (!DEV_MODE) { toast('Question Manager is only available in Developer Mode.'); return; }
+  if (!DEV_MODE) return;
   const list = BANK[subj] || [];
   const itemsHtml = list.map((item, i) => `
     <div class="qItem">
       <div style="flex:1;min-width:0">
-        <div style="font-weight:800;font-size:13px">${i + 1}. ${escapeHtml(item.q)}</div>
-        <div style="font-size:12px;color:var(--leaf)">Ans: ${escapeHtml(item.ans)}</div>
+        <div style="font-weight:800;font-size:13px">${i + 1}. ${escapeHtml(sText(item.q))}</div>
+        <div style="font-size:12px;color:var(--leaf)">Ans: ${escapeHtml(sText(item.ans))}</div>
       </div>
       <button type="button" class="delBtn" data-del="${i}">Remove</button>
     </div>
@@ -938,9 +1204,9 @@ function openDevQuestionEditor(subj = 'math') {
       <button type="button" id="dmSci" class="pillOpt ${subj === 'science' ? 'on' : ''}">Science (${BANK.science.length})</button>
     </div>
     <div class="workBox" style="border-style:solid;border-color:var(--line)">
-      <input id="dmQ" class="inp" type="text" placeholder="Question text">
+      <input id="dmQ" class="inp" type="text" placeholder="Question text (EN or BM)">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-        <input id="dmA" class="inp" type="text" placeholder="Option A (Correct answer)">
+        <input id="dmA" class="inp" type="text" placeholder="Option A (Correct)">
         <input id="dmB" class="inp" type="text" placeholder="Option B">
         <input id="dmC" class="inp" type="text" placeholder="Option C">
         <input id="dmD" class="inp" type="text" placeholder="Option D">
@@ -950,8 +1216,8 @@ function openDevQuestionEditor(subj = 'math') {
       <button type="button" id="dmAdd" class="btn go" style="text-align:center">+ Add Question</button>
     </div>
     <div style="display:grid;gap:6px;max-height:200px;overflow:auto">${itemsHtml}</div>`, [
-    { t:'Reset Default Bank', fn:() => { BANK = JSON.parse(JSON.stringify(DEFAULT_BANK)); save(); openDevQuestionEditor(subj); toast('Question bank reset to default.'); } },
-    { t:'Close', fn:closeModal }
+    { t:'Reset Default Bank', fn:() => { BANK = JSON.parse(JSON.stringify(DEFAULT_BANK)); save(); openDevQuestionEditor(subj); } },
+    { t:tr('close'), fn:closeModal }
   ], { noFocus:true });
 
   $('dmMath').addEventListener('click', () => openDevQuestionEditor('math'));
@@ -962,29 +1228,32 @@ function openDevQuestionEditor(subj = 'math') {
     const b = $('dmB').value.trim();
     const c = $('dmC').value.trim();
     const d = $('dmD').value.trim();
-    const exp = $('dmExp').value.trim() || 'Great job!';
+    const exp = $('dmExp').value.trim() || 'Great job! / Syabas!';
     const opts = [a, b, c, d].filter(Boolean);
-    if (!q || !a || opts.length < 2) { toast('Enter a question and at least 2 options (Option A is correct).'); return; }
-    const entry = { q, opts, ans: a, exp };
+    if (!q || !a || opts.length < 2) return;
+    const entry = {
+      q: { en:q, ms:q },
+      opts: { en:opts, ms:opts },
+      ans: { en:a, ms:a },
+      exp: { en:exp, ms:exp }
+    };
     if (subj === 'math') {
       const kw = ($('dmStep')?.value || '').trim() || a.replace(/[^0-9a-zA-Z./]/g, '') || a;
       entry.steps = [[kw]];
       entry.need = 1;
-      entry.tip = 'Tip: Show your calculation steps to unlock the choices.';
+      entry.tip = { en:'Tip: Show your calculation steps to unlock the choices.', ms:'Tip: Tunjukkan langkah pengiraan anda untuk membuka pilihan.' };
     }
     BANK[subj].push(entry);
     save();
     openDevQuestionEditor(subj);
-    toast('Question added!');
   });
   $('card').querySelectorAll('[data-del]').forEach(btn => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.del);
-      if (BANK[subj].length <= 1) { toast('Keep at least 1 question in this subject.'); return; }
+      if (BANK[subj].length <= 1) return;
       BANK[subj].splice(idx, 1);
       save();
       openDevQuestionEditor(subj);
-      toast('Question removed.');
     });
   });
 }
@@ -994,24 +1263,24 @@ $('btnQuestions').addEventListener('click', () => { if (started) openDevQuestion
 function openSkinModal() {
   const sk = S.skin;
   const sw = (arr, cur, attr) => arr.map(c => `<button type="button" class="swBtn ${c === cur ? 'on' : ''}" data-${attr}="${c}" style="background:${c}"></button>`).join('');
-  const hats = HATS.map(h => `<button type="button" class="pillOpt ${h.id === sk.hat ? 'on' : ''}" data-hat="${h.id}">${h.name}</button>`).join('');
-  const styles = ['short', 'long'].map(st => `<button type="button" class="pillOpt ${st === sk.style ? 'on' : ''}" data-style="${st}">${st === 'short' ? 'Short Hair' : 'Long Hair'}</button>`).join('');
+  const hats = HATS.map(h => `<button type="button" class="pillOpt ${h.id === sk.hat ? 'on' : ''}" data-hat="${h.id}">${escapeHtml(sText(h.name))}</button>`).join('');
+  const styles = ['short', 'long'].map(st => `<button type="button" class="pillOpt ${st === sk.style ? 'on' : ''}" data-style="${st}">${escapeHtml(st === 'short' ? tr('shortHair') : tr('longHair'))}</button>`).join('');
 
-  openModal(`<h2>Customize Character Skin</h2>
+  openModal(`<h2>${escapeHtml(tr('skinTitle'))}</h2>
     <div class="skinGrid">
       <div style="background:#0e2226;border:2px solid var(--line);border-radius:6px;padding:12px;text-align:center">
         <canvas id="skinPrev" width="96" height="110" style="image-rendering:pixelated"></canvas>
         <div style="font-weight:800;color:var(--gold);margin-top:4px">${escapeHtml(S.playerName || 'Scholar')}</div>
       </div>
       <div style="display:grid;gap:8px">
-        <div><span class="tag">Skin Tone</span><div class="swatchRow">${sw(SKIN_TONES, sk.skin, 'skin')}</div></div>
-        <div><span class="tag">Hair Color</span><div class="swatchRow">${sw(HAIR_COLS, sk.hair, 'hair')}</div></div>
-        <div><span class="tag">Outfit Color</span><div class="swatchRow">${sw(SHIRT_COLS, sk.shirt, 'shirt')}</div></div>
+        <div><span class="tag">${escapeHtml(tr('skinTone'))}</span><div class="swatchRow">${sw(SKIN_TONES, sk.skin, 'skin')}</div></div>
+        <div><span class="tag">${escapeHtml(tr('hairColor'))}</span><div class="swatchRow">${sw(HAIR_COLS, sk.hair, 'hair')}</div></div>
+        <div><span class="tag">${escapeHtml(tr('outfitColor'))}</span><div class="swatchRow">${sw(SHIRT_COLS, sk.shirt, 'shirt')}</div></div>
       </div>
     </div>
-    <div><span class="tag">Hair Style</span><div class="swatchRow">${styles}</div></div>
-    <div><span class="tag">Hat / Headgear</span><div class="swatchRow">${hats}</div></div>`, [
-    { t:'Done & Save Skin', cls:'go', fn:() => { save(); closeModal(); toast('Character look saved!'); } }
+    <div><span class="tag">${escapeHtml(tr('hairStyle'))}</span><div class="swatchRow">${styles}</div></div>
+    <div><span class="tag">${escapeHtml(tr('hatLabel'))}</span><div class="swatchRow">${hats}</div></div>`, [
+    { t:tr('saveSkinBtn'), cls:'go', fn:() => { save(); closeModal(); toast(tr('skinSaved')); } }
   ], { noFocus:true });
 
   const pc = $('skinPrev');
@@ -1036,7 +1305,7 @@ function parseCSVRow(row) {
   const res = []; let cur = '', inQ = false;
   for (let i = 0; i < row.length; i++) {
     const ch = row[i];
-    if (ch === '"') { if (inQ && row[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+    if (ch === '\x22') { if (inQ && row[i + 1] === '\x22') { cur += '\x22'; i++; } else inQ = !inQ; }
     else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
     else cur += ch;
   }
@@ -1057,7 +1326,12 @@ async function syncGoogleSheet(url) {
     const opts = [a, b, c, d].filter(Boolean);
     const map = { A:a, B:b, C:c, D:d };
     const ans = map[(rawAns || '').toUpperCase()] || rawAns || a;
-    const item = { q, opts, ans, exp:exp || 'Great job!' };
+    const item = {
+      q: { en:q, ms:q },
+      opts: { en:opts, ms:opts },
+      ans: { en:ans, ms:ans },
+      exp: { en:exp || 'Great job!', ms:exp || 'Syabas!' }
+    };
     if (subj === 'math') {
       const s1 = (step1 || '').split('|').map(x => x.trim()).filter(Boolean);
       const s2 = (step2 || '').split('|').map(x => x.trim()).filter(Boolean);
@@ -1067,7 +1341,7 @@ async function syncGoogleSheet(url) {
       if (!steps.length) steps.push([ans.replace(/[^0-9a-zA-Z./]/g, '')]);
       item.steps = steps;
       item.need = steps.length;
-      item.tip = 'Tip: Show your calculation steps to unlock the choices.';
+      item.tip = { en:'Tip: Show your calculation steps to unlock the choices.', ms:'Tip: Tunjukkan langkah pengiraan anda.' };
     }
     nextBank[subj].push(item);
     count++;
@@ -1078,51 +1352,33 @@ async function syncGoogleSheet(url) {
   save();
   return `Synced ${nextBank.math.length} Math & ${nextBank.science.length} Science questions (${count} total).`;
 }
-function downloadSampleCSV() {
-  const csv = [
-    'subject,question,optionA,optionB,optionC,optionD,answer,explanation,step1,step2',
-    'math,"Round off 52,810 to the nearest thousand.","52,000","53,000","52,800","50,000","B","Hundreds digit is 8, so round up to 53,000.","hundred|8","up|53000"',
-    'math,"Calculate 24 ÷ 4 + 9.","15","3","13","6","A","Divide first: 24 ÷ 4 = 6, then 6 + 9 = 15.","24/4|6+9","15"',
-    'science,"Which organ is used by humans to breathe?","Lungs","Heart","Liver","Stomach","A","Humans breathe using their lungs.","",""'
-  ].join('\n');
-  const blob = new Blob([csv], { type:'text/csv' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'year4_questions_template.csv';
-  a.click();
-}
 function openSheetsModal() {
-  if (!DEV_MODE) { toast('Google Sheet sync is only available in Developer Mode.'); return; }
+  if (!DEV_MODE) return;
   openModal(`<h2>Google Sheet Questions</h2>
     <p>Publish your Google Sheet via <b>File → Share → Publish to web → CSV</b> and paste the link below.</p>
-    <div style="font-size:12px;color:var(--muted);background:#0e2226;padding:8px;border-radius:5px;border:1px solid var(--line)">
-      <b>Columns:</b> subject (math / science), question, optionA, optionB, optionC, optionD, answer (A/B/C/D), explanation, step1, step2
-    </div>
     <input id="sheetInp" class="inp" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" value="${escapeHtml(S.sheetUrl || '')}">
-    <p id="sheetMsg" style="font-size:13px;color:var(--sky);font-weight:700">Currently loaded: ${BANK.math.length} Math, ${BANK.science.length} Science questions.</p>`, [
+    <p id="sheetMsg" style="font-size:13px;color:var(--sky);font-weight:700">Loaded: ${BANK.math.length} Math, ${BANK.science.length} Science questions.</p>`, [
     { t:'Sync from Google Sheet CSV', cls:'go', fn:async () => {
       const url = $('sheetInp').value.trim();
-      if (!url) { $('sheetMsg').textContent = 'Please paste a published CSV URL first.'; return; }
-      $('sheetMsg').textContent = 'Syncing questions...';
+      if (!url) return;
+      $('sheetMsg').textContent = 'Syncing...';
       try {
         const msg = await syncGoogleSheet(url);
         $('sheetMsg').textContent = '✅ ' + msg;
-        toast(msg);
       } catch (e) {
-        $('sheetMsg').textContent = '⚠️ Failed to load CSV. Check that Publish to Web (CSV) is enabled.';
+        $('sheetMsg').textContent = '⚠️ Failed to load CSV.';
       }
     }},
-    { t:'Download Sample CSV Template', fn:downloadSampleCSV },
-    { t:'Reset to Built-in Year 4 Bank', fn:() => {
+    { t:'Reset Default Bank', fn:() => {
       BANK = JSON.parse(JSON.stringify(DEFAULT_BANK)); S.sheetUrl = ''; save();
-      $('sheetInp').value = ''; $('sheetMsg').textContent = 'Reset to built-in Year 4 Math & Science questions.';
+      $('sheetInp').value = ''; $('sheetMsg').textContent = 'Reset complete.';
     }},
-    { t:'Close', fn:closeModal }
+    { t:tr('close'), fn:closeModal }
   ], { noFocus:true });
 }
 $('btnSheets').addEventListener('click', () => { if (started) openSheetsModal(); });
 
-/* ---------- Quizzes: Sealed-MCQ + Show Working for MATH ONLY ---------- */
+/* ---------- Bilingual Quizzes ---------- */
 let lastQ = '';
 function normalizeWork(text) {
   return String(text || '')
@@ -1135,7 +1391,7 @@ function normalizeWork(text) {
 }
 function checkMathWorking(qObj, raw) {
   const s = normalizeWork(raw);
-  const steps = qObj.steps || [[qObj.ans]];
+  const steps = qObj.steps || [[sText(qObj.ans)]];
   const need = qObj.need || steps.length;
   const found = steps.filter(alts => alts.some(a => s.includes(normalizeWork(a)))).length;
   return { pass:found >= need, found, need };
@@ -1144,27 +1400,32 @@ function pickQ(key) {
   let subj = key;
   if (subj === 'mix') subj = ORDER[Math.random() * ORDER.length | 0];
   const pool = BANK[subj] && BANK[subj].length ? BANK[subj] : DEFAULT_BANK[subj];
-  let q, guard = 0;
-  do { q = pool[Math.random() * pool.length | 0]; } while (q.q === lastQ && guard++ < 20);
-  lastQ = q.q;
-  return { ...q, subj, opts:shuffle(q.opts) };
+  let rawItem, guard = 0;
+  do { rawItem = pool[Math.random() * pool.length | 0]; } while (sText(rawItem.q) === lastQ && guard++ < 20);
+  const qText = sText(rawItem.q);
+  lastQ = qText;
+  const rawOpts = Array.isArray(rawItem.opts) ? rawItem.opts : (rawItem.opts[LANG] || rawItem.opts.en);
+  const ansText = sText(rawItem.ans);
+  const expText = sText(rawItem.exp || '');
+  const tipText = sText(rawItem.tip || '');
+  return { ...rawItem, subj, qText, opts:shuffle(rawOpts), ansText, expText, tipText };
 }
 function startQuiz(key) {
   const Q = pickQ(key);
   const isMath = Q.subj === 'math';
-  const lab = (key === 'mix' ? 'STEM Library: ' : '') + SUBJ[Q.subj].name;
+  const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
   let unlocked = !isMath;
   let done = false;
 
-  let html = `<h2>${lab}</h2>
-    <p class="tag">Student: ${escapeHtml(S.playerName)} · Streak: ${S.streak}</p>
-    <div class="q">${escapeHtml(Q.q)}</div>`;
+  let html = `<h2>${escapeHtml(lab)}</h2>
+    <p class="tag">${escapeHtml(tr('student'))}: ${escapeHtml(S.playerName)} · ${escapeHtml(tr('streak'))}: ${S.streak}</p>
+    <div class="q">${escapeHtml(Q.qText)}</div>`;
 
   if (isMath) {
     html += `<div id="workBox" class="workBox">
-      <div class="tag">✏️ Step 1: Show your math working to unlock choices</div>
-      <textarea id="workInp" class="inp" rows="2" placeholder="Write your calculation or reason..."></textarea>
-      <div style="font-size:12px;color:var(--muted)">${escapeHtml(Q.tip || 'Write your working steps, then click Unlock Choices.')}</div>
+      <div class="tag">${escapeHtml(tr('workStep1'))}</div>
+      <textarea id="workInp" class="inp" rows="2" placeholder="${escapeHtml(tr('workPlaceholder'))}"></textarea>
+      <div style="font-size:12px;color:var(--muted)">${escapeHtml(Q.tipText)}</div>
       <div class="keypad" id="mathPad">
         <button type="button" class="kbtn" data-k=" + ">+</button>
         <button type="button" class="kbtn" data-k=" − ">−</button>
@@ -1173,13 +1434,13 @@ function startQuiz(key) {
         <button type="button" class="kbtn" data-k=" = ">=</button>
         <button type="button" class="kbtn" data-k=" → ">→</button>
       </div>
-      <button type="button" id="unlockBtn" class="btn go" style="text-align:center">Unlock Choices 🔓</button>
-      <div id="workStatus" style="font-size:12.5px;color:var(--gold);font-weight:700">🔒 Choices are sealed until you show your math steps.</div>
+      <button type="button" id="unlockBtn" class="btn go" style="text-align:center">${escapeHtml(tr('unlockBtn'))}</button>
+      <div id="workStatus" style="font-size:12.5px;color:var(--gold);font-weight:700">${escapeHtml(tr('workSealed'))}</div>
     </div>`;
   }
 
   const btns = Q.opts.map((o, i) => ({
-    t: isMath ? `${'ABCD'[i]}.  Sealed 🔒` : `${i + 1}.  ${o}`,
+    t: isMath ? `${'ABCD'[i]}.  ${tr('sealedLabel')}` : `${i + 1}.  ${o}`,
     cls: isMath ? 'sealed' : '',
     off: isMath,
     fn: () => answer(i)
@@ -1209,8 +1470,8 @@ function startQuiz(key) {
       if (!chk.pass) {
         wStat.style.color = 'var(--bad)';
         wStat.textContent = wInp.value.trim() === ''
-          ? '✏️ Write your math working first before unlocking!'
-          : `✏️ Found ${chk.found} of ${chk.need} key steps. Add the missing step and try again.`;
+          ? tr('workEmpty')
+          : tr('workPartial', { found: chk.found, need: chk.need });
         wBox.classList.remove('shake'); void wBox.offsetWidth; wBox.classList.add('shake');
         wInp.focus();
         return;
@@ -1221,7 +1482,7 @@ function startQuiz(key) {
       wBox.classList.add('done');
       uBtn.style.display = 'none';
       wStat.style.color = 'var(--leaf)';
-      wStat.textContent = '✅ Working accepted! Pick your answer below.';
+      wStat.textContent = tr('workAccepted');
       beep(580, .08);
       const optBtns = [...$('card').querySelectorAll('.btns > .btn')];
       optBtns.forEach((b, idx) => {
@@ -1235,10 +1496,10 @@ function startQuiz(key) {
   function answer(i) {
     if (done || !unlocked) return;
     done = true;
-    const ok = Q.opts[i] === Q.ans, c = $('card'), bs = [...c.querySelectorAll('.btns > .btn')];
+    const ok = Q.opts[i] === Q.ansText, c = $('card'), bs = [...c.querySelectorAll('.btns > .btn')];
     bs.forEach((b, j) => {
       b.disabled = true;
-      if (Q.opts[j] === Q.ans) b.classList.add('ok');
+      if (Q.opts[j] === Q.ansText) b.classList.add('ok');
       else if (j === i) b.classList.add('no');
     });
     let msg;
@@ -1247,12 +1508,12 @@ function startQuiz(key) {
       S.coins += gain; S.kp++; S.streak++;
       if (Q.subj === 'math') S.prog.math_ok = (S.prog.math_ok || 0) + 1;
       else S.prog.sci_ok = (S.prog.sci_ok || 0) + 1;
-      msg = `Correct! +${gain} coins and +1 knowledge. ${Q.exp || ''}`;
+      msg = tr('correctMsg', { gain, exp: Q.expText });
       beep(700, .1); setTimeout(() => beep(930, .12), 90);
       checkMissions();
     } else {
       S.streak = 0;
-      msg = `Not quite. The answer is ${Q.ans}. ${Q.exp || ''}`;
+      msg = tr('wrongMsg', { ans: Q.ansText, exp: Q.expText });
       beep(160, .2, 'sawtooth');
     }
     S.min += 20; refresh(); save();
@@ -1262,8 +1523,8 @@ function startQuiz(key) {
     p.textContent = msg;
     c.insertBefore(p, c.querySelector('.btns'));
     const w = document.createElement('div'); w.className = 'btns';
-    const nx = document.createElement('button'); nx.type = 'button'; nx.className = 'btn go'; nx.textContent = 'Next Question (Enter)'; nx.addEventListener('click', () => startQuiz(key));
-    const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'btn'; dn.textContent = 'Done'; dn.addEventListener('click', closeModal);
+    const nx = document.createElement('button'); nx.type = 'button'; nx.className = 'btn go'; nx.textContent = tr('nextQBtn'); nx.addEventListener('click', () => startQuiz(key));
+    const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'btn'; dn.textContent = tr('done'); dn.addEventListener('click', closeModal);
     w.appendChild(nx); w.appendChild(dn); c.appendChild(w); nx.focus({ preventScroll:true });
   }
 }
@@ -1314,14 +1575,15 @@ function drawMini(t) {
 }
 function openBigMap() {
   if (modalOpen) return;
-  openModal('<h2>Island Map</h2><canvas id="bigmap" width="560" height="560"></canvas><p>Buildings are labeled. The white dot is you. Paths and bridges connect every building.</p>', [{ t:'Close', fn:closeModal }]);
+  openModal(`<h2>${escapeHtml(tr('mapTitle'))}</h2><canvas id="bigmap" width="560" height="560"></canvas><p>${escapeHtml(tr('mapDesc'))}</p>`, [{ t:tr('close'), fn:closeModal }]);
   const c = $('bigmap'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(mm0, 0, 0, 560, 560);
-  g.font = 'bold 11px Nunito,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#10262a'; g.fillStyle = '#f4efe0';
+  g.font = 'bold 11px Nunito,sans-serif'; g.textAlign = 'center';
   for (const b of BLD) {
     g.fillStyle = b.col; g.fillRect(b.x * 4, b.y * 4, b.w * 4, b.h * 4);
     g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(b.x * 4, b.y * 4, b.w * 4, b.h * 4);
     g.lineWidth = 3; g.strokeStyle = '#10262a'; g.fillStyle = '#f4efe0';
-    g.strokeText(b.name, (b.x + b.w / 2) * 4, b.y * 4 - 4); g.fillText(b.name, (b.x + b.w / 2) * 4, b.y * 4 - 4);
+    const bLabel = sText(b.name);
+    g.strokeText(bLabel, (b.x + b.w / 2) * 4, b.y * 4 - 4); g.fillText(bLabel, (b.x + b.w / 2) * 4, b.y * 4 - 4);
   }
   g.fillStyle = '#111'; g.fillRect(S.px / TS * 4 - 5, S.py / TS * 4 - 5, 10, 10);
   g.fillStyle = '#fff'; g.fillRect(S.px / TS * 4 - 3, S.py / TS * 4 - 3, 6, 6);
@@ -1436,8 +1698,9 @@ function drawBuilding(b, t) {
     cx.fillStyle = rc; cx.beginPath(); cx.moveTo(x + w / 2 - 17, top - 22); cx.lineTo(x + w / 2, top - 38); cx.lineTo(x + w / 2 + 17, top - 22); cx.closePath(); cx.fill();
     cx.fillStyle = '#f4c24f'; cx.beginPath(); cx.arc(x + w / 2, top - 12, 5, 0, 7); cx.fill();
   }
+  const bLabel = sText(b.name);
   cx.font = '700 11px "Pixelify Sans",ui-monospace,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  const tw = cx.measureText(b.name).width; cx.fillStyle = '#2a1d12'; cx.fillRect(x + w / 2 - tw / 2 - 7, wt + 9, tw + 14, 17); cx.fillStyle = '#f4efe0'; cx.fillText(b.name, x + w / 2, wt + 18);
+  const tw = cx.measureText(bLabel).width; cx.fillStyle = '#2a1d12'; cx.fillRect(x + w / 2 - tw / 2 - 7, wt + 9, tw + 14, 17); cx.fillStyle = '#f4efe0'; cx.fillText(bLabel, x + w / 2, wt + 18);
   const wy = wt + 36;
   for (let i = 0; i < b.w; i++) { if (i === (b.w >> 1) || i % 2) continue; const wx = x + i * TS + 7; cx.fillStyle = '#8cc7e8'; cx.fillRect(wx, wy, 18, 14); cx.strokeStyle = '#5a6a73'; cx.lineWidth = 2; cx.strokeRect(wx, wy, 18, 14); cx.beginPath(); cx.moveTo(wx + 9, wy); cx.lineTo(wx + 9, wy + 14); cx.stroke(); }
   const dx = b.dx * TS; cx.fillStyle = '#5a3a22'; cx.fillRect(dx + 3, y + h - TS + 3, TS - 6, TS - 3); cx.fillStyle = '#f4c24f'; cx.fillRect(dx + TS - 10, y + h - TS * .5, 3, 3);
@@ -1475,7 +1738,7 @@ function loop(ts) {
   const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
   if (started && !modalOpen) {
     S.min += dt * 7.5;
-    if (S.min >= 1440) { toast('It got late. You head home and fall asleep.'); newDay(true); }
+    if (S.min >= 1440) { toast(tr('lateSleep')); newDay(true); }
     let mx = 0, my = 0;
     if (down.has('a') || down.has('arrowleft') || tdir.left) mx -= 1;
     if (down.has('d') || down.has('arrowright') || tdir.right) mx += 1;
@@ -1531,16 +1794,16 @@ $('bTalk').addEventListener('pointerdown', e => { e.preventDefault(); interact()
 if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) $('touch').classList.add('show');
 addEventListener('resize', resize);
 
-/* ---------- Start Screen ---------- */
+/* ---------- Start Screen (With EN / BM Language Selector) ---------- */
 function begin(saved, nameOverride) {
   if (saved) applySave(saved);
   if (nameOverride) S.playerName = nameOverride;
   if (!S.playerName || !S.playerName.trim()) {
-    toast('Please enter your name first before playing!');
+    toast(tr('enterNameAlert'));
     return;
   }
   started = true; spawnStudents(); snapCam(); refresh(); save(); closeModal();
-  toast(`Welcome, ${S.playerName}! Use Hoe (1), Plant Seeds (3-4), Water (2), or visit buildings (E).`, 5000);
+  toast(tr('welcomeToast', { name: S.playerName }), 5000);
 }
 
 function intro() {
@@ -1549,7 +1812,7 @@ function intro() {
   const btns = [];
   if (sv && savedName) {
     btns.push({
-      t: `Continue as ${savedName} (Day ${sv.S.day}, Lv ${sv.S.level || 1})`,
+      t: tr('continueBtn', { name: savedName, day: sv.S.day, lv: sv.S.level || 1 }),
       cls: 'go',
       fn: () => {
         const typed = $('playerNameInp').value.trim();
@@ -1558,12 +1821,12 @@ function intro() {
     });
   }
   btns.push({
-    t: sv ? 'Start New Game' : 'Enter Scholar\'s Acre',
+    t: sv ? tr('newGameBtn') : tr('enterGameBtn'),
     cls: sv ? '' : 'go',
     fn: () => {
       const typed = $('playerNameInp').value.trim();
       if (!typed) {
-        toast('Please enter your name first!');
+        toast(tr('enterNameAlert'));
         $('playerNameInp').focus();
         return;
       }
@@ -1573,13 +1836,24 @@ function intro() {
     }
   });
 
-  openModal(`<h2>Scholar's Acre — Year 4 Edition</h2>
-    <p>Farm crops, complete missions, customize your character skin, and master <b>Year 4 Malaysian Mathematics & Science</b>!</p>
+  openModal(`<h2>${escapeHtml(tr('startTitle'))}</h2>
+    <p>${escapeHtml(tr('startDesc'))}</p>
     <div style="display:grid;gap:6px">
-      <label class="tag" for="playerNameInp">Enter Your Name First:</label>
-      <input id="playerNameInp" class="inp" type="text" maxlength="20" placeholder="Type your name (e.g., Aisyah, Zarif)..." value="${escapeHtml(savedName)}">
+      <span class="tag">${escapeHtml(tr('chooseLangLabel'))}</span>
+      <div class="langGrid">
+        <button type="button" id="pickEn" class="langBtn ${LANG === 'en' ? 'on' : ''}">🇬🇧 English</button>
+        <button type="button" id="pickMs" class="langBtn ${LANG === 'ms' ? 'on' : ''}">🇲🇾 Bahasa Melayu</button>
+      </div>
     </div>
-    <div class="keys"><b>Move</b><span>WASD, arrows, or touch D-pad</span><b>Farm</b><span>Space / USE (1 Hoe, 2 Can, 3–4 Seeds)</span><b>Buildings</b><span>E / TALK near doors</span><b>Menu</b><span>👕 Skin · 🎯 Missions${DEV_MODE ? ' · 🛠 Questions · 📊 Sheet' : ''}</span></div>`,
+    <div style="display:grid;gap:6px">
+      <label class="tag" for="playerNameInp">${escapeHtml(tr('enterNameLabel'))}</label>
+      <input id="playerNameInp" class="inp" type="text" maxlength="20" placeholder="${escapeHtml(tr('namePlaceholder'))}" value="${escapeHtml(savedName)}">
+    </div>
+    <div class="keys">
+      <b>${escapeHtml(tr('kMove'))}</b><span>${escapeHtml(tr('kMoveV'))}</span>
+      <b>${escapeHtml(tr('kFarm'))}</b><span>${escapeHtml(tr('kFarmV'))}</span>
+      <b>${escapeHtml(tr('kBuild'))}</b><span>${escapeHtml(tr('kBuildV'))}</span>
+    </div>`,
     btns,
     {
       noFocus: true,
@@ -1588,14 +1862,18 @@ function intro() {
           const typed = $('playerNameInp').value.trim();
           if (sv && savedName && (!typed || typed === savedName)) begin(sv, savedName);
           else if (typed) { try { localStorage.removeItem(KEY); } catch (err) {} S = defaults(); begin(null, typed); }
-          else { toast('Please enter your name first!'); $('playerNameInp').focus(); }
+          else { toast(tr('enterNameAlert')); $('playerNameInp').focus(); }
         }
       }
     }
   );
+
+  $('pickEn').addEventListener('click', () => { setLanguage('en', true); intro(); });
+  $('pickMs').addEventListener('click', () => { setLanguage('ms', true); intro(); });
   setTimeout(() => { const inp = $('playerNameInp'); if (inp) inp.focus(); }, 50);
 }
 
+applyLanguageChrome();
 resize(); buildHotbar(); refresh(); snapCam(); intro();
 requestAnimationFrame(loop);
 })();
