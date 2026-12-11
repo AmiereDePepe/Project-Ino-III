@@ -1,5 +1,37 @@
 (() => {
   'use strict';
+  // Put your published ".../pub?output=csv" link from Soalan Game here so all players auto-sync
+  const DEFAULT_SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTWsKSI5PWWVC2r0tgxEbEH9R8wJfyhI6ngUq2CNJRI9D3znUBws_neii1zmEyhEJL2FW5xFM2z47mx/pub?output=csv';
+  const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000; // every 5 minutes
+  let sheetSyncing = false;
+
+  function activeSheetUrl() {
+    return (S.sheetUrl && S.sheetUrl.trim()) || DEFAULT_SHEET_CSV.trim();
+  }
+
+  async function autoSyncSheet(silent = true) {
+    const url = activeSheetUrl();
+    if (!url || sheetSyncing || typeof window.syncGoogleSheetCsv !== 'function') return;
+    sheetSyncing = true;
+    try {
+      const prevMath = BANK.math.length;
+      const prevSci = BANK.science.length;
+      const msg = await window.syncGoogleSheetCsv(url, BANK, () => {
+        if (!S.sheetUrl && DEFAULT_SHEET_CSV.trim()) S.sheetUrl = DEFAULT_SHEET_CSV.trim();
+        save();
+      });
+      const changed = BANK.math.length !== prevMath || BANK.science.length !== prevSci;
+      if (!silent || changed) {
+        toast('🔄 ' + msg, 3200);
+      }
+    } catch (e) {
+      if (!silent) {
+        toast('⚠️ Using saved/default questions (sheet offline).', 2800);
+      }
+    } finally {
+      sheetSyncing = false;
+    }
+  }
   const CFG = window.GAME_CONFIG;
   const W = 140, H = 140, TS = 32;
   const $ = id => document.getElementById(id);
