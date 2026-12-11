@@ -36,10 +36,9 @@ html,body{
   left: 50%;
   bottom: max(14px, env(safe-area-inset-bottom, 14px));
   transform: translateX(-50%);
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
   justify-content: center;
-  max-width: 138px;
   gap: 5px;
   padding: 5px;
   z-index: 2;
