@@ -1328,5 +1328,175 @@ resize();buildHotbar();refresh();snapCam();intro();
 requestAnimationFrame(loop);
 })();
 </script>
+  <script>
+(() => {
+  'use strict';
+  const MODE_KEY = 'scholars-acre-mode-v1';
+  const SAVE_KEY = 'scholars-acre-y4-v1';
+
+  function getMode() {
+    const p = new URLSearchParams(window.location.search);
+    const m = (p.get('mode') || '').toLowerCase();
+    if (m === 'developer' || m === 'player') {
+      try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
+      return m;
+    }
+    try { return localStorage.getItem(MODE_KEY) === 'developer' ? 'developer' : 'player'; }
+    catch (e) { return 'player'; }
+  }
+
+  const isDev = () => getMode() === 'developer';
+
+  function getCustomBank() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+      if (raw.customBank && Array.isArray(raw.customBank.math) && Array.isArray(raw.customBank.science)) {
+        return raw.customBank;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function saveCustomBank(bank) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
+      raw.customBank = bank;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(raw));
+    } catch (e) {}
+  }
+
+  function applyModeUI() {
+    const dev = isDev();
+    const sheetBtn = document.getElementById('btnSheets');
+    if (sheetBtn) sheetBtn.style.display = dev ? '' : 'none';
+
+    document.querySelectorAll('#card button').forEach((btn) => {
+      const txt = btn.textContent || '';
+      if (txt.includes('Create New Mission') || txt.includes('Google Sheet')) {
+        btn.style.display = dev ? '' : 'none';
+      }
+    });
+  }
+
+  function openDevQuestionEditor(subj = 'math') {
+    const modal = document.getElementById('modal');
+    const card = document.getElementById('card');
+    if (!modal || !card) return;
+
+    const bank = getCustomBank() || {
+      math: [
+        { q: 'Round off 43,782 to the nearest thousand.', opts: ['43,000', '44,000', '43,800', '40,000'], ans: '44,000', steps: [['hundred', '7'], ['up', '44000']], need: 2, tip: 'Tip: Check the hundreds digit (7).', exp: 'Rounds up to 44,000.' }
+      ],
+      science: [
+        { q: 'Which organ pumps blood throughout the human body?', opts: ['Heart', 'Lungs', 'Kidney', 'Stomach'], ans: 'Heart', exp: 'The heart pumps blood.' }
+      ]
+    };
+
+    const list = bank[subj] || [];
+    card.innerHTML = `
+      <h2>Question Manager (${subj === 'math' ? 'Year 4 Math' : 'Year 4 Science'})</h2>
+      <div style="display:flex;gap:6px">
+        <button type="button" id="dmMath" class="pillOpt ${subj === 'math' ? 'on' : ''}">Math (${bank.math.length})</button>
+        <button type="button" id="dmSci" class="pillOpt ${subj === 'science' ? 'on' : ''}">Science (${bank.science.length})</button>
+      </div>
+      <div class="workBox" style="border-style:solid;border-color:var(--line)">
+        <input id="dmQ" class="inp" type="text" placeholder="Question text">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <input id="dmA" class="inp" type="text" placeholder="Option A (Correct)">
+          <input id="dmB" class="inp" type="text" placeholder="Option B">
+          <input id="dmC" class="inp" type="text" placeholder="Option C">
+          <input id="dmD" class="inp" type="text" placeholder="Option D">
+        </div>
+        ${subj === 'math' ? '<input id="dmStep" class="inp" type="text" placeholder="Math working keyword (e.g., 15*4)">' : ''}
+        <input id="dmExp" class="inp" type="text" placeholder="Explanation (optional)">
+        <button type="button" id="dmAdd" class="btn go" style="text-align:center">+ Add Question</button>
+      </div>
+      <div style="display:grid;gap:6px;max-height:220px;overflow:auto">
+        ${list.map((item, i) => `
+          <div class="qItem">
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:800;font-size:13px">${i + 1}. ${item.q}</div>
+              <div style="font-size:12px;color:var(--leaf)">Ans: ${item.ans}</div>
+            </div>
+            <button type="button" class="delBtn" data-i="${i}">Remove</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="btns">
+        <button type="button" id="dmClose" class="btn">Done (Reload Question Bank)</button>
+      </div>
+    `;
+    modal.hidden = false;
+
+    document.getElementById('dmMath').onclick = () => openDevQuestionEditor('math');
+    document.getElementById('dmSci').onclick = () => openDevQuestionEditor('science');
+
+    document.getElementById('dmAdd').onclick = () => {
+      const q = document.getElementById('dmQ').value.trim();
+      const a = document.getElementById('dmA').value.trim();
+      const b = document.getElementById('dmB').value.trim();
+      const c = document.getElementById('dmC').value.trim();
+      const d = document.getElementById('dmD').value.trim();
+      const exp = document.getElementById('dmExp').value.trim() || 'Great job!';
+      const opts = [a, b, c, d].filter(Boolean);
+      if (!q || !a || opts.length < 2) return;
+
+      const entry = { q, opts, ans: a, exp };
+      if (subj === 'math') {
+        const kw = (document.getElementById('dmStep')?.value || '').trim() || a.replace(/[^0-9a-zA-Z./]/g, '') || a;
+        entry.steps = [[kw]];
+        entry.need = 1;
+        entry.tip = 'Tip: Show your calculation steps to unlock the choices.';
+      }
+      bank[subj].push(entry);
+      saveCustomBank(bank);
+      openDevQuestionEditor(subj);
+    };
+
+    card.querySelectorAll('[data-i]').forEach((btn) => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.i);
+        if (bank[subj].length > 1) {
+          bank[subj].splice(idx, 1);
+          saveCustomBank(bank);
+          openDevQuestionEditor(subj);
+        }
+      };
+    });
+
+    document.getElementById('dmClose').onclick = () => {
+      modal.hidden = true;
+      location.reload();
+    };
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (isDev()) {
+      const stats = document.getElementById('stats');
+      if (stats) {
+        const badge = document.createElement('div');
+        badge.style.cssText = 'color:#2dd4bf;font-size:11.5px;font-weight:800;border-top:1px solid var(--line);padding-top:4px';
+        badge.textContent = 'Developer Mode';
+        stats.appendChild(badge);
+      }
+
+      const topBtns = document.querySelector('.topBtns');
+      if (topBtns) {
+        const qBtn = document.createElement('button');
+        qBtn.type = 'button';
+        qBtn.className = 'topBtn';
+        qBtn.style.cssText = 'border-color:#2dd4bf;color:#2dd4bf';
+        qBtn.textContent = 'Questions';
+        qBtn.onclick = () => openDevQuestionEditor('math');
+        topBtns.appendChild(qBtn);
+      }
+    }
+
+    applyModeUI();
+    const obs = new MutationObserver(applyModeUI);
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
