@@ -1,784 +1,1090 @@
-// =========================================================
-// iMATRIK VALLEY — TILED MAP EDITOR + SCROLLING CAMERA ENGINE
-// =========================================================
+(() => {
+  'use strict';
+  const CFG = window.GAME_CONFIG;
+  const W = 140, H = 140, TS = 32;
+  const $ = id => document.getElementById(id);
+  const cv = $('c'), cx = cv.getContext('2d');
+  const T = { GRASS:0, WATER:1, TREE:2, PATH:3, SAND:4, STONE:5, SOIL:6, BRIDGE:7 };
 
-const DEFAULT_TILED_MAP = {"compressionlevel": -1, "height": 26, "width": 40, "infinite": false, "orientation": "orthogonal", "renderorder": "right-down", "tiledversion": "1.11.0", "tileheight": 32, "tilewidth": 32, "type": "map", "version": "1.10", "layers": [{"id": 1, "name": "Ground", "type": "tilelayer", "visible": true, "opacity": 1, "width": 40, "height": 26, "x": 0, "y": 0, "data": [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 7, 7, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 7, 7, 1, 2, 1, 5, 5, 2, 1, 2, 1, 2, 1, 2, 1, 5, 5, 2, 1, 2, 1, 2, 1, 2, 1, 5, 5, 2, 1, 2, 1, 2, 1, 2, 5, 5, 1, 2, 1, 2, 7, 7, 2, 1, 2, 5, 5, 1, 2, 1, 2, 1, 2, 1, 2, 5, 5, 1, 2, 1, 2, 1, 2, 1, 2, 5, 5, 1, 2, 1, 2, 1, 2, 1, 5, 5, 2, 1, 2, 1, 7, 7, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 7, 7, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 7, 7, 1, 2, 9, 9, 9, 9, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 7, 7, 2, 1, 9, 9, 9, 9, 2, 1, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 7, 7, 1, 2, 9, 9, 9, 9, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 7, 7, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 7, 7, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 7, 7, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 7, 7, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 8, 4, 4, 4, 4, 4, 4, 4, 4, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]}, {"id": 2, "name": "Collision", "type": "tilelayer", "visible": false, "opacity": 0.5, "width": 40, "height": 26, "x": 0, "y": 0, "data": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}], "tilesets": [{"firstgid": 1, "name": "imatrik_tiles", "tilewidth": 32, "tileheight": 32, "tilecount": 9, "columns": 9, "image": "", "imagewidth": 288, "imageheight": 32}]};
-
-const GameState = {
-  lang: "en",
-  playerName: "Zarif",
-  gender: "boy",
-  hp: 100,
-  maxHp: 100,
-  coins: 50,
-  missionsDone: 0,
-  ownedItems: ["hat_none", "outfit_default", "weapon_wood", "pet_none"],
-  equipped: {
-    hat: "hat_none",
-    outfit: "outfit_default",
-    weapon: "weapon_wood",
-    pet: "pet_none"
-  },
-  mapData: null,
-  mapImg: null,
-  tilesetImg: null,
-  camera: { x: 0, y: 0 },
-  player: {
-    x: 9 * 32,
-    y: 5 * 32,
-    w: 24,
-    h: 26,
-    speed: 3.0,
-    dir: "down",
-    attackTimer: 0,
-    invulnTimer: 0
-  },
-  monsters: [],
-  floatingTexts: [],
-  keys: {},
-  activeMission: null
-};
-
-// =========================================================
-// TILED MAP PARSER (.JSON + TILESET .PNG)
-// =========================================================
-function parseTiledMap(tiledJson, tilesetImage = null) {
-  const tileW = tiledJson.tilewidth || 32;
-  const tileH = tiledJson.tileheight || 32;
-  const cols = tiledJson.width || 40;
-  const rows = tiledJson.height || 26;
-
-  const tileLayers = (tiledJson.layers || []).filter((l) => l.type === "tilelayer");
-  const collisionLayer = tileLayers.find((l) => l.name.toLowerCase().includes("collis"));
-  const visualLayers = tileLayers.filter((l) => l !== collisionLayer && l.visible !== false);
-
-  const tilesetMeta = (tiledJson.tilesets && tiledJson.tilesets[0]) || { firstgid: 1, columns: 8, tilewidth: tileW, tileheight: tileH };
-
-  GameState.mapData = {
-    tileW,
-    tileH,
-    cols,
-    rows,
-    pixelWidth: cols * tileW,
-    pixelHeight: rows * tileH,
-    visualLayers,
-    collisionData: collisionLayer ? collisionLayer.data : null,
-    tilesetMeta
-  };
-  GameState.tilesetImg = tilesetImage;
-  spawnMonsters();
-}
-
-async function loadTiledMapFromUrls(jsonUrl, tilesetUrl) {
-  const res = await fetch(jsonUrl);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const tiledJson = await res.json();
-
-  let img = null;
-  if (tilesetUrl) {
-    img = await new Promise((resolve, reject) => {
-      const image = new Image();
-      image.onload = () => resolve(image);
-      image.onerror = reject;
-      image.src = tilesetUrl;
-    });
-  }
-  parseTiledMap(tiledJson, img);
-}
-
-function saveProgress() {
-  localStorage.setItem("imatrik_valley_save", JSON.stringify({
-    coins: GameState.coins,
-    missionsDone: GameState.missionsDone,
-    ownedItems: GameState.ownedItems,
-    equipped: GameState.equipped
-  }));
-}
-
-function loadProgress() {
-  try {
-    const raw = localStorage.getItem("imatrik_valley_save");
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    if (typeof data.coins === "number") GameState.coins = data.coins;
-    if (typeof data.missionsDone === "number") GameState.missionsDone = data.missionsDone;
-    if (Array.isArray(data.ownedItems)) GameState.ownedItems = data.ownedItems;
-    if (data.equipped) GameState.equipped = { ...GameState.equipped, ...data.equipped };
-  } catch (e) {}
-}
-
-function spawnMonsters() {
-  const m = GameState.mapData;
-  const tw = m ? m.tileW : 32;
-  const maxC = m ? m.cols - 3 : 36;
-  const southRow = m ? Math.floor(m.rows * 0.62) : 16;
-
-  GameState.monsters = [
-    { id: 1, name: "Green Slime", x: Math.min(maxC, 6) * tw, y: southRow * tw, hp: 50, maxHp: 50, color: "#22c55e", coins: 12, vx: 1.2 },
-    { id: 2, name: "Shadow Slime", x: Math.min(maxC, 16) * tw, y: (southRow + 2) * tw, hp: 50, maxHp: 50, color: "#a855f7", coins: 15, vx: -1.2 },
-    { id: 3, name: "Forest Goblin", x: Math.min(maxC, 25) * tw, y: (southRow + 1) * tw, hp: 90, maxHp: 90, color: "#ef4444", coins: 25, vx: 1.4 },
-    { id: 4, name: "Stone Golem", x: Math.min(maxC, 33) * tw, y: (southRow + 3) * tw, hp: 120, maxHp: 120, color: "#64748b", coins: 35, vx: -1.0 },
-    { id: 5, name: "Jungle Troll", x: Math.min(maxC, 11) * tw, y: (southRow + 5) * tw, hp: 100, maxHp: 100, color: "#f97316", coins: 30, vx: 1.1 }
-  ];
-}
-
-function addFloatingText(x, y, text, color = "#facc15") {
-  GameState.floatingTexts.push({ x, y, text, color, life: 55 });
-}
-
-function getWeaponDamage() {
-  if (GameState.equipped.weapon === "weapon_flame") return 80;
-  if (GameState.equipped.weapon === "weapon_iron") return 45;
-  return 25;
-}
-
-function updateHUD() {
-  document.getElementById("hud-hp").textContent = GameState.hp;
-  document.getElementById("hud-coins").textContent = GameState.coins;
-  document.getElementById("hud-missions").textContent = GameState.missionsDone;
-  document.getElementById("shop-coins").textContent = GameState.coins;
-}
-
-function renderNPCDirectory() {
-  const list = document.getElementById("npc-directory");
-  list.innerHTML = VILLAGE_NPCS.map((npc) => `
-    <div class="npc-card-item">
-      <div>
-        <strong>${npc.icon} ${npc.name}</strong><br/>
-        <span style="color:#94a3b8; font-size:0.78rem;">${npc.role[GameState.lang] || npc.role.en} (X:${npc.x}, Y:${npc.y})</span>
-      </div>
-      <span class="reward-pill">+${npc.rewardCoins} 🪙</span>
-    </div>
-  `).join("");
-}
-
-// =========================================================
-// CHARACTER RENDERER (OVERWORLD + WARDROBE PREVIEW)
-// =========================================================
-function drawHeroCharacter(ctx, x, y, scale = 1) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-
-  const outfit = SHOP_ITEMS.find((i) => i.id === GameState.equipped.outfit) || SHOP_ITEMS[4];
-  const hat = SHOP_ITEMS.find((i) => i.id === GameState.equipped.hat);
-  const weapon = SHOP_ITEMS.find((i) => i.id === GameState.equipped.weapon);
-
-  ctx.fillStyle = "rgba(0,0,0,0.3)";
-  ctx.fillRect(4, 24, 16, 4);
-
-  ctx.fillStyle = "#1e293b";
-  ctx.fillRect(6, 19, 5, 7);
-  ctx.fillRect(13, 19, 5, 7);
-
-  ctx.fillStyle = outfit.color || (GameState.gender === "girl" ? "#ec4899" : "#2563eb");
-  ctx.fillRect(4, 10, 16, 10);
-
-  ctx.fillStyle = "#fcd3a1";
-  ctx.fillRect(6, 2, 12, 9);
-
-  ctx.fillStyle = "#0f172a";
-  ctx.fillRect(8, 5, 2, 2);
-  ctx.fillRect(14, 5, 2, 2);
-
-  ctx.fillStyle = "#3f2e21";
-  ctx.fillRect(5, 1, 14, 3);
-  if (GameState.gender === "girl") ctx.fillRect(17, 3, 3, 7);
-
-  if (hat && hat.id !== "hat_none") {
-    ctx.fillStyle = hat.color;
-    ctx.fillRect(4, -1, 16, 3);
-    ctx.fillRect(7, -4, 10, 3);
-  }
-
-  ctx.fillStyle = weapon ? weapon.color : "#a16207";
-  ctx.fillRect(21, 8, 3, 12);
-  ctx.fillRect(19, 15, 7, 2);
-
-  ctx.restore();
-}
-
-function renderWardrobeShop() {
-  const grid = document.getElementById("shop-items-grid");
-  document.getElementById("preview-hero-name").textContent = GameState.playerName;
-  updateHUD();
-
-  const pCanvas = document.getElementById("preview-canvas");
-  const pCtx = pCanvas.getContext("2d");
-  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-  drawHeroCharacter(pCtx, 34, 28, 3.2);
-
-  grid.innerHTML = SHOP_ITEMS.map((item) => {
-    const isOwned = GameState.ownedItems.includes(item.id);
-    const isEquipped = GameState.equipped[item.slot] === item.id;
-    let btnLabel = `Buy (${item.price} 🪙)`;
-    let btnClass = "buy-btn";
-    if (isEquipped) {
-      btnLabel = "✔ Equipped";
-      btnClass += " equipped";
-    } else if (isOwned) {
-      btnLabel = "Equip";
-      btnClass += " owned";
+  const MODE_KEY = 'scholars-acre-mode-v1';
+  function resolveMode() {
+    const params = new URLSearchParams(window.location.search);
+    const qMode = (params.get('mode') || '').toLowerCase();
+    if (qMode === 'developer' || qMode === 'player') {
+      try { localStorage.setItem(MODE_KEY, qMode); } catch (e) {}
+      return qMode;
     }
-
-    return `
-      <div class="shop-item-card">
-        <div class="item-icon">${item.icon}</div>
-        <div class="item-slot">${item.slot} • ${item.bonus}</div>
-        <h4>${item.name}</h4>
-        <button type="button" class="${btnClass}" data-item-id="${item.id}">${btnLabel}</button>
-      </div>
-    `;
-  }).join("");
-
-  grid.querySelectorAll("button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const item = SHOP_ITEMS.find((i) => i.id === btn.dataset.itemId);
-      if (!item) return;
-
-      if (!GameState.ownedItems.includes(item.id)) {
-        if (GameState.coins < item.price) {
-          SoundFX.wrong();
-          alert("Not enough coins! Complete NPC missions or defeat monsters.");
-          return;
-        }
-        GameState.coins -= item.price;
-        GameState.ownedItems.push(item.id);
-        SoundFX.coin();
-      }
-
-      GameState.equipped[item.slot] = item.id;
-      if (item.id === "hat_knight") GameState.maxHp = 110;
-      else if (item.id === "hat_crown") GameState.maxHp = 120;
-      else GameState.maxHp = 100;
-      GameState.hp = GameState.maxHp;
-
-      saveProgress();
-      renderWardrobeShop();
-    });
-  });
-}
-
-// =========================================================
-// NPC MISSION & QUESTION MODAL
-// =========================================================
-function openNPCMission(npc) {
-  const bank = QUESTION_BANK[npc.topicId];
-  const questions = (bank && (bank[GameState.lang] || bank.en)) || [];
-  if (questions.length === 0) return;
-
-  GameState.activeMission = {
-    npc,
-    questions,
-    index: 0,
-    correctCount: 0
-  };
-
-  document.getElementById("mission-npc-icon").textContent = npc.icon;
-  document.getElementById("mission-npc-name").textContent = npc.name;
-  document.getElementById("mission-npc-role").textContent = npc.role[GameState.lang] || npc.role.en;
-  document.getElementById("mission-dialogue").textContent = `"${npc.dialogue[GameState.lang] || npc.dialogue.en}"`;
-  document.getElementById("mission-reward").textContent = npc.rewardCoins;
-  document.getElementById("modal-mission").classList.remove("hidden");
-
-  renderMissionQuestion();
-}
-
-function renderMissionQuestion() {
-  const m = GameState.activeMission;
-  const qObj = m.questions[m.index];
-  document.getElementById("mission-progress").textContent = `Question ${m.index + 1} / ${m.questions.length}`;
-  document.getElementById("mission-question").textContent = qObj.q;
-  document.getElementById("mission-feedback").classList.add("hidden");
-  document.getElementById("btn-next-question").classList.add("hidden");
-
-  const optsWrap = document.getElementById("mission-options");
-  optsWrap.innerHTML = qObj.options.map((opt) => `
-    <button type="button" class="opt-btn">${opt}</button>
-  `).join("");
-
-  optsWrap.querySelectorAll(".opt-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const chosen = btn.textContent;
-      const isRight = chosen === qObj.answer;
-      optsWrap.querySelectorAll(".opt-btn").forEach((b) => {
-        b.disabled = true;
-        if (b.textContent === qObj.answer) b.classList.add("correct");
-      });
-
-      const fb = document.getElementById("mission-feedback");
-      fb.classList.remove("hidden");
-
-      if (isRight) {
-        m.correctCount++;
-        SoundFX.correct();
-        fb.innerHTML = `✅ <strong>Correct!</strong> ${qObj.explanation}`;
-      } else {
-        btn.classList.add("wrong");
-        SoundFX.wrong();
-        fb.innerHTML = `❌ <strong>Answer: ${qObj.answer}</strong> — ${qObj.explanation}`;
-      }
-
-      const nextBtn = document.getElementById("btn-next-question");
-      nextBtn.classList.remove("hidden");
-      nextBtn.textContent = m.index + 1 < m.questions.length ? "Next Question ➔" : "Complete Mission & Claim Coins 🪙";
-    });
-  });
-}
-
-// =========================================================
-// TILED COLLISION & SCROLLING CAMERA WORLD LOOP
-// =========================================================
-function isBlocked(nx, ny, w, h) {
-  const m = GameState.mapData;
-  if (!m) return false;
-  const pts = [
-    [nx + 2, ny + 6],
-    [nx + w - 2, ny + 6],
-    [nx + 2, ny + h - 2],
-    [nx + w - 2, ny + h - 2]
-  ];
-  return pts.some(([px, py]) => {
-    const c = Math.floor(px / m.tileW);
-    const r = Math.floor(py / m.tileH);
-    if (c < 0 || c >= m.cols || r < 0 || r >= m.rows) return true;
-    const idx = r * m.cols + c;
-    if (m.collisionData) {
-      return m.collisionData[idx] > 0;
-    }
-    // Fallback if no Collision layer exists in Tiled: check base layer tiles 4, 5, 7
-    const baseGid = m.visualLayers[0] ? m.visualLayers[0].data[idx] : 0;
-    return [4, 5, 7].includes(baseGid);
-  });
-}
-
-function triggerInteract() {
-  const m = GameState.mapData;
-  const tw = m ? m.tileW : 32;
-  const p = GameState.player;
-  const px = p.x + p.w / 2;
-  const py = p.y + p.h / 2;
-
-  const nearbyNPC = VILLAGE_NPCS.find((npc) => {
-    const nx = npc.x * tw + tw / 2;
-    const ny = npc.y * tw + tw / 2;
-    return Math.hypot(px - nx, py - ny) < 56;
-  });
-
-  if (nearbyNPC) openNPCMission(nearbyNPC);
-}
-
-function triggerSwordAttack() {
-  const p = GameState.player;
-  if (p.attackTimer > 0) return;
-  p.attackTimer = 14;
-  SoundFX.slash();
-
-  const px = p.x + p.w / 2;
-  const py = p.y + p.h / 2;
-  const dmg = getWeaponDamage();
-
-  for (let i = GameState.monsters.length - 1; i >= 0; i--) {
-    const mon = GameState.monsters[i];
-    const dist = Math.hypot(px - (mon.x + 14), py - (mon.y + 14));
-    if (dist < 58) {
-      mon.hp -= dmg;
-      SoundFX.hit();
-      addFloatingText(mon.x, mon.y - 6, `-${dmg} HP`, "#ef4444");
-      if (mon.hp <= 0) {
-        GameState.coins += mon.coins;
-        GameState.hp = Math.min(GameState.maxHp, GameState.hp + 10);
-        SoundFX.coin();
-        addFloatingText(mon.x, mon.y - 18, `+${mon.coins} 🪙`, "#facc15");
-        GameState.monsters.splice(i, 1);
-        updateHUD();
-        saveProgress();
-      }
-    }
-  }
-}
-
-function drawFallbackBuiltInTile(ctx, gid, tx, ty, tw, th, r, c) {
-  if (gid === 1 || gid === 2) {
-    ctx.fillStyle = (r + c) % 2 === 0 ? "#22c55e" : "#16a34a";
-    ctx.fillRect(tx, ty, tw, th);
-  } else if (gid === 3) {
-    ctx.fillStyle = "#d97706";
-    ctx.fillRect(tx, ty, tw, th);
-  } else if (gid === 4) {
-    ctx.fillStyle = "#0284c7";
-    ctx.fillRect(tx, ty, tw, th);
-  } else if (gid === 5) {
-    ctx.fillStyle = "#991b1b";
-    ctx.fillRect(tx, ty, tw, th);
-    ctx.fillStyle = "#fef3c7";
-    ctx.fillRect(tx + 6, ty + 10, tw - 12, th - 10);
-  } else if (gid === 6) {
-    ctx.fillStyle = (r + c) % 2 === 0 ? "#14532d" : "#166534";
-    ctx.fillRect(tx, ty, tw, th);
-  } else if (gid === 7) {
-    ctx.fillStyle = "#15803d";
-    ctx.fillRect(tx, ty, tw, th);
-    ctx.font = "24px serif";
-    ctx.fillText("🌲", tx + 4, ty + 25);
-  } else if (gid === 8) {
-    ctx.fillStyle = "#92400e";
-    ctx.fillRect(tx, ty, tw, th);
-    ctx.fillStyle = "#b45309";
-    ctx.fillRect(tx + 2, ty + 4, tw - 4, th - 8);
-  } else if (gid === 9) {
-    ctx.fillStyle = "#78350f";
-    ctx.fillRect(tx, ty, tw, th);
-    ctx.font = "20px serif";
-    ctx.fillText("🌾", tx + 5, ty + 24);
-  }
-}
-
-function startWorldLoop() {
-  const canvas = document.getElementById("world-canvas");
-  const ctx = canvas.getContext("2d");
-
-  const loop = () => {
-    const m = GameState.mapData;
-    const p = GameState.player;
-    const modalOpen = !document.getElementById("modal-mission").classList.contains("hidden")
-      || !document.getElementById("modal-wardrobe").classList.contains("hidden")
-      || !document.getElementById("modal-sheets").classList.contains("hidden")
-      || !document.getElementById("modal-map").classList.contains("hidden");
-
-    if (!modalOpen) {
-      let dx = 0, dy = 0;
-      const spd = GameState.equipped.outfit === "outfit_ranger" ? 3.8 : p.speed;
-      if (GameState.keys["ArrowLeft"] || GameState.keys["KeyA"]) { dx = -spd; p.dir = "left"; }
-      if (GameState.keys["ArrowRight"] || GameState.keys["KeyD"]) { dx = spd; p.dir = "right"; }
-      if (GameState.keys["ArrowUp"] || GameState.keys["KeyW"]) { dy = -spd; p.dir = "up"; }
-      if (GameState.keys["ArrowDown"] || GameState.keys["KeyS"]) { dy = spd; p.dir = "down"; }
-
-      if (dx !== 0 && !isBlocked(p.x + dx, p.y, p.w, p.h)) p.x += dx;
-      if (dy !== 0 && !isBlocked(p.x, p.y + dy, p.w, p.h)) p.y += dy;
-    }
-
-    if (p.attackTimer > 0) p.attackTimer--;
-    if (p.invulnTimer > 0) p.invulnTimer--;
-
-    // Smooth Scrolling Camera clamped to map bounds
-    const maxCamX = Math.max(0, m.pixelWidth - canvas.width);
-    const maxCamY = Math.max(0, m.pixelHeight - canvas.height);
-    GameState.camera.x = Math.max(0, Math.min(maxCamX, p.x + p.w / 2 - canvas.width / 2));
-    GameState.camera.y = Math.max(0, Math.min(maxCamY, p.y + p.h / 2 - canvas.height / 2));
-
-    const tileX = Math.floor(p.x / m.tileW);
-    const tileY = Math.floor(p.y / m.tileH);
-    const inForest = tileY >= Math.floor(m.rows * 0.52);
-    document.getElementById("zone-indicator").textContent = inForest
-      ? `🌲 Monster Woods (X:${tileX}, Y:${tileY}) — Press SPACE to Slash!`
-      : `🏡 Kampung iMatrik (X:${tileX}, Y:${tileY}) — Walk to NPC & Press E`;
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.save();
-    ctx.translate(-Math.floor(GameState.camera.x), -Math.floor(GameState.camera.y));
-
-    // Only draw visible tiles in camera viewport (super fast even on huge 100x100 maps!)
-    const startCol = Math.max(0, Math.floor(GameState.camera.x / m.tileW));
-    const endCol = Math.min(m.cols - 1, Math.ceil((GameState.camera.x + canvas.width) / m.tileW));
-    const startRow = Math.max(0, Math.floor(GameState.camera.y / m.tileH));
-    const endRow = Math.min(m.rows - 1, Math.ceil((GameState.camera.y + canvas.height) / m.tileH));
-
-    const ts = m.tilesetMeta;
-    const tsCols = ts.columns || (GameState.tilesetImg ? Math.floor(GameState.tilesetImg.width / ts.tilewidth) : 9);
-
-    m.visualLayers.forEach((layer) => {
-      for (let r = startRow; r <= endRow; r++) {
-        for (let c = startCol; c <= endCol; c++) {
-          const rawGid = layer.data[r * m.cols + c];
-          if (!rawGid) continue;
-          // Strip Tiled flip flags if present
-          const gid = rawGid & 0x1FFFFFFF;
-          const tx = c * m.tileW;
-          const ty = r * m.tileH;
-
-          if (GameState.tilesetImg) {
-            const localId = gid - (ts.firstgid || 1);
-            if (localId >= 0) {
-              const sx = (localId % tsCols) * ts.tilewidth;
-              const sy = Math.floor(localId / tsCols) * ts.tileheight;
-              ctx.drawImage(GameState.tilesetImg, sx, sy, ts.tilewidth, ts.tileheight, tx, ty, m.tileW, m.tileH);
-            }
-          } else {
-            drawFallbackBuiltInTile(ctx, gid, tx, ty, m.tileW, m.tileH, r, c);
-          }
-        }
-      }
-    });
-
-    // Draw NPCs
-    VILLAGE_NPCS.forEach((npc) => {
-      const nx = npc.x * m.tileW;
-      const ny = npc.y * m.tileH;
-      ctx.fillStyle = npc.shirtColor;
-      ctx.fillRect(nx + 6, ny + 12, 20, 14);
-      ctx.fillStyle = "#fcd3a1";
-      ctx.fillRect(nx + 8, ny + 3, 16, 10);
-      ctx.fillStyle = npc.hatColor;
-      ctx.fillRect(nx + 6, ny, 20, 4);
-
-      ctx.fillStyle = "rgba(15,23,42,0.82)";
-      ctx.fillRect(nx - 10, ny - 18, 56, 15);
-      ctx.fillStyle = "#facc15";
-      ctx.font = "bold 10px sans-serif";
-      ctx.fillText(npc.name, nx - 6, ny - 7);
-    });
-
-    // Update & Draw Monsters
-    GameState.monsters.forEach((mon) => {
-      mon.x += mon.vx;
-      if (mon.x < 2 * m.tileW || mon.x > (m.cols - 3) * m.tileW) mon.vx *= -1;
-
-      ctx.fillStyle = mon.color;
-      ctx.fillRect(mon.x + 2, mon.y + 6, 26, 20);
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(mon.x + 7, mon.y + 11, 4, 4);
-      ctx.fillRect(mon.x + 19, mon.y + 11, 4, 4);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(mon.x, mon.y - 4, 30, 4);
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(mon.x, mon.y - 4, 30 * (mon.hp / mon.maxHp), 4);
-
-      if (p.invulnTimer === 0 && Math.hypot(p.x - mon.x, p.y - mon.y) < 24) {
-        GameState.hp = Math.max(10, GameState.hp - 10);
-        p.invulnTimer = 45;
-        SoundFX.wrong();
-        addFloatingText(p.x, p.y - 10, "-10 HP", "#ef4444");
-        updateHUD();
-      }
-    });
-
-    // Companion Pet
-    if (GameState.equipped.pet !== "pet_none") {
-      const petIcon = GameState.equipped.pet === "pet_cat" ? "🐈" : "🤖";
-      ctx.font = "18px serif";
-      ctx.fillText(petIcon, p.x - 18, p.y + 22);
-    }
-
-    // Player Hero
-    drawHeroCharacter(ctx, p.x, p.y, 1);
-
-    // Sword Slash Arc
-    if (p.attackTimer > 0) {
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(p.x + 12, p.y + 14, 28, 0, Math.PI * 1.4);
-      ctx.stroke();
-    }
-
-    // Floating Popups
-    for (let i = GameState.floatingTexts.length - 1; i >= 0; i--) {
-      const ft = GameState.floatingTexts[i];
-      ft.y -= 0.6;
-      ft.life--;
-      ctx.fillStyle = ft.color;
-      ctx.font = "bold 13px sans-serif";
-      ctx.fillText(ft.text, ft.x, ft.y);
-      if (ft.life <= 0) GameState.floatingTexts.splice(i, 1);
-    }
-
-    ctx.restore();
-    requestAnimationFrame(loop);
-  };
-
-  requestAnimationFrame(loop);
-}
-
-// =========================================================
-// INITIALIZATION & EVENT WIRING
-// =========================================================
-document.addEventListener("DOMContentLoaded", async () => {
-  loadProgress();
-  parseTiledMap(DEFAULT_TILED_MAP, null);
-
-  if (typeof CUSTOM_TILED_MAP !== "undefined" && CUSTOM_TILED_MAP.jsonUrl) {
     try {
-      await loadTiledMapFromUrls(CUSTOM_TILED_MAP.jsonUrl, CUSTOM_TILED_MAP.tilesetUrl);
+      return localStorage.getItem(MODE_KEY) === 'developer' ? 'developer' : 'player';
     } catch (e) {
-      console.warn("Could not load CUSTOM_TILED_MAP URL, using built-in map:", e);
+      return 'player';
+    }
+  }
+  const DEV_MODE = resolveMode() === 'developer';
+
+  function syncDeveloperChrome() {
+    $('devBadge').style.display = DEV_MODE ? 'block' : 'none';
+    $('btnQuestions').style.display = DEV_MODE ? 'inline-block' : 'none';
+    $('btnSheets').style.display = DEV_MODE ? 'inline-block' : 'none';
+  }
+  syncDeveloperChrome();
+
+  const LANG_KEY = 'scholars-acre-lang-v1';
+  let LANG = 'en';
+  try {
+    const savedLang = localStorage.getItem(LANG_KEY);
+    if (savedLang === 'en' || savedLang === 'ms') LANG = savedLang;
+  } catch (e) {}
+
+  function tr(key, vars) {
+    let str = (CFG.I18N[LANG] && CFG.I18N[LANG][key]) || CFG.I18N.en[key] || key;
+    if (vars) {
+      for (const k in vars) str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+    }
+    return str;
+  }
+  const sText = obj => (typeof obj === 'string' ? obj : (obj[LANG] || obj.en));
+
+  function isFS() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function updateFSBtn() {
+    const b = $('fsBtn');
+    if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) { b.style.display = 'none'; return; }
+    b.textContent = isFS() ? tr('exitFs') : tr('fullscreen');
+  }
+  async function toggleFS() {
+    try {
+      if (!isFS()) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    } catch (e) {}
+    updateFSBtn();
+    setTimeout(resize, 60);
+  }
+  $('fsBtn').addEventListener('click', toggleFS);
+  document.addEventListener('fullscreenchange', () => { updateFSBtn(); resize(); });
+  document.addEventListener('webkitfullscreenchange', () => { updateFSBtn(); resize(); });
+
+  const { SUBJ, ORDER, LEVELS, BDEFS, FACTS, DEFAULT_BANK, SKIN_TONES, HAIR_COLS, SHIRT_COLS, HATS, defaultSkin, defaultMissions } = CFG;
+  let BANK = JSON.parse(JSON.stringify(DEFAULT_BANK));
+
+  function hash(x, y, s) {
+    let h = (x * 374761393 + y * 668265263 + s * 1442695041) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function vnoise(x, y, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fbm(x, y, s) { return vnoise(x, y, s) * .55 + vnoise(x * 2, y * 2, s + 1) * .3 + vnoise(x * 4, y * 4, s + 2) * .15; }
+
+  const tiles = new Uint8Array(W * H), deco = new Uint8Array(W * H), occ = new Uint8Array(W * H), wet = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const k = y * W + x, d = Math.hypot(x - 70, y - 72) / 72;
+      const e = fbm(x * .07, y * .07, 7) - Math.pow(d, 3) * .55 + .12, m = fbm(x * .09 + 50, y * .09 + 50, 11);
+      let t = T.GRASS;
+      if (e < .30) t = T.WATER;
+      else if (e < .345) t = T.SAND;
+      else if (e > .72) t = T.STONE;
+      else if (m > .55 && hash(x, y, 3) < .6) t = T.TREE;
+      else if (hash(x, y, 5) < .035) deco[k] = 1 + ((hash(x, y, 6) * 4) | 0);
+      tiles[k] = t;
+    }
+  }
+  const BLD = BDEFS.map((b, i) => ({ ...b, i, dx:b.x + (b.w >> 1), dy:b.y + b.h }));
+  function setGrass(x, y) {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const k = y * W + x;
+    tiles[k] = T.GRASS;
+    deco[k] = 0;
+  }
+  for (let y = 64; y <= 86; y++) for (let x = 54; x <= 84; x++) setGrass(x, y);
+  for (const b of BLD) {
+    for (let y = b.y - 2; y <= b.y + b.h + 2; y++) for (let x = b.x - 3; x <= b.x + b.w + 2; x++) setGrass(x, y);
+    for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) occ[y * W + x] = b.i + 1;
+  }
+  function carve(x, y) {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const k = y * W + x;
+    if (occ[k]) return;
+    tiles[k] = tiles[k] === T.WATER ? T.BRIDGE : T.PATH;
+    deco[k] = 0;
+  }
+  function carveH(y, x0, x1) { for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) { carve(x, y); carve(x, y + 1); } }
+  function carveV(x, y0, y1) { for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) { carve(x, y); carve(x + 1, y); } }
+  const HUBX = 68, HUBY = 66;
+  carveV(HUBX, 65, HUBY + 1);
+  for (const b of BLD) {
+    if (b.id === 'home') continue;
+    if (b.y < HUBY - 2) { carveH(HUBY, HUBX, b.dx); carveV(b.dx, b.dy, HUBY); }
+    else { const c = b.rx || b.x - 3; carveH(HUBY, HUBX, c); carveV(c, HUBY, b.dy); carveH(b.dy, c, b.dx); }
+  }
+
+  const defaults = () => ({
+    playerName: '', skin: defaultSkin(), sheetUrl: '',
+    day: 1, min: 360, coins: 30, kp: 0, level: 1, energy: 100,
+    seeds: { math:4, science:4 }, fruits: { math:0, science:0 },
+    crops: {}, tool: 0, px: (HUBX + .5) * TS, py: 68.5 * TS, dir: 'd', streak: 0, rain: false,
+    prog: { harvest:0, math_ok:0, sci_ok:0, water:0 },
+    activeMissionId: 'm1', missions: defaultMissions()
+  });
+  let S = defaults();
+  const maxEn = () => 80 + S.level * 20;
+  const KEY = 'scholars-acre-y4-v1';
+  const DV = { u:[0,-1], d:[0,1], l:[-1,0], r:[1,0] };
+  const NPCS = [], FX = [];
+  let started = false, modalOpen = false, keyHook = null, useHeld = false, useCd = 0, nearB = null, fade = 0, hudT = 0, saveT = 0;
+  const down = new Set(), tdir = { up:0, down:0, left:0, right:0 };
+  const cam = { x:0, y:0 };
+
+  function escapeHtml(s) {
+    const map = { '\x26': '&', '\x3c': '<', '\x3e': '>', '\x22': '"', '\x27': ''' };
+    return String(s || '').replace(/[\x26\x3c\x3e\x22\x27]/g, ch => map[ch] || ch);
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function fmtTime() {
+    const h = Math.floor(S.min / 60), m = Math.floor(S.min % 60);
+    const ap = h >= 12 && h < 24 ? 'PM' : 'AM';
+    const hh = h % 12 === 0 ? 12 : h % 12;
+    return hh + ':' + String(m).padStart(2, '0') + ' ' + ap;
+  }
+  let tt = 0;
+  function toast(m, ms = 3000) {
+    const t = $('toast');
+    t.textContent = m;
+    t.classList.add('on');
+    clearTimeout(tt);
+    tt = setTimeout(() => t.classList.remove('on'), ms);
+  }
+  function fx(x, y, txt, col) { FX.push({ x, y, t:1.3, txt, col:col || '#fff' }); }
+  function stageOf(c) { const g = SUBJ[c.s].grow; return c.p >= g ? 3 : c.p >= g * .66 ? 2 : c.p > 0 ? 1 : 0; }
+  function spend(n) {
+    if (S.energy < n) { toast(tr('tooTired')); return false; }
+    S.energy -= n;
+    return true;
+  }
+
+  function applyLanguageChrome() {
+    $('btnLang').textContent = LANG === 'ms' ? '🌐 BM' : '🌐 EN';
+    $('lblCoins').textContent = tr('coins');
+    $('lblKp').textContent = tr('knowledge');
+    $('lblEn').textContent = tr('energy');
+    $('btnSkin').textContent = '👕 ' + tr('skin');
+    $('btnMissions').textContent = '🎯 ' + tr('missions');
+    $('btnQuestions').textContent = '🛠 ' + tr('questions');
+    $('btnSheets').textContent = '📊 ' + tr('sheet');
+    $('devBadge').textContent = tr('devBadge');
+    $('bUse').textContent = tr('use');
+    $('bTalk').textContent = tr('talk');
+    updateFSBtn();
+  }
+  function setLanguage(nextLang, silent) {
+    LANG = nextLang === 'ms' ? 'ms' : 'en';
+    try { localStorage.setItem(LANG_KEY, LANG); } catch (e) {}
+    document.documentElement.lang = LANG;
+    applyLanguageChrome();
+    buildHotbar();
+    refresh();
+    if (!silent) toast(tr('langChanged'));
+  }
+  $('btnLang').addEventListener('click', () => {
+    setLanguage(LANG === 'en' ? 'ms' : 'en', false);
+    if (!started && modalOpen) intro();
+  });
+
+  function getTrackedMission() {
+    return S.missions.find(m => m.id === S.activeMissionId && !m.done) || S.missions.find(m => !m.done) || S.missions[0] || null;
+  }
+  function selectMission(id) {
+    const found = S.missions.find(m => m.id === id);
+    if (!found) return;
+    S.activeMissionId = found.id;
+    save(); refresh();
+    toast(tr('trackingMission', { title: sText(found.title) }));
+    openMissionBoard();
+  }
+  function checkMissions() {
+    let completedNow = false;
+    for (const m of S.missions) {
+      if (m.done) continue;
+      if ((S.prog[m.type] || 0) >= m.target) {
+        m.done = true;
+        S.coins += m.rewardCoins;
+        S.kp += m.rewardKp;
+        completedNow = true;
+        window.beep(660, .1);
+        setTimeout(() => window.beep(880, .15), 100);
+        toast(tr('missionComplete', { title: sText(m.title), coins: m.rewardCoins, kp: m.rewardKp }), 4200);
+      }
+    }
+    const nextOpen = S.missions.find(m => !m.done);
+    if (nextOpen && (!S.activeMissionId || S.missions.find(m => m.id === S.activeMissionId)?.done)) {
+      S.activeMissionId = nextOpen.id;
+    }
+    if (completedNow) { save(); refresh(); }
+  }
+
+  function buildHotbar() {
+    const hb = $('hotbar');
+    hb.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const b = document.createElement('button');
+      b.className = 'slot';
+      b.type = 'button';
+      if (i === 0) b.innerHTML = `<span class="k">1</span><span class="n">${escapeHtml(tr('hoe'))}</span>`;
+      else if (i === 1) b.innerHTML = `<span class="k">2</span><span class="n">${escapeHtml(tr('can'))}</span>`;
+      else {
+        const s = ORDER[i - 2];
+        b.innerHTML = `<span class="k">${i + 1}</span><span class="sw" style="background:${SUBJ[s].col}"></span><span class="c"></span>`;
+      }
+      b.addEventListener('click', () => selectSlot(i));
+      hb.appendChild(b);
+    }
+  }
+  function selectSlot(i) {
+    if (i < 0 || i > 3) return;
+    S.tool = i;
+    refresh();
+  }
+  function refresh() {
+    const me = maxEn();
+    $('sPlayer').textContent = S.playerName || 'Scholar';
+    $('sDayTime').textContent = `${tr('day')} ${S.day} · ${fmtTime()}`;
+    $('sCoins').textContent = Math.floor(S.coins);
+    $('sKp').textContent = S.kp;
+    $('sEn').textContent = Math.ceil(S.energy) + '/' + me;
+    $('enBar').style.width = Math.max(0, 100 * S.energy / me) + '%';
+    $('enBar').style.background = S.energy / me < .25 ? 'var(--bad)' : 'var(--leaf)';
+    const N = LEVELS[S.level];
+    const fr = ORDER.filter(s => S.fruits[s] > 0).map(s => `${sText(SUBJ[s].short)} ${S.fruits[s]}`).join(' · ') || tr('noneYet');
+    const nextLine = N ? `${tr('next')}: ${N.cost} ${tr('coins').toLowerCase()}, ${N.kp} KP` : tr('maxLevel');
+    $('goal').innerHTML = `${escapeHtml(sText(LEVELS[S.level - 1].name))} (Lv ${S.level}/5)<br>${escapeHtml(nextLine)}<br>${escapeHtml(tr('harvest'))}: ${escapeHtml(fr)}`;
+
+    const doneCnt = S.missions.filter(m => m.done).length;
+    const tracked = getTrackedMission();
+    if (tracked && !tracked.done) {
+      const cur = Math.min(tracked.target, S.prog[tracked.type] || 0);
+      $('missionHud').textContent = `🎯 ${sText(tracked.title)} (${cur}/${tracked.target}) · ${doneCnt}/${S.missions.length}`;
+    } else {
+      $('missionHud').textContent = `🎯 ${tr('missions')}: ${doneCnt}/${S.missions.length}`;
+    }
+
+    [...$('hotbar').children].forEach((b, i) => {
+      b.classList.toggle('on', i === S.tool);
+      if (i >= 2) { const s = ORDER[i - 2]; b.querySelector('.c').textContent = S.seeds[s]; }
+    });
+  }
+
+  function openModal(html, btns, opts) {
+    opts = opts || {};
+    const c = $('card');
+    c.innerHTML = html;
+    const wrap = document.createElement('div');
+    wrap.className = 'btns';
+    const mk = b => {
+      const e = document.createElement('button');
+      e.type = 'button';
+      e.className = 'btn ' + (b.cls || '');
+      e.textContent = b.t;
+      e.disabled = !!b.off;
+      e.addEventListener('click', b.fn);
+      return e;
+    };
+    (btns || []).forEach(b => {
+      if (b.row) {
+        const r = document.createElement('div'); r.className = 'rowb';
+        const l = document.createElement('span'); l.style.cssText = 'flex:1;font-size:13px'; l.textContent = b.row.label;
+        r.appendChild(l);
+        b.row.btns.forEach(x => r.appendChild(mk(x)));
+        wrap.appendChild(r);
+      } else {
+        wrap.appendChild(mk(b));
+      }
+    });
+    c.appendChild(wrap);
+    $('modal').hidden = false;
+    modalOpen = true;
+    keyHook = opts.key || null;
+    down.clear();
+    useHeld = false;
+    const first = wrap.querySelector('button:not(:disabled)');
+    if (first && !opts.noFocus) first.focus({ preventScroll:true });
+  }
+  function closeModal() {
+    if (!started && !S.playerName.trim()) return;
+    $('modal').hidden = true;
+    modalOpen = false;
+    keyHook = null;
+    down.clear();
+  }
+
+  function newDay(forced) {
+    for (const k in S.crops) { const c = S.crops[k]; if (wet[k] && c.p < SUBJ[c.s].grow) c.p++; }
+    wet.fill(0);
+    S.day++; S.min = 360; S.streak = 0; S.rain = Math.random() < .2;
+    S.energy = maxEn() * (forced ? .65 : 1);
+    if (S.rain) for (const k in S.crops) wet[k] = 1;
+    S.px = (HUBX + .5) * TS; S.py = 68.5 * TS; S.dir = 'd';
+    fade = 1.4;
+    save(); refresh();
+    toast(tr(S.rain ? 'newDayRain' : 'newDaySun', { day: S.day }), 3600);
+  }
+  function save() {
+    try {
+      const soil = [];
+      for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.SOIL) soil.push(i);
+      localStorage.setItem(KEY, JSON.stringify({ S, soil, customBank:BANK }));
+    } catch (e) {}
+  }
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      return d && d.S ? d : null;
+    } catch (e) { return null; }
+  }
+  function applySave(d) {
+    S = Object.assign(defaults(), d.S);
+    S.seeds = Object.assign(defaults().seeds, d.S.seeds);
+    S.fruits = Object.assign(defaults().fruits, d.S.fruits);
+    S.skin = Object.assign(defaultSkin(), d.S.skin);
+    S.prog = Object.assign(defaults().prog, d.S.prog);
+    if (Array.isArray(d.S.missions) && d.S.missions.length) S.missions = d.S.missions;
+    if (!S.activeMissionId && S.missions[0]) S.activeMissionId = S.missions[0].id;
+    if (d.customBank && Array.isArray(d.customBank.math) && Array.isArray(d.customBank.science)) BANK = d.customBank;
+    (d.soil || []).forEach(i => { if (tiles[i] === T.GRASS) tiles[i] = T.SOIL; });
+    if (S.rain) for (const k in S.crops) wet[k] = 1;
+  }
+
+  function blockedTile(tx, ty) {
+    if (tx < 0 || ty < 0 || tx >= W || ty >= H) return true;
+    const k = ty * W + tx, t = tiles[k];
+    return t === T.WATER || t === T.TREE || t === T.STONE || occ[k] > 0;
+  }
+  const blockedPx = (x, y) => blockedTile(Math.floor(x / TS), Math.floor(y / TS));
+  function canStand(x, y) {
+    const r = 8;
+    return !(blockedPx(x - r, y - 4) || blockedPx(x + r, y - 4) || blockedPx(x - r, y + 6) || blockedPx(x + r, y + 6));
+  }
+  function target() { const d = DV[S.dir]; return [Math.floor(S.px / TS) + d[0], Math.floor((S.py - 2) / TS) + d[1]]; }
+
+  function useTool() {
+    if (modalOpen || !started) return;
+    const [tx, ty] = target();
+    if (tx < 0 || ty < 0 || tx >= W || ty >= H) return;
+    const k = ty * W + tx, c = S.crops[k], t = tiles[k], cxp = (tx + .5) * TS, cyp = ty * TS;
+    if (c && stageOf(c) === 3) {
+      if (!spend(1)) return;
+      S.fruits[c.s]++; S.kp++; delete S.crops[k];
+      S.prog.harvest = (S.prog.harvest || 0) + 1;
+      fx(cxp, cyp, '+1 ' + sText(SUBJ[c.s].crop), SUBJ[c.s].col);
+      window.beep(700, .1);
+      checkMissions(); refresh(); return;
+    }
+    if (S.tool === 0) {
+      if (occ[k]) { toast(tr('hoeOpenGrass')); return; }
+      if (t === T.GRASS) { if (!spend(3)) return; tiles[k] = T.SOIL; deco[k] = 0; window.beep(180, .06, 'triangle'); refresh(); }
+      else if (t === T.SOIL) toast(tr('alreadyTilled'));
+      else toast(tr('onlyTillGrass'));
+    } else if (S.tool === 1) {
+      if (t === T.SOIL) {
+        if (wet[k]) { toast(tr('alreadyWatered')); return; }
+        if (!spend(1.5)) return;
+        wet[k] = 1; S.prog.water = (S.prog.water || 0) + 1; window.beep(300, .07, 'sine', .04);
+        checkMissions(); refresh();
+      } else toast(tr('waterSoilOnly'));
+    } else {
+      const s = ORDER[S.tool - 2];
+      if (!s) return;
+      if (t !== T.SOIL) { toast(tr('plantSoilOnly')); return; }
+      if (c) { toast(tr('alreadyGrowing')); return; }
+      if (S.seeds[s] <= 0) { toast(tr('noSeeds', { crop: sText(SUBJ[s].crop) })); return; }
+      if (!spend(1)) return;
+      S.seeds[s]--; S.crops[k] = { s:s, p:0 }; window.beep(420, .06, 'triangle'); refresh();
     }
   }
 
-  updateHUD();
-  renderNPCDirectory();
-
-  document.getElementById("pick-en").addEventListener("click", () => {
-    GameState.lang = "en";
-    document.getElementById("pick-en").classList.add("active");
-    document.getElementById("pick-bm").classList.remove("active");
-    renderNPCDirectory();
-  });
-
-  document.getElementById("pick-bm").addEventListener("click", () => {
-    GameState.lang = "bm";
-    document.getElementById("pick-bm").classList.add("active");
-    document.getElementById("pick-en").classList.remove("active");
-    renderNPCDirectory();
-  });
-
-  document.getElementById("btn-lang").addEventListener("click", () => {
-    GameState.lang = GameState.lang === "en" ? "bm" : "en";
-    renderNPCDirectory();
-  });
-
-  document.getElementById("pick-boy").addEventListener("click", () => {
-    GameState.gender = "boy";
-    document.getElementById("pick-boy").classList.add("active");
-    document.getElementById("pick-girl").classList.remove("active");
-  });
-
-  document.getElementById("pick-girl").addEventListener("click", () => {
-    GameState.gender = "girl";
-    document.getElementById("pick-girl").classList.add("active");
-    document.getElementById("pick-boy").classList.remove("active");
-  });
-
-  document.getElementById("btn-random-name").addEventListener("click", () => {
-    const names = ["Zarif", "Aisyah", "Harith", "Nadia", "Adam", "Sofia"];
-    document.getElementById("player-name").value = names[Math.floor(Math.random() * names.length)];
-  });
-
-  document.getElementById("btn-enter-world").addEventListener("click", () => {
-    const typed = document.getElementById("player-name").value.trim();
-    if (typed) GameState.playerName = typed;
-    document.getElementById("screen-start").classList.remove("active");
-    document.getElementById("screen-game").classList.add("active");
-    startWorldLoop();
-  });
-
-  window.addEventListener("keydown", (e) => {
-    GameState.keys[e.code] = true;
-    if (e.code === "KeyE") triggerInteract();
-    if (e.code === "Space") {
-      if (document.getElementById("screen-game").classList.contains("active")) {
-        e.preventDefault();
-        triggerSwordAttack();
+  function nearBuilding() {
+    let best = null, bd = 1e9;
+    for (const b of BLD) {
+      const x0 = b.x * TS, y0 = b.y * TS, x1 = (b.x + b.w) * TS, y1 = (b.y + b.h) * TS;
+      const qx = Math.max(x0, Math.min(S.px, x1)), qy = Math.max(y0, Math.min(S.py, y1));
+      const d = Math.hypot(S.px - qx, S.py - qy);
+      if (d < TS * 1.7 && d < bd) { bd = d; best = b; }
+    }
+    return best;
+  }
+  function interact() {
+    if (!started || modalOpen) return;
+    const b = nearBuilding();
+    if (b) { window.beep(500, .06); openBuilding(b); return; }
+    for (const n of NPCS) {
+      if (Math.hypot(n.x - S.px, n.y - S.py) < TS * 1.6) {
+        const fList = FACTS[LANG] || FACTS.en;
+        let m = tr('classmate') + ': ' + fList[Math.random() * fList.length | 0];
+        if (Math.random() < .2) { S.coins += 3; m += ` (+3 ${tr('coins').toLowerCase()})`; refresh(); }
+        toast(m, 4200); return;
       }
     }
-  });
-  window.addEventListener("keyup", (e) => {
-    GameState.keys[e.code] = false;
-  });
+    toast(tr('interactHint'));
+  }
+  function openBuilding(b) {
+    if (b.kind === 'home') openHome();
+    else if (b.kind === 'school') openSchool();
+    else if (b.kind === 'library') openLibrary();
+    else if (b.kind === 'missions') openMissionBoard();
+    else openSubject(b);
+  }
+  function openHome() {
+    openModal(`<h2>${escapeHtml(tr('homeTitle'))}</h2><p>${escapeHtml(tr('homeDesc', { name: S.playerName, day: S.day, time: fmtTime() }))}</p>`, [
+      { t:tr('sleepBtn'), cls:'go', fn:() => { closeModal(); newDay(false); } },
+      { t:tr('seedShopBtn'), fn:openShop },
+      { t:tr('skinBtn'), fn:openSkinModal },
+      { t:tr('leave'), fn:closeModal }
+    ]);
+  }
+  function buy(s, n) { const c = SUBJ[s].cost * n; if (S.coins < c) return; S.coins -= c; S.seeds[s] += n; window.beep(520); refresh(); openShop(); }
+  function openShop() {
+    const rows = ORDER.map(s => {
+      const d = SUBJ[s];
+      return { row:{ label:tr('seedRow', { crop:sText(d.crop), cost:d.cost, own:S.seeds[s], grow:d.grow }), btns:[
+        { t:tr('buy1'), off:S.coins < d.cost, fn:() => buy(s, 1) },
+        { t:tr('buy5'), off:S.coins < d.cost * 5, fn:() => buy(s, 5) }
+      ]}};
+    });
+    openModal(`<h2>${escapeHtml(tr('seedShopTitle'))}</h2><p>${escapeHtml(tr('seedShopDesc', { coins: Math.floor(S.coins) }))}</p>`,
+      rows.concat([{ t:tr('back'), fn:openHome }]), { noFocus:true });
+  }
+  function sellAll(mult, only) {
+    let total = 0;
+    for (const s of ORDER) { if (only && s !== only) continue; total += Math.round(S.fruits[s] * SUBJ[s].price * mult); S.fruits[s] = 0; }
+    S.coins += total; window.beep(880, .12); refresh(); return total;
+  }
+  function openSubject(b) {
+    const s = SUBJ[b.subj], n = S.fruits[b.subj], price = Math.round(s.price * 1.25);
+    openModal(`<h2>${escapeHtml(sText(b.name))}</h2><p>${escapeHtml(tr('subjDesc', { subj: sText(s.short), fruit: sText(s.fruit).toLowerCase() }))}</p>`, [
+      { t:tr('takeQuizBtn', { subj: sText(s.name) }), cls:'go', fn:() => startQuiz(b.subj) },
+      { t:tr('sellBonusBtn', { n, fruit: sText(s.fruit), price }), off:n < 1, fn:() => { const g = sellAll(1.25, b.subj); toast(tr('soldFor', { coins: g })); openSubject(b); } },
+      { t:tr('leave'), fn:closeModal }
+    ]);
+  }
+  function openLibrary() {
+    const tot = ORDER.reduce((a, s) => a + S.fruits[s] * SUBJ[s].price, 0), cnt = ORDER.reduce((a, s) => a + S.fruits[s], 0);
+    const btns = [{ t:tr('libMixBtn'), cls:'go', fn:() => startQuiz('mix') }];
+    if (DEV_MODE) btns.push({ t:tr('libSheetBtn'), fn:openSheetsModal });
+    btns.push({ t:tr('sellAllBtn', { cnt, tot }), off:cnt < 1, fn:() => { const g = sellAll(1, null); toast(tr('soldFor', { coins: g })); openLibrary(); } });
+    btns.push({ t:tr('leave'), fn:closeModal });
+    openModal(`<h2>${escapeHtml(tr('libTitle'))}</h2><p>${escapeHtml(tr('libDesc'))}</p>`, btns);
+  }
+  function openSchool() {
+    const L = LEVELS[S.level - 1], N = LEVELS[S.level];
+    let html = `<h2>${escapeHtml(sText(L.name))}</h2><p>${escapeHtml(tr('schoolDesc', { lv: S.level, cnt: NPCS.length }))}</p>`;
+    const btns = [];
+    if (N) {
+      html += `<p>${escapeHtml(tr('schoolNext', { name: sText(N.name), cost: N.cost, kp: N.kp, coins: Math.floor(S.coins), myKp: S.kp }))}</p>`;
+      btns.push({ t:tr('upgradeBtn', { name: sText(N.name) }), cls:'go', off:S.coins < N.cost || S.kp < N.kp, fn:upgrade });
+    } else html += `<p>${escapeHtml(tr('schoolMax'))}</p>`;
+    btns.push({ t:tr('leave'), fn:closeModal });
+    openModal(html, btns);
+  }
+  function upgrade() {
+    const N = LEVELS[S.level]; if (!N || S.coins < N.cost || S.kp < N.kp) return;
+    S.coins -= N.cost; S.level++; S.energy = Math.min(maxEn(), S.energy + 20);
+    spawnStudents(); window.beep(660, .15); setTimeout(() => window.beep(880, .2), 140); refresh(); save();
+    if (S.level === 5) {
+      openModal(`<h2>${escapeHtml(tr('uniTitle'))}</h2><p>${escapeHtml(tr('uniDesc', { name: S.playerName }))}</p>`, [{ t:tr('keepPlaying'), cls:'go', fn:closeModal }]);
+    } else openSchool();
+  }
 
-  document.querySelectorAll(".pad-btn[data-key]").forEach((btn) => {
-    const k = btn.dataset.key;
-    btn.addEventListener("mousedown", () => (GameState.keys[k] = true));
-    btn.addEventListener("mouseup", () => (GameState.keys[k] = false));
-    btn.addEventListener("touchstart", (e) => { e.preventDefault(); GameState.keys[k] = true; });
-    btn.addEventListener("touchend", () => (GameState.keys[k] = false));
-  });
-  document.getElementById("pad-interact").addEventListener("click", triggerInteract);
-  document.getElementById("pad-attack").addEventListener("click", triggerSwordAttack);
+  function openMissionBoard() {
+    const listHtml = S.missions.map(m => {
+      const cur = Math.min(m.target, S.prog[m.type] || 0);
+      const isActive = !m.done && m.id === S.activeMissionId;
+      const actionBtn = m.done ? '' : `<button type="button" class="chooseBtn ${isActive ? 'on' : ''}" data-pick="${escapeHtml(m.id)}">${escapeHtml(isActive ? tr('active') : tr('choose'))}</button>`;
+      return `<div class="mItem ${m.done ? 'done' : ''} ${isActive ? 'activeMission' : ''}">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;color:${m.done ? 'var(--leaf)' : 'var(--chalk)'}">${m.done ? '✅' : '🎯'} ${escapeHtml(sText(m.title))}</div>
+          <div style="font-size:12.5px;color:var(--muted)">${escapeHtml(sText(m.desc))} (${cur}/${m.target})</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="text-align:right;font-size:12px;font-weight:800;color:var(--gold)">+${m.rewardCoins} 🪙<br>+${m.rewardKp} KP</div>
+          ${actionBtn}
+        </div>
+      </div>`;
+    }).join('');
+    const btns = [];
+    if (DEV_MODE) btns.push({ t:tr('createMissionBtn'), cls:'go', fn:openCreateMission });
+    btns.push({ t:tr('close'), fn:closeModal });
+    openModal(`<h2>${escapeHtml(tr('missionHall'))}</h2><p>${escapeHtml(DEV_MODE ? tr('missionDescDev') : tr('missionDescPlayer'))}</p><div style="display:grid;gap:6px">${listHtml}</div>`, btns, { noFocus:true });
+    $('card').querySelectorAll('[data-pick]').forEach(btn => btn.addEventListener('click', () => selectMission(btn.dataset.pick)));
+  }
 
-  document.getElementById("btn-next-question").addEventListener("click", () => {
-    const m = GameState.activeMission;
-    if (m.index + 1 < m.questions.length) {
-      m.index++;
-      renderMissionQuestion();
-    } else {
-      const earned = Math.round((m.correctCount / m.questions.length) * m.npc.rewardCoins);
-      GameState.coins += earned;
-      GameState.missionsDone++;
-      SoundFX.coin();
-      updateHUD();
-      saveProgress();
-      document.getElementById("quest-tracker").textContent = `✅ Completed ${m.npc.name}'s Mission (+${earned} 🪙)!`;
-      document.getElementById("modal-mission").classList.add("hidden");
+  function openCreateMission() {
+    if (!DEV_MODE) return;
+    openModal(`<h2>Create a Mission / Cipta Misi</h2>
+      <div style="display:grid;gap:8px">
+        <label class="tag">Mission Title</label>
+        <input id="mTitle" class="inp" type="text" placeholder="e.g., Master 5 Math Sums" maxlength="40">
+        <label class="tag">Mission Goal Type</label>
+        <select id="mType" class="inp">
+          <option value="math_ok">Solve Year 4 Math Questions</option>
+          <option value="sci_ok">Solve Year 4 Science Questions</option>
+          <option value="harvest">Harvest Crops</option>
+          <option value="water">Water Soil Tiles</option>
+        </select>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label class="tag">Target Count</label><input id="mTarget" class="inp" type="number" min="1" max="50" value="3"></div>
+          <div><label class="tag">Coin Reward</label><input id="mCoins" class="inp" type="number" min="10" max="500" value="50"></div>
+        </div>
+      </div>`, [
+      { t:'Save Mission', cls:'go', fn:() => {
+        const title = $('mTitle').value.trim();
+        const type = $('mType').value;
+        const target = Math.max(1, Math.min(50, parseInt($('mTarget').value, 10) || 3));
+        const rewardCoins = Math.max(10, Math.min(500, parseInt($('mCoins').value, 10) || 50));
+        if (!title) return;
+        const labelsEn = { math_ok:`Solve ${target} Year 4 Math question(s).`, sci_ok:`Solve ${target} Year 4 Science question(s).`, harvest:`Harvest ${target} crop(s).`, water:`Water ${target} soil tile(s).` };
+        const labelsMs = { math_ok:`Selesaikan ${target} soalan Matematik Tahun 4.`, sci_ok:`Selesaikan ${target} soalan Sains Tahun 4.`, harvest:`Tuai ${target} tanaman.`, water:`Siram ${target} petak tanah.` };
+        const newId = 'custom_' + Date.now();
+        S.missions.push({ id:newId, title:{ en:title, ms:title }, desc:{ en:labelsEn[type], ms:labelsMs[type] }, type, target, rewardCoins, rewardKp:Math.max(1, Math.round(rewardCoins / 15)), done:false });
+        S.activeMissionId = newId;
+        save(); refresh(); openMissionBoard();
+      }},
+      { t:tr('back'), fn:openMissionBoard }
+    ], { noFocus:true });
+  }
+  $('btnMissions').addEventListener('click', () => { if (started) openMissionBoard(); });
+  $('missionHud').addEventListener('click', () => { if (started) openMissionBoard(); });
+
+  function openDevQuestionEditor(subj = 'math') {
+    if (!DEV_MODE) return;
+    const list = BANK[subj] || [];
+    const itemsHtml = list.map((item, i) => `
+      <div class="qItem">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:800;font-size:13px">${i + 1}. ${escapeHtml(sText(item.q))}</div>
+          <div style="font-size:12px;color:var(--leaf)">Ans: ${escapeHtml(sText(item.ans))}</div>
+        </div>
+        <button type="button" class="delBtn" data-del="${i}">Remove</button>
+      </div>`).join('');
+
+    openModal(`<h2>🛠 Question Manager (${subj === 'math' ? 'Year 4 Math' : 'Year 4 Science'})</h2>
+      <div style="display:flex;gap:6px">
+        <button type="button" id="dmMath" class="pillOpt ${subj === 'math' ? 'on' : ''}">Math (${BANK.math.length})</button>
+        <button type="button" id="dmSci" class="pillOpt ${subj === 'science' ? 'on' : ''}">Science (${BANK.science.length})</button>
+      </div>
+      <div class="workBox" style="border-style:solid;border-color:var(--line)">
+        <input id="dmQ" class="inp" type="text" placeholder="Question text (EN or BM)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <input id="dmA" class="inp" type="text" placeholder="Option A (Correct)">
+          <input id="dmB" class="inp" type="text" placeholder="Option B">
+          <input id="dmC" class="inp" type="text" placeholder="Option C">
+          <input id="dmD" class="inp" type="text" placeholder="Option D">
+        </div>
+        ${subj === 'math' ? '<input id="dmStep" class="inp" type="text" placeholder="Math working keyword (e.g., 15*4)">' : ''}
+        <input id="dmExp" class="inp" type="text" placeholder="Explanation (optional)">
+        <button type="button" id="dmAdd" class="btn go" style="text-align:center">+ Add Question</button>
+      </div>
+      <div style="display:grid;gap:6px;max-height:200px;overflow:auto">${itemsHtml}</div>`, [
+      { t:'Reset Default Bank', fn:() => { BANK = JSON.parse(JSON.stringify(DEFAULT_BANK)); save(); openDevQuestionEditor(subj); } },
+      { t:tr('close'), fn:closeModal }
+    ], { noFocus:true });
+
+    $('dmMath').addEventListener('click', () => openDevQuestionEditor('math'));
+    $('dmSci').addEventListener('click', () => openDevQuestionEditor('science'));
+    $('dmAdd').addEventListener('click', () => {
+      const q = $('dmQ').value.trim(), a = $('dmA').value.trim(), b = $('dmB').value.trim(), c = $('dmC').value.trim(), d = $('dmD').value.trim();
+      const exp = $('dmExp').value.trim() || 'Great job! / Syabas!';
+      const opts = [a, b, c, d].filter(Boolean);
+      if (!q || !a || opts.length < 2) return;
+      const entry = { q:{ en:q, ms:q }, opts:{ en:opts, ms:opts }, ans:{ en:a, ms:a }, exp:{ en:exp, ms:exp } };
+      if (subj === 'math') {
+        const kw = ($('dmStep')?.value || '').trim() || a.replace(/[^0-9a-zA-Z./]/g, '') || a;
+        entry.steps = [[kw]]; entry.need = 1;
+        entry.tip = { en:'Tip: Show your calculation steps to unlock the choices.', ms:'Tip: Tunjukkan langkah pengiraan anda.' };
+      }
+      BANK[subj].push(entry); save(); openDevQuestionEditor(subj);
+    });
+    $('card').querySelectorAll('[data-del]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.del);
+        if (BANK[subj].length <= 1) return;
+        BANK[subj].splice(idx, 1); save(); openDevQuestionEditor(subj);
+      });
+    });
+  }
+  $('btnQuestions').addEventListener('click', () => { if (started) openDevQuestionEditor('math'); });
+
+  function openSkinModal() {
+    const sk = S.skin;
+    const sw = (arr, cur, attr) => arr.map(c => `<button type="button" class="swBtn ${c === cur ? 'on' : ''}" data-${attr}="${c}" style="background:${c}"></button>`).join('');
+    const hats = HATS.map(h => `<button type="button" class="pillOpt ${h.id === sk.hat ? 'on' : ''}" data-hat="${h.id}">${escapeHtml(sText(h.name))}</button>`).join('');
+    const styles = ['short', 'long'].map(st => `<button type="button" class="pillOpt ${st === sk.style ? 'on' : ''}" data-style="${st}">${escapeHtml(st === 'short' ? tr('shortHair') : tr('longHair'))}</button>`).join('');
+
+    openModal(`<h2>${escapeHtml(tr('skinTitle'))}</h2>
+      <div class="skinGrid">
+        <div style="background:#0e2226;border:2px solid var(--line);border-radius:6px;padding:12px;text-align:center">
+          <canvas id="skinPrev" width="96" height="110" style="image-rendering:pixelated"></canvas>
+          <div style="font-weight:800;color:var(--gold);margin-top:4px">${escapeHtml(S.playerName || 'Scholar')}</div>
+        </div>
+        <div style="display:grid;gap:8px">
+          <div><span class="tag">${escapeHtml(tr('skinTone'))}</span><div class="swatchRow">${sw(SKIN_TONES, sk.skin, 'skin')}</div></div>
+          <div><span class="tag">${escapeHtml(tr('hairColor'))}</span><div class="swatchRow">${sw(HAIR_COLS, sk.hair, 'hair')}</div></div>
+          <div><span class="tag">${escapeHtml(tr('outfitColor'))}</span><div class="swatchRow">${sw(SHIRT_COLS, sk.shirt, 'shirt')}</div></div>
+        </div>
+      </div>
+      <div><span class="tag">${escapeHtml(tr('hairStyle'))}</span><div class="swatchRow">${styles}</div></div>
+      <div><span class="tag">${escapeHtml(tr('hatLabel'))}</span><div class="swatchRow">${hats}</div></div>`, [
+      { t:tr('saveSkinBtn'), cls:'go', fn:() => { save(); closeModal(); toast(tr('skinSaved')); } }
+    ], { noFocus:true });
+
+    const pc = $('skinPrev');
+    if (pc) {
+      const g = pc.getContext('2d');
+      g.clearRect(0, 0, 96, 110);
+      g.save(); g.scale(2.2, 2.2);
+      drawHeroSprite(g, 22, 44, 'd', false, performance.now(), S.skin);
+      g.restore();
     }
-  });
+    $('card').querySelectorAll('[data-skin]').forEach(b => b.addEventListener('click', () => { S.skin.skin = b.dataset.skin; openSkinModal(); }));
+    $('card').querySelectorAll('[data-hair]').forEach(b => b.addEventListener('click', () => { S.skin.hair = b.dataset.hair; openSkinModal(); }));
+    $('card').querySelectorAll('[data-shirt]').forEach(b => b.addEventListener('click', () => { S.skin.shirt = b.dataset.shirt; openSkinModal(); }));
+    $('card').querySelectorAll('[data-hat]').forEach(b => b.addEventListener('click', () => { S.skin.hat = b.dataset.hat; openSkinModal(); }));
+    $('card').querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => { S.skin.style = b.dataset.style; openSkinModal(); }));
+  }
+  $('btnSkin').addEventListener('click', () => { if (started) openSkinModal(); });
 
-  document.getElementById("close-mission").addEventListener("click", () => {
-    document.getElementById("modal-mission").classList.add("hidden");
-  });
+  function openSheetsModal() {
+    if (!DEV_MODE) return;
+    openModal(`<h2>Google Sheet Questions</h2>
+      <p>Publish your Google Sheet via <b>File → Share → Publish to web → CSV</b> and paste the link below.</p>
+      <input id="sheetInp" class="inp" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" value="${escapeHtml(S.sheetUrl || '')}">
+      <p id="sheetMsg" style="font-size:13px;color:var(--sky);font-weight:700">Loaded: ${BANK.math.length} Math, ${BANK.science.length} Science questions.</p>`, [
+      { t:'Sync from Google Sheet CSV', cls:'go', fn:async () => {
+        const url = $('sheetInp').value.trim();
+        if (!url) return;
+        $('sheetMsg').textContent = 'Syncing...';
+        try {
+          const msg = await window.syncGoogleSheetCsv(url, BANK, () => { S.sheetUrl = url; save(); });
+          $('sheetMsg').textContent = '✅ ' + msg;
+        } catch (e) {
+          $('sheetMsg').textContent = '⚠️ Failed to load CSV.';
+        }
+      }},
+      { t:'Reset Default Bank', fn:() => {
+        BANK = JSON.parse(JSON.stringify(DEFAULT_BANK)); S.sheetUrl = ''; save();
+        $('sheetInp').value = ''; $('sheetMsg').textContent = 'Reset complete.';
+      }},
+      { t:tr('close'), fn:closeModal }
+    ], { noFocus:true });
+  }
+  $('btnSheets').addEventListener('click', () => { if (started) openSheetsModal(); });
 
-  document.getElementById("btn-wardrobe").addEventListener("click", () => {
-    renderWardrobeShop();
-    document.getElementById("modal-wardrobe").classList.remove("hidden");
-  });
-  document.getElementById("close-wardrobe").addEventListener("click", () => {
-    document.getElementById("modal-wardrobe").classList.add("hidden");
-  });
+  let lastQ = '';
+  function normalizeWork(text) {
+    return String(text || '').toLowerCase().replace(/[×·]/g, '*').replace(/(\d)\s*x\s*(?=\d)/g, '$1*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/[,\s]/g, '');
+  }
+  function checkMathWorking(qObj, raw) {
+    const s = normalizeWork(raw), steps = qObj.steps || [[sText(qObj.ans)]], need = qObj.need || steps.length;
+    const found = steps.filter(alts => alts.some(a => s.includes(normalizeWork(a)))).length;
+    return { pass:found >= need, found, need };
+  }
+  function pickQ(key) {
+    let subj = key === 'mix' ? ORDER[Math.random() * ORDER.length | 0] : key;
+    const pool = BANK[subj] && BANK[subj].length ? BANK[subj] : DEFAULT_BANK[subj];
+    let rawItem, guard = 0;
+    do { rawItem = pool[Math.random() * pool.length | 0]; } while (sText(rawItem.q) === lastQ && guard++ < 20);
+    const qText = sText(rawItem.q); lastQ = qText;
+    const rawOpts = Array.isArray(rawItem.opts) ? rawItem.opts : (rawItem.opts[LANG] || rawItem.opts.en);
+    return { ...rawItem, subj, qText, opts:shuffle(rawOpts), ansText:sText(rawItem.ans), expText:sText(rawItem.exp || ''), tipText:sText(rawItem.tip || '') };
+  }
+  function startQuiz(key) {
+    const Q = pickQ(key), isMath = Q.subj === 'math';
+    const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
+    let unlocked = !isMath, done = false;
+    let html = `<h2>${escapeHtml(lab)}</h2><p class="tag">${escapeHtml(tr('student'))}: ${escapeHtml(S.playerName)} · ${escapeHtml(tr('streak'))}: ${S.streak}</p><div class="q">${escapeHtml(Q.qText)}</div>`;
+    if (isMath) {
+      html += `<div id="workBox" class="workBox">
+        <div class="tag">${escapeHtml(tr('workStep1'))}</div>
+        <textarea id="workInp" class="inp" rows="2" placeholder="${escapeHtml(tr('workPlaceholder'))}"></textarea>
+        <div style="font-size:12px;color:var(--muted)">${escapeHtml(Q.tipText)}</div>
+        <div class="keypad" id="mathPad">
+          <button type="button" class="kbtn" data-k=" + ">+</button><button type="button" class="kbtn" data-k=" − ">−</button>
+          <button type="button" class="kbtn" data-k=" × ">×</button><button type="button" class="kbtn" data-k=" ÷ ">÷</button>
+          <button type="button" class="kbtn" data-k=" = ">=</button><button type="button" class="kbtn" data-k=" → ">→</button>
+        </div>
+        <button type="button" id="unlockBtn" class="btn go" style="text-align:center">${escapeHtml(tr('unlockBtn'))}</button>
+        <div id="workStatus" style="font-size:12.5px;color:var(--gold);font-weight:700">${escapeHtml(tr('workSealed'))}</div>
+      </div>`;
+    }
+    const btns = Q.opts.map((o, i) => ({ t:isMath ? `${'ABCD'[i]}.  ${tr('sealedLabel')}` : `${i + 1}.  ${o}`, cls:isMath ? 'sealed' : '', off:isMath, fn:() => answer(i) }));
+    openModal(html, btns, {
+      noFocus:true,
+      key:e => {
+        if (done && e.key === 'Enter') { startQuiz(key); return; }
+        if (!unlocked) return;
+        const n = +e.key;
+        if (n >= 1 && n <= Q.opts.length && !done) answer(n - 1);
+      }
+    });
+    if (isMath) {
+      const wInp = $('workInp'), wBox = $('workBox'), uBtn = $('unlockBtn'), wStat = $('workStatus');
+      $('mathPad').addEventListener('click', e => {
+        const b = e.target.closest('.kbtn'); if (!b || wInp.readOnly) return;
+        const k = b.dataset.k, st = wInp.selectionStart, en = wInp.selectionEnd;
+        wInp.value = wInp.value.slice(0, st) + k + wInp.value.slice(en);
+        wInp.focus(); wInp.selectionStart = wInp.selectionEnd = st + k.length;
+      });
+      uBtn.addEventListener('click', () => {
+        if (unlocked) return;
+        const chk = checkMathWorking(Q, wInp.value);
+        if (!chk.pass) {
+          wStat.style.color = 'var(--bad)';
+          wStat.textContent = wInp.value.trim() === '' ? tr('workEmpty') : tr('workPartial', { found:chk.found, need:chk.need });
+          wBox.classList.remove('shake'); void wBox.offsetWidth; wBox.classList.add('shake');
+          wInp.focus(); return;
+        }
+        unlocked = true; wInp.readOnly = true; wBox.classList.remove('shake'); wBox.classList.add('done');
+        uBtn.style.display = 'none'; wStat.style.color = 'var(--leaf)'; wStat.textContent = tr('workAccepted');
+        window.beep(580, .08);
+        [...$('card').querySelectorAll('.btns > .btn')].forEach((b, idx) => { b.disabled = false; b.classList.remove('sealed'); b.textContent = `${idx + 1}.  ${Q.opts[idx]}`; });
+      });
+    }
+    function answer(i) {
+      if (done || !unlocked) return;
+      done = true;
+      const ok = Q.opts[i] === Q.ansText, c = $('card'), bs = [...c.querySelectorAll('.btns > .btn')];
+      bs.forEach((b, j) => { b.disabled = true; if (Q.opts[j] === Q.ansText) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
+      let msg;
+      if (ok) {
+        const gain = 8 + S.level * 3 + Math.min(S.streak, 5);
+        S.coins += gain; S.kp++; S.streak++;
+        if (Q.subj === 'math') S.prog.math_ok = (S.prog.math_ok || 0) + 1;
+        else S.prog.sci_ok = (S.prog.sci_ok || 0) + 1;
+        msg = tr('correctMsg', { gain, exp:Q.expText });
+        window.beep(700, .1); setTimeout(() => window.beep(930, .12), 90);
+        checkMissions();
+      } else {
+        S.streak = 0;
+        msg = tr('wrongMsg', { ans:Q.ansText, exp:Q.expText });
+        window.beep(160, .2, 'sawtooth');
+      }
+      S.min += 20; refresh(); save();
+      const p = document.createElement('p'); p.style.color = ok ? 'var(--leaf)' : 'var(--bad)'; p.style.fontWeight = '800'; p.textContent = msg;
+      c.insertBefore(p, c.querySelector('.btns'));
+      const w = document.createElement('div'); w.className = 'btns';
+      const nx = document.createElement('button'); nx.type = 'button'; nx.className = 'btn go'; nx.textContent = tr('nextQBtn'); nx.addEventListener('click', () => startQuiz(key));
+      const dn = document.createElement('button'); dn.type = 'button'; dn.className = 'btn'; dn.textContent = tr('done'); dn.addEventListener('click', closeModal);
+      w.appendChild(nx); w.appendChild(dn); c.appendChild(w); nx.focus({ preventScroll:true });
+    }
+  }
 
-  document.getElementById("btn-sheets").addEventListener("click", () => {
-    document.getElementById("modal-sheets").classList.remove("hidden");
-  });
-  document.getElementById("close-sheets").addEventListener("click", () => {
-    document.getElementById("modal-sheets").classList.add("hidden");
-  });
+  const SHIRTS = ['#d9534f','#5b8dd9','#e0a43a','#7a63d6','#43c59e','#d8527d','#e8e0cf'], HAIRS = ['#2a1a10','#5a3a1c','#c9a64a','#111','#7a2b1c'];
+  function spawnStudents() {
+    const sc = BLD.find(b => b.id === 'school'), want = Math.min(24, 4 * S.level);
+    let guard = 0;
+    while (NPCS.length < want && guard++ < 300) {
+      const tx = sc.dx + Math.round((Math.random() * 2 - 1) * 7), ty = sc.dy + Math.floor(Math.random() * 8);
+      if (blockedTile(tx, ty) || tiles[ty * W + tx] === T.SOIL) continue;
+      const x = (tx + .5) * TS, y = (ty + .5) * TS;
+      NPCS.push({ x, y, hx:x, hy:y, dx:0, dy:0, t:Math.random() * 2, dir:'d', skin:{ skin:'#f1c7a0', shirt:SHIRTS[Math.random() * SHIRTS.length | 0], hair:HAIRS[Math.random() * HAIRS.length | 0], hat:'none', style:'short' } });
+    }
+  }
+  function updateNPC(n, dt) {
+    n.t -= dt;
+    if (n.t <= 0) {
+      n.t = 1 + Math.random() * 2.5;
+      if (Math.random() < .4) n.dx = n.dy = 0;
+      else { const a = Math.floor(Math.random() * 4); n.dx = [1,-1,0,0][a]; n.dy = [0,0,1,-1][a]; }
+      if (Math.hypot(n.x - n.hx, n.y - n.hy) > TS * 6) { n.dx = Math.sign(n.hx - n.x); n.dy = 0; }
+    }
+    if (n.dx || n.dy) {
+      const sp = 34 * dt, nx = n.x + n.dx * sp, ny = n.y + n.dy * sp;
+      if (canStand(nx, ny) && !(Math.abs(nx - S.px) < 14 && Math.abs(ny - S.py) < 14)) { n.x = nx; n.y = ny; n.dir = n.dx ? (n.dx < 0 ? 'l' : 'r') : (n.dy < 0 ? 'u' : 'd'); }
+      else n.dx = n.dy = 0;
+    }
+  }
 
-  // Tiled Map Modal Handlers
-  document.getElementById("btn-map-loader").addEventListener("click", () => {
-    document.getElementById("modal-map").classList.remove("hidden");
-  });
-  document.getElementById("close-map").addEventListener("click", () => {
-    document.getElementById("modal-map").classList.add("hidden");
-  });
+  const mm0 = document.createElement('canvas'); mm0.width = W; mm0.height = H;
+  (function () {
+    const g = mm0.getContext('2d'), im = g.createImageData(W, H);
+    const col = { [T.GRASS]:[121,184,95], [T.WATER]:[63,143,196], [T.TREE]:[52,128,66], [T.PATH]:[207,171,114], [T.SAND]:[230,215,156], [T.STONE]:[141,153,155], [T.SOIL]:[110,75,48], [T.BRIDGE]:[162,113,63] };
+    for (let i = 0; i < W * H; i++) { const c = col[tiles[i]] || [0,0,0]; im.data[i * 4] = c[0]; im.data[i * 4 + 1] = c[1]; im.data[i * 4 + 2] = c[2]; im.data[i * 4 + 3] = 255; }
+    g.putImageData(im, 0, 0);
+  })();
+  const mmx = $('mm').getContext('2d');
+  function drawMini(t) {
+    mmx.imageSmoothingEnabled = false; mmx.clearRect(0, 0, W, H); mmx.drawImage(mm0, 0, 0);
+    for (const b of BLD) { mmx.fillStyle = b.col; mmx.fillRect(b.x, b.y, b.w, b.h); mmx.strokeStyle = '#fff'; mmx.lineWidth = 1; mmx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1); }
+    mmx.strokeStyle = 'rgba(255,255,255,.75)'; mmx.lineWidth = 1; mmx.strokeRect(cam.x / TS, cam.y / TS, vw / Z / TS, vh / Z / TS);
+    const bl = Math.floor(t / 350) % 2 === 0;
+    mmx.fillStyle = '#111'; mmx.fillRect(S.px / TS - 3, S.py / TS - 3, 6, 6);
+    mmx.fillStyle = bl ? '#fff' : '#f4c24f'; mmx.fillRect(S.px / TS - 2, S.py / TS - 2, 4, 4);
+  }
+  function openBigMap() {
+    if (modalOpen) return;
+    openModal(`<h2>${escapeHtml(tr('mapTitle'))}</h2><canvas id="bigmap" width="560" height="560"></canvas><p>${escapeHtml(tr('mapDesc'))}</p>`, [{ t:tr('close'), fn:closeModal }]);
+    const c = $('bigmap'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(mm0, 0, 0, 560, 560);
+    g.font = 'bold 11px Nunito,sans-serif'; g.textAlign = 'center';
+    for (const b of BLD) {
+      g.fillStyle = b.col; g.fillRect(b.x * 4, b.y * 4, b.w * 4, b.h * 4);
+      g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(b.x * 4, b.y * 4, b.w * 4, b.h * 4);
+      g.lineWidth = 3; g.strokeStyle = '#10262a'; g.fillStyle = '#f4efe0';
+      const bLabel = sText(b.name);
+      g.strokeText(bLabel, (b.x + b.w / 2) * 4, b.y * 4 - 4); g.fillText(bLabel, (b.x + b.w / 2) * 4, b.y * 4 - 4);
+    }
+    g.fillStyle = '#111'; g.fillRect(S.px / TS * 4 - 5, S.py / TS * 4 - 5, 10, 10);
+    g.fillStyle = '#fff'; g.fillRect(S.px / TS * 4 - 3, S.py / TS * 4 - 3, 6, 6);
+  }
+  $('mini').addEventListener('click', openBigMap);
 
-  document.getElementById("btn-apply-tiled-map").addEventListener("click", () => {
-    const jsonFile = document.getElementById("input-tiled-json").files[0];
-    const pngFile = document.getElementById("input-tiled-png").files[0];
-    const status = document.getElementById("map-status");
+  let vw = 0, vh = 0, dpr = 1, Z = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    vw = document.documentElement.clientWidth || window.innerWidth;
+    vh = document.documentElement.clientHeight || window.innerHeight;
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+    Z = Math.max(.85, Math.min(1.5, Math.min(vw / 760, vh / 520)));
+  }
+  const GR = ['#79b85f','#73b159','#80bf66','#6eaa56'];
+  const fillT = (x, y, c) => { cx.fillStyle = c; cx.fillRect(x, y, TS + 1, TS + 1); };
+  function drawCrop(c, px, py, t) {
+    const s = stageOf(c), col = SUBJ[c.s].col;
+    if (s === 0) { cx.fillStyle = '#d8c9a0'; cx.fillRect(px + 11, py + 19, 3, 3); cx.fillRect(px + 19, py + 16, 3, 3); return; }
+    cx.fillStyle = '#4f9c45';
+    if (s === 1) { cx.fillRect(px + 15, py + 16, 2, 10); cx.fillRect(px + 10, py + 15, 6, 3); cx.fillRect(px + 16, py + 13, 6, 3); return; }
+    if (s === 2) { cx.fillRect(px + 15, py + 8, 3, 18); cx.fillRect(px + 8, py + 14, 8, 3); cx.fillRect(px + 17, py + 10, 8, 3); cx.fillStyle = '#6cc25b'; cx.fillRect(px + 9, py + 13, 3, 2); cx.fillRect(px + 21, py + 9, 3, 2); return; }
+    cx.fillRect(px + 15, py + 8, 3, 18); cx.fillRect(px + 7, py + 13, 9, 3); cx.fillRect(px + 17, py + 10, 9, 3);
+    const b = Math.sin(t / 300 + px) * 1;
+    cx.fillStyle = '#0b1b1e'; [[10,12],[22,9],[16,5]].forEach(p => { cx.beginPath(); cx.arc(px + p[0], py + p[1] + b, 6, 0, 7); cx.fill(); });
+    cx.fillStyle = col; [[10,12],[22,9],[16,5]].forEach(p => { cx.beginPath(); cx.arc(px + p[0], py + p[1] + b, 4.5, 0, 7); cx.fill(); });
+    cx.fillStyle = 'rgba(255,255,255,.75)'; [[8.5,10.5],[20.5,7.5],[14.5,3.5]].forEach(p => cx.fillRect(px + p[0], py + p[1] + b, 2, 2));
+  }
+  function drawTile(x, y, t) {
+    const k = y * W + x, tt = tiles[k], px = x * TS, py = y * TS, h = hash(x, y, 9);
+    switch (tt) {
+      case T.WATER: fillT(px, py, '#3f8fc4'); if (h > .7) { cx.fillStyle = 'rgba(255,255,255,.3)'; cx.fillRect(px + 6 + Math.sin(t / 700 + x * .7 + y) * 3, py + 10 + (h * 10 | 0), 12, 2); } break;
+      case T.SAND: fillT(px, py, '#e6d79c'); if (h > .6) { cx.fillStyle = '#d2c283'; cx.fillRect(px + (h * 20 | 0), py + (h * 37 % 24 | 0), 3, 2); } break;
+      case T.STONE: fillT(px, py, '#8d999b'); cx.fillStyle = '#7a8688'; cx.fillRect(px + 3, py + 4, 13, 10); cx.fillRect(px + 17, py + 16, 11, 11); cx.fillStyle = '#a9b4b5'; cx.fillRect(px + 3, py + 4, 13, 2); cx.fillRect(px + 17, py + 16, 11, 2); break;
+      case T.PATH: fillT(px, py, '#cfab72'); cx.fillStyle = '#b8935c'; cx.fillRect(px + (h * 22 | 0), py + (h * 31 % 24 | 0), 3, 3); cx.fillRect(px + ((h * 97) % 22 | 0), py + ((h * 53) % 26 | 0), 2, 2); break;
+      case T.BRIDGE: fillT(px, py, '#3f8fc4'); cx.fillStyle = '#a2713f'; cx.fillRect(px, py + 1, TS, TS - 2); cx.fillStyle = '#7d5530'; for (let i = 0; i < 4; i++) cx.fillRect(px, py + i * 8 + 7, TS, 1); break;
+      case T.SOIL: { const w = wet[k] === 1; fillT(px, py, w ? '#4b3321' : '#6e4b30'); cx.fillStyle = w ? '#3a281a' : '#5a3c25'; cx.fillRect(px, py + 7, TS, 2); cx.fillRect(px, py + 15, TS, 2); cx.fillRect(px, py + 23, TS, 2); const c = S.crops[k]; if (c) drawCrop(c, px, py, t); break; }
+      default: { fillT(px, py, GR[(h * 4) | 0]); if (h > .86) { cx.fillStyle = '#5f9a4a'; cx.fillRect(px + 8, py + 14, 2, 6); cx.fillRect(px + 11, py + 16, 2, 4); } const d = deco[k]; if (d) { cx.fillStyle = ['','#f2f2f2','#f4c24f','#e0668a','#8f7be0'][d]; cx.fillRect(px + 13, py + 13, 4, 4); cx.fillStyle = '#e8c030'; cx.fillRect(px + 14, py + 14, 2, 2); } }
+    }
+  }
+  function drawTree(x, y) {
+    const px = x * TS, py = y * TS, h = hash(x, y, 4), r = 13 + h * 3;
+    cx.fillStyle = 'rgba(0,0,0,.18)'; cx.beginPath(); cx.ellipse(px + 16, py + 30, 12, 4, 0, 0, 7); cx.fill();
+    cx.fillStyle = '#6b4a2c'; cx.fillRect(px + 13, py + 16, 6, 15);
+    cx.fillStyle = '#2f7a3a'; cx.beginPath(); cx.arc(px + 16, py + 9, r, 0, 7); cx.fill();
+    cx.fillStyle = '#3f9a4a'; cx.beginPath(); cx.arc(px + 12, py + 5, r * .6, 0, 7); cx.fill();
+    cx.fillStyle = '#58b25c'; cx.beginPath(); cx.arc(px + 9, py + 2, r * .28, 0, 7); cx.fill();
+  }
+  function drawHeroSprite(g, x, y, dir, walk, t, sk, label) {
+    const bob = walk ? Math.sin(t / 90) * 1.4 : 0, lg = walk ? Math.sin(t / 90) * 3 : 0;
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, y + 1, 9, 4, 0, 0, 7); g.fill();
+    g.fillStyle = '#35405a'; g.fillRect(x - 5, y - 8, 4, 8 + lg * .3); g.fillRect(x + 1, y - 8, 4, 8 - lg * .3);
+    g.fillStyle = sk.shirt; g.fillRect(x - 7, y - 20 + bob, 14, 13);
+    if (dir === 'u') { g.fillStyle = '#8a5a33'; g.fillRect(x - 6, y - 19 + bob, 12, 10); }
+    else if (dir === 'l' || dir === 'r') { g.fillStyle = '#8a5a33'; g.fillRect(x + (dir === 'l' ? 3 : -8), y - 18 + bob, 5, 9); }
+    g.fillStyle = sk.shirt; g.fillRect(x - 9, y - 19 + bob, 3, 9); g.fillRect(x + 6, y - 19 + bob, 3, 9);
+    g.fillStyle = sk.skin; g.beginPath(); g.arc(x, y - 26 + bob, 7, 0, 7); g.fill();
+    g.fillStyle = sk.hair; g.beginPath(); g.arc(x, y - 28 + bob, 7, Math.PI, 0); g.fill();
+    if (sk.style === 'long') { g.fillRect(x - 7, y - 28 + bob, 3, 10); g.fillRect(x + 4, y - 28 + bob, 3, 10); }
+    if (dir === 'u') g.fillRect(x - 7, y - 28 + bob, 14, 6);
+    if (dir !== 'u') { g.fillStyle = '#222'; const ex = dir === 'r' ? 1 : -3; g.fillRect(x + ex, y - 26 + bob, 2, 2); if (dir === 'd') g.fillRect(x + 1, y - 26 + bob, 2, 2); }
+    if (sk.hat === 'cap') { g.fillStyle = '#1b1b24'; g.beginPath(); g.moveTo(x - 10, y - 34 + bob); g.lineTo(x, y - 38 + bob); g.lineTo(x + 10, y - 34 + bob); g.lineTo(x, y - 30 + bob); g.closePath(); g.fill(); g.fillRect(x - 5, y - 34 + bob, 10, 4); g.fillStyle = '#f4c24f'; g.fillRect(x + 8, y - 34 + bob, 2, 7); }
+    else if (sk.hat === 'straw') { g.fillStyle = '#eab308'; g.fillRect(x - 10, y - 33 + bob, 20, 3); g.fillRect(x - 6, y - 37 + bob, 12, 4); g.fillStyle = '#dc2626'; g.fillRect(x - 6, y - 34 + bob, 12, 1.5); }
+    else if (sk.hat === 'songkok') { g.fillStyle = '#18181b'; g.fillRect(x - 6, y - 37 + bob, 12, 6); g.fillStyle = '#f4c24f'; g.fillRect(x - 6, y - 32 + bob, 12, 1.5); }
+    else if (sk.hat === 'crown') { g.fillStyle = '#f4c24f'; g.fillRect(x - 6, y - 35 + bob, 12, 4); g.fillRect(x - 6, y - 38 + bob, 2, 3); g.fillRect(x - 1, y - 39 + bob, 2, 4); g.fillRect(x + 4, y - 38 + bob, 2, 3); }
+    if (label) { g.font = '800 10px Nunito,sans-serif'; g.textAlign = 'center'; g.lineWidth = 2.5; g.strokeStyle = '#10262a'; g.fillStyle = '#f4efe0'; g.strokeText(label, x, y - 41 + bob); g.fillText(label, x, y - 41 + bob); }
+  }
+  function drawBuilding(b, t) {
+    const x = b.x * TS, y = b.y * TS, w = b.w * TS, h = b.h * TS, wt = y + TS * .9, wh = h - TS * .9;
+    cx.fillStyle = 'rgba(0,0,0,.2)'; cx.fillRect(x + 4, y + h - 4, w, 8);
+    cx.fillStyle = '#eadfc4'; cx.fillRect(x, wt, w, wh);
+    cx.fillStyle = '#d6c7a3'; cx.fillRect(x, y + h - 10, w, 10);
+    cx.strokeStyle = (b.kind === 'school' && S.level >= 3) ? '#f4c24f' : '#8a7a58'; cx.lineWidth = 2; cx.strokeRect(x + 1, wt, w - 2, wh - 1);
+    let rc = b.col; if (b.kind === 'school') rc = ['#c8483f','#b8402f','#3b64b5','#2f8a5c','#6a3fb5'][S.level - 1];
+    const top = y - 4, bot = wt + 6;
+    cx.fillStyle = rc; cx.beginPath(); cx.moveTo(x - 10, bot); cx.lineTo(x + 14, top); cx.lineTo(x + w - 14, top); cx.lineTo(x + w + 10, bot); cx.closePath(); cx.fill();
+    cx.strokeStyle = 'rgba(0,0,0,.2)'; cx.lineWidth = 2;
+    [y + 8, y + 18].forEach(yy => { const f = (yy - top) / (bot - top); cx.beginPath(); cx.moveTo(x + 14 - 24 * f, yy); cx.lineTo(x + w - 14 + 24 * f, yy); cx.stroke(); });
+    cx.fillStyle = 'rgba(0,0,0,.22)'; cx.fillRect(x - 10, bot - 3, w + 20, 3);
+    if (b.kind === 'home') { cx.fillStyle = '#7a4a3a'; cx.fillRect(x + w - 30, y - 12, 10, 18); }
+    if (b.kind === 'subject') { cx.fillStyle = '#4a3a28'; cx.fillRect(x + w / 2 - 1, top - 18, 2, 20); cx.fillStyle = SUBJ[b.subj].col; cx.fillRect(x + w / 2 + 1, top - 18, 14, 8); }
+    if (b.kind === 'library' || b.kind === 'missions') { cx.fillStyle = '#4a3a28'; cx.fillRect(x + w / 2 - 1, top - 18, 2, 20); cx.fillStyle = b.kind === 'missions' ? '#f4c24f' : '#f4efe0'; cx.fillRect(x + w / 2 + 1, top - 18, 14, 8); }
+    if (b.kind === 'school') {
+      cx.fillStyle = '#eadfc4'; cx.fillRect(x + w / 2 - 13, top - 22, 26, 22); cx.strokeStyle = '#8a7a58'; cx.strokeRect(x + w / 2 - 13, top - 22, 26, 22);
+      cx.fillStyle = rc; cx.beginPath(); cx.moveTo(x + w / 2 - 17, top - 22); cx.lineTo(x + w / 2, top - 38); cx.lineTo(x + w / 2 + 17, top - 22); cx.closePath(); cx.fill();
+      cx.fillStyle = '#f4c24f'; cx.beginPath(); cx.arc(x + w / 2, top - 12, 5, 0, 7); cx.fill();
+    }
+    const bLabel = sText(b.name);
+    cx.font = '700 11px "Pixelify Sans",ui-monospace,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const tw = cx.measureText(bLabel).width; cx.fillStyle = '#2a1d12'; cx.fillRect(x + w / 2 - tw / 2 - 7, wt + 9, tw + 14, 17); cx.fillStyle = '#f4efe0'; cx.fillText(bLabel, x + w / 2, wt + 18);
+    const wy = wt + 36;
+    for (let i = 0; i < b.w; i++) { if (i === (b.w >> 1) || i % 2) continue; const wx = x + i * TS + 7; cx.fillStyle = '#8cc7e8'; cx.fillRect(wx, wy, 18, 14); cx.strokeStyle = '#5a6a73'; cx.lineWidth = 2; cx.strokeRect(wx, wy, 18, 14); cx.beginPath(); cx.moveTo(wx + 9, wy); cx.lineTo(wx + 9, wy + 14); cx.stroke(); }
+    const dx = b.dx * TS; cx.fillStyle = '#5a3a22'; cx.fillRect(dx + 3, y + h - TS + 3, TS - 6, TS - 3); cx.fillStyle = '#f4c24f'; cx.fillRect(dx + TS - 10, y + h - TS * .5, 3, 3);
+    if (nearB === b && !modalOpen) { const by = y + h - TS - 12 + Math.sin(t / 200) * 2; cx.fillStyle = '#f4efe0'; cx.beginPath(); cx.arc(dx + 16, by, 10, 0, 7); cx.fill(); cx.strokeStyle = '#10262a'; cx.lineWidth = 2; cx.stroke(); cx.fillStyle = '#10262a'; cx.font = '800 13px Nunito,sans-serif'; cx.fillText('E', dx + 16, by + 1); }
+  }
+  function darkness() { const h = S.min / 60; let a = 0; if (h < 7) a = .38 * (7 - h); else if (h >= 17.5) a = Math.min(.62, (h - 17.5) / 4.5 * .62); if (S.rain) a += .1; return Math.min(.7, a); }
+  function render(t) {
+    cx.setTransform(dpr * Z, 0, 0, dpr * Z, 0, 0);
+    const vwW = vw / Z, vhW = vh / Z;
+    cx.fillStyle = '#3f8fc4'; cx.fillRect(0, 0, vwW, vhW);
+    cx.save(); cx.translate(-Math.round(cam.x), -Math.round(cam.y));
+    const x0 = Math.max(0, Math.floor(cam.x / TS)), x1 = Math.min(W - 1, Math.floor((cam.x + vwW) / TS)), y0 = Math.max(0, Math.floor(cam.y / TS)), y1 = Math.min(H - 1, Math.floor((cam.y + vhW) / TS));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) drawTile(x, y, t);
+    if (started && !modalOpen) { const [tx, ty] = target(); cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 2; cx.setLineDash([5, 4]); cx.strokeRect(tx * TS + 2, ty * TS + 2, TS - 4, TS - 4); cx.setLineDash([]); }
+    const spr = [];
+    for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y1 + 1); y++) for (let x = x0; x <= x1; x++) if (tiles[y * W + x] === T.TREE) spr.push({ y:(y + 1) * TS, f:() => drawTree(x, y) });
+    for (const b of BLD) { if ((b.x + b.w) * TS < cam.x - 40 || b.x * TS > cam.x + vwW + 40 || (b.y + b.h) * TS < cam.y - 60 || (b.y - 2) * TS > cam.y + vhW) continue; spr.push({ y:(b.y + b.h) * TS - 2, f:() => drawBuilding(b, t) }); }
+    for (const n of NPCS) spr.push({ y:n.y, f:() => drawHeroSprite(cx, n.x, n.y, n.dir, n.dx || n.dy, t, n.skin) });
+    const mv = !!(down.size || tdir.up || tdir.down || tdir.left || tdir.right) && !modalOpen;
+    spr.push({ y:S.py, f:() => drawHeroSprite(cx, S.px, S.py, S.dir, mv, t, S.skin, S.playerName) });
+    spr.sort((a, b) => a.y - b.y); spr.forEach(s => s.f());
+    cx.font = '800 12px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineWidth = 3; cx.strokeStyle = '#10262a';
+    for (const f of FX) { cx.globalAlpha = Math.min(1, f.t * 2); cx.strokeText(f.txt, f.x, f.y); cx.fillStyle = f.col; cx.fillText(f.txt, f.x, f.y); }
+    cx.globalAlpha = 1; cx.restore();
+    const a = darkness();
+    if (a > 0) { cx.fillStyle = 'rgba(10,18,60,' + a.toFixed(3) + ')'; cx.fillRect(0, 0, vwW, vhW); }
+    if (S.rain) { cx.strokeStyle = 'rgba(190,215,255,.5)'; cx.lineWidth = 1; cx.beginPath(); for (let i = 0; i < 110; i++) { const rx = (i * 97 + t * .25) % (vwW + 40), ry = (i * 53 + t * .9) % vhW; cx.moveTo(rx, ry); cx.lineTo(rx - 4, ry + 9); } cx.stroke(); }
+    if (fade > 0) { cx.fillStyle = 'rgba(0,0,0,' + Math.min(1, fade) + ')'; cx.fillRect(0, 0, vwW, vhW); }
+  }
 
-    if (!jsonFile) {
-      status.textContent = "⚠️ Please select a Tiled .json file first!";
+  function snapCam() { cam.x = S.px - vw / Z / 2; cam.y = S.py - vh / Z / 2; }
+  let last = 0;
+  function loop(ts) {
+    const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
+    if (started && !modalOpen) {
+      S.min += dt * 7.5;
+      if (S.min >= 1440) { toast(tr('lateSleep')); newDay(true); }
+      let mx = 0, my = 0;
+      if (down.has('a') || down.has('arrowleft') || tdir.left) mx -= 1;
+      if (down.has('d') || down.has('arrowright') || tdir.right) mx += 1;
+      if (down.has('w') || down.has('arrowup') || tdir.up) my -= 1;
+      if (down.has('s') || down.has('arrowdown') || tdir.down) my += 1;
+      if (mx || my) {
+        const l = Math.hypot(mx, my); mx /= l; my /= l;
+        S.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 'l' : 'r') : (my < 0 ? 'u' : 'd');
+        const sp = 150 * dt, nx = S.px + mx * sp; if (canStand(nx, S.py)) S.px = nx;
+        const ny = S.py + my * sp; if (canStand(S.px, ny)) S.py = ny;
+      }
+      if (useHeld) { useCd -= dt; if (useCd <= 0) { useTool(); useCd = .28; } }
+      nearB = nearBuilding();
+    } else nearB = null;
+    if (started) for (const n of NPCS) updateNPC(n, dt);
+    for (let i = FX.length - 1; i >= 0; i--) { const f = FX[i]; f.t -= dt; f.y -= 22 * dt; if (f.t <= 0) FX.splice(i, 1); }
+    if (fade > 0) fade -= dt * .9;
+    const k = 1 - Math.exp(-9 * dt), tx = S.px - vw / Z / 2, ty = S.py - vh / Z / 2;
+    cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+    cam.x = Math.max(0, Math.min(W * TS - vw / Z, cam.x)); cam.y = Math.max(0, Math.min(H * TS - vh / Z, cam.y));
+    hudT += dt; if (hudT > .25) { hudT = 0; refresh(); }
+    if (started) { saveT += dt; if (saveT > 15) { saveT = 0; save(); } }
+    render(ts); drawMini(ts);
+    requestAnimationFrame(loop);
+  }
+
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'f' && !e.repeat && !modalOpen) { toggleFS(); return; }
+    if (modalOpen) {
+      if (k === 'escape') { closeModal(); return; }
+      if (keyHook) keyHook(e);
       return;
     }
-
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const parsedJson = JSON.parse(ev.target.result);
-        if (pngFile) {
-          const imgReader = new FileReader();
-          imgReader.onload = (imgEv) => {
-            const img = new Image();
-            img.onload = () => {
-              parseTiledMap(parsedJson, img);
-              GameState.player.x = 4 * GameState.mapData.tileW;
-              GameState.player.y = 4 * GameState.mapData.tileH;
-              status.textContent = `✅ Loaded ${parsedJson.width}×${parsedJson.height} Tiled Map + Tileset PNG!`;
-            };
-            img.src = imgEv.target.result;
-          };
-          imgReader.readAsDataURL(pngFile);
-        } else {
-          parseTiledMap(parsedJson, null);
-          status.textContent = `✅ Loaded ${parsedJson.width}×${parsedJson.height} Tiled JSON Map!`;
-        }
-      } catch (err) {
-        status.textContent = "⚠️ Invalid Tiled JSON file.";
-      }
-    };
-    reader.readAsText(jsonFile);
+    if (!started) return;
+    if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+    if ('wasd'.includes(k) && k.length === 1 || k.startsWith('arrow')) down.add(k);
+    else if (k === ' ' || k === 'enter') { if (!e.repeat) { useTool(); useCd = .28; } useHeld = true; }
+    else if (k === 'e' && !e.repeat) interact();
+    else if (k === 'm' && !e.repeat) openBigMap();
+    else if (k >= '1' && k <= '4') selectSlot(+k - 1);
   });
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); if (k === ' ' || k === 'enter') useHeld = false; });
+  addEventListener('blur', () => { down.clear(); useHeld = false; for (const d in tdir) tdir[d] = 0; });
+  document.querySelectorAll('#dpad [data-d]').forEach(b => {
+    const d = b.dataset.d, on = e => { e.preventDefault(); tdir[d] = 1; }, off = () => { tdir[d] = 0; };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+  });
+  $('bUse').addEventListener('pointerdown', e => { e.preventDefault(); useTool(); useCd = .28; useHeld = true; });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => $('bUse').addEventListener(ev, () => { useHeld = false; }));
+  $('bTalk').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
+  if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) $('touch').classList.add('show');
+  addEventListener('resize', resize);
 
-  document.getElementById("btn-sync-sheets").addEventListener("click", async () => {
-    const status = document.getElementById("sheet-status");
-    status.textContent = "Syncing Google Sheets...";
-    try {
-      const msg = await syncAllGoogleSheets({
-        questionsUrl: document.getElementById("input-sheet-questions").value.trim(),
-        npcsUrl: document.getElementById("input-sheet-npcs").value.trim(),
-        itemsUrl: document.getElementById("input-sheet-items").value.trim()
-      }, GameState.lang);
-      status.textContent = msg;
-      renderNPCDirectory();
-    } catch (err) {
-      status.textContent = "⚠️ Could not load CSV link. Ensure 'Publish to Web → CSV' is enabled.";
+  function begin(saved, nameOverride) {
+    if (saved) applySave(saved);
+    if (nameOverride) S.playerName = nameOverride;
+    if (!S.playerName || !S.playerName.trim()) { toast(tr('enterNameAlert')); return; }
+    started = true; spawnStudents(); snapCam(); refresh(); save(); closeModal();
+    toast(tr('welcomeToast', { name: S.playerName }), 5000);
+  }
+  function intro() {
+    const sv = loadSave(), savedName = (sv && sv.S && sv.S.playerName) || '', btns = [];
+    if (sv && savedName) {
+      btns.push({ t:tr('continueBtn', { name:savedName, day:sv.S.day, lv:sv.S.level || 1 }), cls:'go', fn:() => begin(sv, $('playerNameInp').value.trim() || savedName) });
     }
-  });
+    btns.push({
+      t:sv ? tr('newGameBtn') : tr('enterGameBtn'),
+      cls:sv ? '' : 'go',
+      fn:() => {
+        const typed = $('playerNameInp').value.trim();
+        if (!typed) { toast(tr('enterNameAlert')); $('playerNameInp').focus(); return; }
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        S = defaults(); begin(null, typed);
+      }
+    });
+    openModal(`<h2>${escapeHtml(tr('startTitle'))}</h2>
+      <p>${escapeHtml(tr('startDesc'))}</p>
+      <div style="display:grid;gap:6px">
+        <span class="tag">${escapeHtml(tr('chooseLangLabel'))}</span>
+        <div class="langGrid">
+          <button type="button" id="pickEn" class="langBtn ${LANG === 'en' ? 'on' : ''}">🇬🇧 English</button>
+          <button type="button" id="pickMs" class="langBtn ${LANG === 'ms' ? 'on' : ''}">🇲🇾 Bahasa Melayu</button>
+        </div>
+      </div>
+      <div style="display:grid;gap:6px">
+        <label class="tag" for="playerNameInp">${escapeHtml(tr('enterNameLabel'))}</label>
+        <input id="playerNameInp" class="inp" type="text" maxlength="20" placeholder="${escapeHtml(tr('namePlaceholder'))}" value="${escapeHtml(savedName)}">
+      </div>
+      <div class="keys">
+        <b>${escapeHtml(tr('kMove'))}</b><span>${escapeHtml(tr('kMoveV'))}</span>
+        <b>${escapeHtml(tr('kFarm'))}</b><span>${escapeHtml(tr('kFarmV'))}</span>
+        <b>${escapeHtml(tr('kBuild'))}</b><span>${escapeHtml(tr('kBuildV'))}</span>
+      </div>`, btns, {
+      noFocus:true,
+      key:e => {
+        if (e.key === 'Enter') {
+          const typed = $('playerNameInp').value.trim();
+          if (sv && savedName && (!typed || typed === savedName)) begin(sv, savedName);
+          else if (typed) { try { localStorage.removeItem(KEY); } catch (err) {} S = defaults(); begin(null, typed); }
+          else { toast(tr('enterNameAlert')); $('playerNameInp').focus(); }
+        }
+      }
+    });
+    $('pickEn').addEventListener('click', () => { setLanguage('en', true); intro(); });
+    $('pickMs').addEventListener('click', () => { setLanguage('ms', true); intro(); });
+    setTimeout(() => { const inp = $('playerNameInp'); if (inp) inp.focus(); }, 50);
+  }
 
-  document.getElementById("btn-respawn-monsters").addEventListener("click", spawnMonsters);
-
-  document.getElementById("btn-sound").addEventListener("click", (e) => {
-    SoundFX.enabled = !SoundFX.enabled;
-    e.target.textContent = SoundFX.enabled ? "🔊 Sound ON" : "🔇 Sound OFF";
-  });
-});
+  applyLanguageChrome();
+  resize(); buildHotbar(); refresh(); snapCam(); intro();
+  requestAnimationFrame(loop);
+})();
