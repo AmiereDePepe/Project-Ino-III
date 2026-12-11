@@ -29,9 +29,21 @@ html,body{
 .topBtn{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--chalk);background:rgba(16,38,42,.92);border:2px solid var(--line);border-radius:4px;padding:5px 8px;cursor:pointer;touch-action:manipulation}
 .topBtn:hover{border-color:var(--gold)}
 .topBtn.devOnly{border-color:#2dd4bf;color:#2dd4bf}
-#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(92vw,480px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;font-weight:700;z-index:3}
+#toast{position:fixed;left:50%;bottom:calc(126px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(92vw,480px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;font-weight:700;z-index:3}
 #toast.on{opacity:1}
-#hotbar{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom,10px));transform:translateX(-50%);display:flex;gap:5px;padding:5px;z-index:2}
+#hotbar {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 138px;
+  gap: 5px;
+  padding: 5px;
+  z-index: 2;
+}
 .slot{width:clamp(46px,12vw,60px);height:clamp(48px,13vw,60px);background:var(--panel-2);border:2px solid var(--line);border-radius:4px;color:var(--chalk);font-family:var(--fb);cursor:pointer;display:grid;place-items:center;position:relative;padding:2px;touch-action:manipulation}
 .slot.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
 .slot .k{position:absolute;top:1px;left:4px;font-size:10px;color:var(--muted);font-weight:800}
@@ -40,7 +52,17 @@ html,body{
 .slot .c{position:absolute;bottom:1px;right:4px;font-size:11px;font-weight:800;color:var(--gold)}
 #touch{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom,10px));display:none;justify-content:space-between;align-items:flex-end;padding-inline:max(12px,env(safe-area-inset-left,12px));pointer-events:none;z-index:3}
 #touch.show{display:flex}
-#dpad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:3px;pointer-events:auto}
+#dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(3, 52px);
+  gap: 4px;
+  pointer-events: auto;
+}
+.tb.big {
+  width: 82px;
+  height: 54px;
+}
 #acts{display:grid;gap:6px;pointer-events:auto}
 .tb{background:rgba(24,58,64,.88);border:2px solid var(--line);border-radius:6px;color:var(--chalk);font-family:var(--fd);font-size:15px;touch-action:none}
 .tb:active{border-color:var(--gold);background:rgba(34,80,90,.96)}
@@ -106,29 +128,29 @@ html,body{
   #mm{width:64px;height:64px}
   .topBtns{max-width:210px;gap:4px}
   .topBtn{font-size:11px;padding:4px 6px}
-  #hotbar{bottom:max(6px,env(safe-area-inset-bottom,6px));padding:3px;gap:4px}
+  #hotbar{bottom:max(6px,env(safe-area-inset-bottom,6px));max-width:104px;padding:3px;gap:4px}
   .slot{width:42px;height:42px}
   .slot .k{font-size:9px;left:3px}
   .slot .n{font-size:9.5px}
   .slot .sw{width:14px;height:14px}
   .slot .c{font-size:10px;right:3px}
   #touch {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: max(28px, env(safe-area-inset-bottom, 28px));
-  display: none;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding-inline: max(18px, env(safe-area-inset-left, 18px));
-  pointer-events: none;
-  z-index: 3;
-}
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(28px, env(safe-area-inset-bottom, 28px));
+    display: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-inline: max(18px, env(safe-area-inset-left, 18px));
+    pointer-events: none;
+    z-index: 3;
+  }
   #dpad{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:2px}
   #acts{gap:5px}
   .tb{font-size:13px}
   .tb.big{width:66px;height:44px}
-  #toast{bottom:58px;font-size:12px;padding:5px 10px}
+  #toast{bottom:102px;font-size:12px;padding:5px 10px}
   #card{padding:11px 13px;gap:7px}
   #card h2{font-size:18px}
   #card .q{font-size:15px}
@@ -138,5 +160,8 @@ html,body{
   #stats{width:min(200px,54vw);font-size:11.5px;padding:6px 8px}
   #mm{width:84px;height:84px}
   .topBtns{max-width:140px}
-  #touch{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  #touch {
+    bottom: max(20px, env(safe-area-inset-bottom, 20px));
+    padding-inline: max(16px, env(safe-area-inset-left, 16px));
+  }
 }
