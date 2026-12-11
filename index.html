@@ -1328,11 +1328,20 @@ resize();buildHotbar();refresh();snapCam();intro();
 requestAnimationFrame(loop);
 })();
 </script>
-  <script>
+  <style>
+.qItem{background:#0e2226;border:1.5px solid var(--line);border-radius:5px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.delBtn{font-family:var(--fb);font-weight:800;font-size:12px;color:var(--chalk);background:#8a3b31;border:1.5px solid var(--bad);border-radius:4px;padding:4px 8px;cursor:pointer}
+.mItem.activeMission{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.chooseBtn{font-family:var(--fb);font-weight:800;font-size:12px;color:var(--chalk);background:var(--panel-2);border:1.5px solid var(--line);border-radius:4px;padding:4px 8px;cursor:pointer}
+.chooseBtn:hover{border-color:var(--gold)}
+.chooseBtn.on{background:#2f7a4a;border-color:var(--leaf)}
+</style>
+<script>
 (() => {
   'use strict';
   const MODE_KEY = 'scholars-acre-mode-v1';
   const SAVE_KEY = 'scholars-acre-y4-v1';
+  const ACTIVE_M_KEY = 'scholars-acre-active-mission-v1';
 
   function getMode() {
     const p = new URLSearchParams(window.location.search);
@@ -1347,22 +1356,77 @@ requestAnimationFrame(loop);
 
   const isDev = () => getMode() === 'developer';
 
-  function getCustomBank() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-      if (raw.customBank && Array.isArray(raw.customBank.math) && Array.isArray(raw.customBank.science)) {
-        return raw.customBank;
-      }
-    } catch (e) {}
-    return null;
+  function getSave() {
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); }
+    catch (e) { return {}; }
   }
 
-  function saveCustomBank(bank) {
-    try {
-      const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
-      raw.customBank = bank;
-      localStorage.setItem(SAVE_KEY, JSON.stringify(raw));
-    } catch (e) {}
+  function setSave(raw) {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(raw)); } catch (e) {}
+  }
+
+  function getActiveMissionId() {
+    try { return localStorage.getItem(ACTIVE_M_KEY) || ''; }
+    catch (e) { return ''; }
+  }
+
+  function setActiveMissionId(id) {
+    try { localStorage.setItem(ACTIVE_M_KEY, id); } catch (e) {}
+  }
+
+  function updateActiveMissionHud() {
+    const hud = document.getElementById('missionHud');
+    if (!hud) return;
+    const raw = getSave();
+    const missions = (raw.S && Array.isArray(raw.S.missions)) ? raw.S.missions : [];
+    const prog = (raw.S && raw.S.prog) ? raw.S.prog : {};
+    if (!missions.length) return;
+
+    let activeId = getActiveMissionId();
+    let chosen = missions.find(m => m.id === activeId && !m.done) || missions.find(m => !m.done) || missions[0];
+    if (chosen) {
+      if (chosen.id !== activeId) setActiveMissionId(chosen.id);
+      const cur = Math.min(chosen.target, prog[chosen.type] || 0);
+      hud.textContent = chosen.done
+        ? `✅ ${chosen.title} (Done!)`
+        : `🎯 ${chosen.title} (${cur}/${chosen.target})`;
+    }
+  }
+
+  function enhanceMissionModal() {
+    const card = document.getElementById('card');
+    if (!card) return;
+    const h2 = card.querySelector('h2');
+    if (!h2 || h2.textContent.trim() !== 'Mission Hall') return;
+
+    const raw = getSave();
+    const missions = (raw.S && Array.isArray(raw.S.missions)) ? raw.S.missions : [];
+    const activeId = getActiveMissionId();
+    const items = card.querySelectorAll('.mItem');
+
+    items.forEach((el, idx) => {
+      const m = missions[idx];
+      if (!m) return;
+      const isActive = m.id === activeId;
+      el.classList.toggle('activeMission', isActive);
+
+      if (!el.querySelector('.chooseBtn') && !m.done) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chooseBtn' + (isActive ? ' on' : '');
+        btn.textContent = isActive ? 'Active' : 'Choose';
+        btn.onclick = () => {
+          setActiveMissionId(m.id);
+          enhanceMissionModal();
+          updateActiveMissionHud();
+        };
+        el.appendChild(btn);
+      } else if (el.querySelector('.chooseBtn')) {
+        const btn = el.querySelector('.chooseBtn');
+        btn.classList.toggle('on', isActive);
+        btn.textContent = isActive ? 'Active' : 'Choose';
+      }
+    });
   }
 
   function applyModeUI() {
@@ -1376,6 +1440,9 @@ requestAnimationFrame(loop);
         btn.style.display = dev ? '' : 'none';
       }
     });
+
+    enhanceMissionModal();
+    updateActiveMissionHud();
   }
 
   function openDevQuestionEditor(subj = 'math') {
@@ -1383,14 +1450,17 @@ requestAnimationFrame(loop);
     const card = document.getElementById('card');
     if (!modal || !card) return;
 
-    const bank = getCustomBank() || {
-      math: [
-        { q: 'Round off 43,782 to the nearest thousand.', opts: ['43,000', '44,000', '43,800', '40,000'], ans: '44,000', steps: [['hundred', '7'], ['up', '44000']], need: 2, tip: 'Tip: Check the hundreds digit (7).', exp: 'Rounds up to 44,000.' }
-      ],
-      science: [
-        { q: 'Which organ pumps blood throughout the human body?', opts: ['Heart', 'Lungs', 'Kidney', 'Stomach'], ans: 'Heart', exp: 'The heart pumps blood.' }
-      ]
-    };
+    const raw = getSave();
+    const bank = (raw.customBank && Array.isArray(raw.customBank.math) && Array.isArray(raw.customBank.science))
+      ? raw.customBank
+      : {
+          math: [
+            { q: 'Round off 43,782 to the nearest thousand.', opts: ['43,000', '44,000', '43,800', '40,000'], ans: '44,000', steps: [['hundred', '7'], ['up', '44000']], need: 2, tip: 'Tip: Check the hundreds digit (7).', exp: 'Rounds up to 44,000.' }
+          ],
+          science: [
+            { q: 'Which organ pumps blood throughout the human body?', opts: ['Heart', 'Lungs', 'Kidney', 'Stomach'], ans: 'Heart', exp: 'The heart pumps blood.' }
+          ]
+        };
 
     const list = bank[subj] || [];
     card.innerHTML = `
@@ -1449,7 +1519,8 @@ requestAnimationFrame(loop);
         entry.tip = 'Tip: Show your calculation steps to unlock the choices.';
       }
       bank[subj].push(entry);
-      saveCustomBank(bank);
+      raw.customBank = bank;
+      setSave(raw);
       openDevQuestionEditor(subj);
     };
 
@@ -1458,7 +1529,8 @@ requestAnimationFrame(loop);
         const idx = Number(btn.dataset.i);
         if (bank[subj].length > 1) {
           bank[subj].splice(idx, 1);
-          saveCustomBank(bank);
+          raw.customBank = bank;
+          setSave(raw);
           openDevQuestionEditor(subj);
         }
       };
@@ -1470,32 +1542,34 @@ requestAnimationFrame(loop);
     };
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    if (isDev()) {
-      const stats = document.getElementById('stats');
-      if (stats) {
-        const badge = document.createElement('div');
-        badge.style.cssText = 'color:#2dd4bf;font-size:11.5px;font-weight:800;border-top:1px solid var(--line);padding-top:4px';
-        badge.textContent = 'Developer Mode';
-        stats.appendChild(badge);
-      }
-
-      const topBtns = document.querySelector('.topBtns');
-      if (topBtns) {
-        const qBtn = document.createElement('button');
-        qBtn.type = 'button';
-        qBtn.className = 'topBtn';
-        qBtn.style.cssText = 'border-color:#2dd4bf;color:#2dd4bf';
-        qBtn.textContent = 'Questions';
-        qBtn.onclick = () => openDevQuestionEditor('math');
-        topBtns.appendChild(qBtn);
-      }
+  // Run immediately since this script is at the bottom of <body>
+  if (isDev()) {
+    const stats = document.getElementById('stats');
+    if (stats && !document.getElementById('devBadge')) {
+      const badge = document.createElement('div');
+      badge.id = 'devBadge';
+      badge.style.cssText = 'color:#2dd4bf;font-size:11.5px;font-weight:800;border-top:1px solid var(--line);padding-top:4px';
+      badge.textContent = 'Developer Mode';
+      stats.appendChild(badge);
     }
 
-    applyModeUI();
-    const obs = new MutationObserver(applyModeUI);
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
+    const topBtns = document.querySelector('.topBtns');
+    if (topBtns && !document.getElementById('devQBtn')) {
+      const qBtn = document.createElement('button');
+      qBtn.id = 'devQBtn';
+      qBtn.type = 'button';
+      qBtn.className = 'topBtn';
+      qBtn.style.cssText = 'border-color:#2dd4bf;color:#2dd4bf';
+      qBtn.textContent = 'Questions';
+      qBtn.onclick = () => openDevQuestionEditor('math');
+      topBtns.appendChild(qBtn);
+    }
+  }
+
+  applyModeUI();
+  setInterval(updateActiveMissionHud, 500);
+  const obs = new MutationObserver(applyModeUI);
+  obs.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
