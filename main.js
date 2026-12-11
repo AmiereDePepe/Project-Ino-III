@@ -1071,6 +1071,7 @@
     if (!S.playerName || !S.playerName.trim()) { toast(tr('enterNameAlert')); return; }
     started = true; spawnStudents(); snapCam(); refresh(); save(); closeModal();
     toast(tr('welcomeToast', { name: S.playerName }), 5000);
+    autoSyncSheet(true);
   }
   function intro() {
     const sv = loadSave(), savedName = (sv && sv.S && sv.S.playerName) || '', btns = [];
@@ -1123,4 +1124,7 @@
   applyLanguageChrome();
   resize(); buildHotbar(); refresh(); snapCam(); intro();
   requestAnimationFrame(loop);
+  setInterval(() => {
+    if (started && !modalOpen) autoSyncSheet(true);
+  }, AUTO_SYNC_INTERVAL_MS);
 })();
