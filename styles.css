@@ -112,7 +112,18 @@ html,body{
   .slot .n{font-size:9.5px}
   .slot .sw{width:14px;height:14px}
   .slot .c{font-size:10px;right:3px}
-  #touch{bottom:max(6px,env(safe-area-inset-bottom,6px));padding-inline:max(10px,env(safe-area-inset-left,10px))}
+  #touch {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(28px, env(safe-area-inset-bottom, 28px));
+  display: none;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-inline: max(18px, env(safe-area-inset-left, 18px));
+  pointer-events: none;
+  z-index: 3;
+}
   #dpad{grid-template-columns:repeat(3,38px);grid-template-rows:repeat(3,38px);gap:2px}
   #acts{gap:5px}
   .tb{font-size:13px}
