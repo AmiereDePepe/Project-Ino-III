@@ -31,6 +31,7 @@ html,body{
 .bar i{display:block;height:100%;width:50%;background:var(--leaf)}
 #goal{color:var(--muted);font-size:11.5px;border-top:1px solid var(--line);padding-top:5px}
 #missionHud{color:var(--gold);font-size:12px;font-weight:800;border-top:1px solid var(--line);padding-top:4px;cursor:pointer}
+#modeHud{display:none;color:#2dd4bf;font-size:11.5px;font-weight:800;border-top:1px solid var(--line);padding-top:4px}
 #topRight{position:fixed;top:max(12px,env(safe-area-inset-top,12px));right:max(12px,env(safe-area-inset-right,12px));display:grid;gap:6px;justify-items:end;z-index:2}
 #mini{padding:4px;cursor:pointer}
 #mm{display:block;width:min(126px,24vw);height:min(126px,24vw);image-rendering:pixelated}
@@ -54,7 +55,7 @@ html,body{
 .tb.big{width:72px;height:56px}
 #modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,16,18,.68);padding:14px;z-index:5}
 #modal[hidden]{display:none}
-#card{width:min(95vw,520px);max-height:90dvh;overflow:auto;display:grid;gap:10px;padding:16px}
+#card{width:min(95vw,540px);max-height:90dvh;overflow:auto;display:grid;gap:10px;padding:16px}
 #card h2{margin:0;font-family:var(--fd);font-size:22px;font-weight:700;text-wrap:balance}
 #card p{margin:0;color:var(--muted)}
 #card .q{color:var(--chalk);font-size:17px;font-weight:700}
@@ -89,6 +90,9 @@ html,body{
 .pillOpt.on{border-color:var(--gold);background:#2d6673}
 .mItem{background:#0e2226;border:1.5px solid var(--line);border-radius:5px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mItem.done{border-color:var(--leaf);opacity:.85}
+.qItem{background:#0e2226;border:1.5px solid var(--line);border-radius:5px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.delBtn{font-family:var(--fb);font-weight:800;font-size:12px;color:#fff;background:#8a3b31;border:1.5px solid var(--bad);border-radius:4px;padding:5px 9px;cursor:pointer;flex-shrink:0}
+.delBtn:hover{background:#a6463a}
 @media (max-height:520px){
   #stats{font-size:11px;width:190px;padding:6px 8px}
   #mm{width:84px;height:84px}
@@ -107,6 +111,7 @@ html,body{
     <div><div class="row"><span class="lab">Energy</span><span id="sEn">100</span></div><div class="bar"><i id="enBar"></i></div></div>
     <div id="goal"></div>
     <div id="missionHud" title="Open Missions">🎯 Missions: 0/0</div>
+    <div id="modeHud">🛠 Developer Mode</div>
   </div>
   <div id="topRight">
     <div id="mini" class="panel" title="Open full map (M)"><canvas id="mm" width="140" height="140"></canvas></div>
@@ -114,6 +119,7 @@ html,body{
       <button id="btnSkin" class="topBtn" type="button">👕 Skin</button>
       <button id="btnMissions" class="topBtn" type="button">🎯 Missions</button>
       <button id="btnSheets" class="topBtn" type="button">📊 Sheet</button>
+      <button id="btnDevQ" class="topBtn" type="button" style="display:none;border-color:#2dd4bf;color:#2dd4bf">🛠 Questions</button>
       <button id="fsBtn" class="topBtn" type="button" title="Toggle Fullscreen (F)">Fullscreen</button>
     </div>
   </div>
@@ -122,9 +128,9 @@ html,body{
 </div>
 <div id="touch">
   <div id="dpad">
-    <span></span><button class="tb" data-d="up" aria-label="Up">&#9650;</button><span></span>
-    <button class="tb" data-d="left" aria-label="Left">&#9664;</button><span></span><button class="tb" data-d="right" aria-label="Right">&#9654;</button>
-    <span></span><button class="tb" data-d="down" aria-label="Down">&#9660;</button><span></span>
+    <span></span><button class="tb" data-d="up" aria-label="Up">▲</button><span></span>
+    <button class="tb" data-d="left" aria-label="Left">◀</button><span></span><button class="tb" data-d="right" aria-label="Right">▶</button>
+    <span></span><button class="tb" data-d="down" aria-label="Down">▼</button><span></span>
   </div>
   <div id="acts">
     <button class="tb big" id="bUse">USE</button>
@@ -141,6 +147,26 @@ const $=id=>document.getElementById(id);
 const cv=$('c'),cx=cv.getContext('2d');
 const T={GRASS:0,WATER:1,TREE:2,PATH:3,SAND:4,STONE:5,SOIL:6,BRIDGE:7};
 
+/* ---------- Mode Switcher via URL (?mode=developer or ?mode=player) ---------- */
+const MODE_KEY='scholars-acre-mode-v1';
+function getGameMode(){
+  const p=new URLSearchParams(window.location.search);
+  const m=(p.get('mode')||'').toLowerCase();
+  if(m==='developer'||m==='player'){
+    try{localStorage.setItem(MODE_KEY,m)}catch(e){}
+    return m;
+  }
+  try{return localStorage.getItem(MODE_KEY)==='developer'?'developer':'player'}catch(e){return 'player'}
+}
+const isDevMode=()=>getGameMode()==='developer';
+
+function syncModeHUD(){
+  const dev=isDevMode();
+  $('modeHud').style.display=dev?'block':'none';
+  $('btnDevQ').style.display=dev?'inline-block':'none';
+  $('btnSheets').style.display=dev?'inline-block':'none';
+}
+
 /* ---------- Fullscreen support ---------- */
 function isFS(){return!!(document.fullscreenElement||document.webkitFullscreenElement)}
 function updateFSBtn(){
@@ -153,7 +179,7 @@ async function toggleFS(){
     if(!isFS()){
       const el=document.documentElement;
       if(el.requestFullscreen)await el.requestFullscreen();
-      else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
+      else if(el.webkitRequestFullscreen)await el.webkitRequestFullscreen();
     }else{
       if(document.exitFullscreen)await document.exitFullscreen();
       else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
@@ -197,7 +223,6 @@ const FACTS=[
 ];
 
 /* ---------- Year 4 Malaysian KSSR Question Bank (Math & Science) ---------- */
-/* Math questions include working steps & need (from index claude.html mechanism). */
 const DEFAULT_BANK={
   math:[
     {
@@ -339,7 +364,7 @@ const HATS=[
 ];
 const defaultSkin=()=>({skin:'#f1c7a0',hair:'#2a1a10',shirt:'#3d7ed6',hat:'cap',style:'short'});
 
-/* ---------- Missions System (Built-in + Custom Creator) ---------- */
+/* ---------- Missions System ---------- */
 const defaultMissions=()=>[
   {id:'m1',title:'First Harvest',desc:'Harvest 2 crops from your farm.',type:'harvest',target:2,rewardCoins:40,rewardKp:2,done:false},
   {id:'m2',title:'Year 4 Math Whiz',desc:'Answer 3 Year 4 Math questions correctly.',type:'math_ok',target:3,rewardCoins:60,rewardKp:4,done:false},
@@ -463,7 +488,10 @@ function refresh(){
   const fr=ORDER.filter(s=>S.fruits[s]>0).map(s=>SUBJ[s].name.replace('Year 4 ','')+' '+S.fruits[s]).join(' · ')||'none yet';
   $('goal').innerHTML=LEVELS[S.level-1].name+' (Lv '+S.level+'/5)<br>'+(N?'Next: '+N.cost+' coins, '+N.kp+' KP':'Max Level!')+'<br>Harvest: '+fr;
   const doneCnt=S.missions.filter(m=>m.done).length;
-  $('missionHud').textContent=`🎯 Missions: ${doneCnt}/${S.missions.length} (Click to manage)`;
+  $('missionHud').textContent=isDevMode()
+    ?`🎯 Missions: ${doneCnt}/${S.missions.length} (Click to manage)`
+    :`🎯 Missions: ${doneCnt}/${S.missions.length}`;
+  syncModeHUD();
   [...$('hotbar').children].forEach((b,i)=>{
     b.classList.toggle('on',i===S.tool);
     if(i>=2){const s=ORDER[i-2];b.querySelector('.c').textContent=S.seeds[s]}
@@ -486,7 +514,7 @@ function openModal(html,btns,opts){
   const first=wrap.querySelector('button:not(:disabled)');if(first&&!opts.noFocus)first.focus({preventScroll:true});
 }
 function closeModal(){
-  if(!started&&!S.playerName.trim())return; // Must enter name before playing
+  if(!started&&!S.playerName.trim())return;
   $('modal').hidden=true;modalOpen=false;keyHook=null;down.clear();
 }
 
@@ -517,7 +545,12 @@ function applySave(d){
   S.skin=Object.assign(defaultSkin(),d.S.skin);
   S.prog=Object.assign(defaults().prog,d.S.prog);
   if(Array.isArray(d.S.missions))S.missions=d.S.missions;
-  if(d.customBank){BANK=d.customBank;}
+  if(d.customBank){
+    BANK={
+      math:Array.isArray(d.customBank.math)?d.customBank.math:JSON.parse(JSON.stringify(DEFAULT_BANK.math)),
+      science:Array.isArray(d.customBank.science)?d.customBank.science:JSON.parse(JSON.stringify(DEFAULT_BANK.science))
+    };
+  }
   (d.soil||[]).forEach(i=>{if(tiles[i]===T.GRASS)tiles[i]=T.SOIL});
   if(S.rain)for(const k in S.crops)wet[k]=1;
 }
@@ -626,11 +659,16 @@ function openSubject(b){
 }
 function openLibrary(){
   const tot=ORDER.reduce((a,s)=>a+S.fruits[s]*SUBJ[s].price,0),cnt=ORDER.reduce((a,s)=>a+S.fruits[s],0);
-  openModal('<h2>STEM Library</h2><p>Mixed Year 4 Mathematics & Science quizzes, plus Google Sheets question sync.</p>',[
+  const btns=[
     {t:'Take Mixed Year 4 Quiz (Math + Science)',cls:'go',fn:()=>startQuiz('mix')},
-    {t:'Manage Questions via Google Sheet',fn:openSheetsModal},
-    {t:'Sell all harvest ('+cnt+' items, '+tot+' coins)',off:cnt<1,fn:()=>{const g=sellAll(1,null);toast('Sold for '+g+' coins.');openLibrary()}},
-    {t:'Leave',fn:closeModal}]);
+    {t:'Sell all harvest ('+cnt+' items, '+tot+' coins)',off:cnt<1,fn:()=>{const g=sellAll(1,null);toast('Sold for '+g+' coins.');openLibrary()}}
+  ];
+  if(isDevMode()){
+    btns.push({t:'🛠 Add / Remove Questions (Developer)',fn:()=>openQuestionManager('math')});
+    btns.push({t:'📊 Sync Questions via Google Sheet',fn:openSheetsModal});
+  }
+  btns.push({t:'Leave',fn:closeModal});
+  openModal('<h2>STEM Library</h2><p>Mixed Year 4 Mathematics & Science quizzes'+(isDevMode()?', plus developer question management.':'.')+'</p>',btns);
 }
 function openSchool(){
   const L=LEVELS[S.level-1],N=LEVELS[S.level];
@@ -652,7 +690,7 @@ function upgrade(){
   }else openSchool();
 }
 
-/* ---------- Mission Hall & Custom Mission Creator ---------- */
+/* ---------- Mission Hall & Developer-Only Mission Creator ---------- */
 function openMissionBoard(){
   const listHtml=S.missions.map(m=>{
     const cur=Math.min(m.target,S.prog[m.type]||0);
@@ -664,13 +702,22 @@ function openMissionBoard(){
       <div style="text-align:right;font-size:12px;font-weight:800;color:var(--gold)">+${m.rewardCoins} 🪙<br>+${m.rewardKp} KP</div>
     </div>`;
   }).join('');
-  openModal(`<h2>Mission Hall</h2><p>Complete missions to earn extra coins & knowledge, or create your own custom mission!</p><div style="display:grid;gap:6px">${listHtml}</div>`,[
-    {t:'+ Create New Mission',cls:'go',fn:openCreateMission},
-    {t:'Close',fn:closeModal}
-  ],{noFocus:true});
+  const btns=[];
+  if(isDevMode()){
+    btns.push({t:'+ Create New Mission',cls:'go',fn:openCreateMission});
+  }
+  btns.push({t:'Close',fn:closeModal});
+  const subText=isDevMode()
+    ?'Complete missions to earn extra coins & knowledge, or create a new mission in Developer mode.'
+    :'Complete missions to earn extra coins & knowledge!';
+  openModal(`<h2>Mission Hall</h2><p>${subText}</p><div style="display:grid;gap:6px">${listHtml}</div>`,btns,{noFocus:true});
 }
 
 function openCreateMission(){
+  if(!isDevMode()){
+    toast('Only Developer mode (?mode=developer) can create new missions.');
+    return;
+  }
   openModal(`<h2>Create a Mission</h2>
     <p>Design a custom learning or farming mission for <b style="color:var(--chalk)">${escapeHtml(S.playerName)}</b>:</p>
     <div style="display:grid;gap:8px">
@@ -725,6 +772,102 @@ function openCreateMission(){
 $('btnMissions').addEventListener('click',()=>{if(started)openMissionBoard()});
 $('missionHud').addEventListener('click',()=>{if(started)openMissionBoard()});
 
+/* ---------- Developer-Only Question Manager (Add & Remove Questions) ---------- */
+function openQuestionManager(activeSubj){
+  if(!isDevMode()){
+    toast('Question Manager is only available in Developer mode (?mode=developer).');
+    return;
+  }
+  const subj=activeSubj==='science'?'science':'math';
+  const list=BANK[subj]||[];
+
+  const rowsHtml=list.length
+    ? list.map((item,idx)=>`
+      <div class="qItem">
+        <div style="min-width:0;flex:1">
+          <div style="font-weight:800;color:var(--chalk);font-size:13.5px">${idx+1}. ${escapeHtml(item.q)}</div>
+          <div style="font-size:12px;color:var(--leaf)">Answer: ${escapeHtml(item.ans)}</div>
+          <div style="font-size:11.5px;color:var(--muted)">Choices: ${item.opts.map(escapeHtml).join(' | ')}</div>
+        </div>
+        <button type="button" class="delBtn" data-del-idx="${idx}">Remove</button>
+      </div>`).join('')
+    : '<p style="font-size:13px">No questions in this subject yet. Add one above!</p>';
+
+  openModal(`<h2>🛠 Manage Questions (${subj==='math'?'Year 4 Math':'Year 4 Science'})</h2>
+    <div style="display:flex;gap:6px">
+      <button type="button" id="tabMath" class="pillOpt ${subj==='math'?'on':''}">Year 4 Math (${BANK.math.length})</button>
+      <button type="button" id="tabSci" class="pillOpt ${subj==='science'?'on':''}">Year 4 Science (${BANK.science.length})</button>
+    </div>
+    <div class="workBox" style="border-style:solid;border-color:var(--line)">
+      <div class="tag">+ Add New ${subj==='math'?'Math':'Science'} Question</div>
+      <input id="dqPrompt" class="inp" type="text" placeholder="Question text (e.g., What is 15 × 4?)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input id="dqOptA" class="inp" type="text" placeholder="Option A (Correct answer)">
+        <input id="dqOptB" class="inp" type="text" placeholder="Option B">
+        <input id="dqOptC" class="inp" type="text" placeholder="Option C">
+        <input id="dqOptD" class="inp" type="text" placeholder="Option D">
+      </div>
+      ${subj==='math'?`<input id="dqSteps" class="inp" type="text" placeholder="Math working keywords (comma-separated, e.g., 15*4, 60)">`:''}
+      <input id="dqExp" class="inp" type="text" placeholder="Explanation shown after answering (optional)">
+      <button type="button" id="dqAddBtn" class="btn go" style="text-align:center">+ Add Question to ${subj==='math'?'Math':'Science'}</button>
+    </div>
+    <div class="tag">Existing Questions (${list.length})</div>
+    <div style="display:grid;gap:6px;max-height:240px;overflow:auto">${rowsHtml}</div>`,[
+    {t:'Reset to Built-in Year 4 Bank',fn:()=>{
+      BANK=JSON.parse(JSON.stringify(DEFAULT_BANK));
+      save();
+      toast('Reset to default Year 4 questions.');
+      openQuestionManager(subj);
+    }},
+    {t:'Close',fn:closeModal}
+  ],{noFocus:true});
+
+  $('tabMath').addEventListener('click',()=>openQuestionManager('math'));
+  $('tabSci').addEventListener('click',()=>openQuestionManager('science'));
+
+  $('dqAddBtn').addEventListener('click',()=>{
+    const q=$('dqPrompt').value.trim();
+    const a=$('dqOptA').value.trim();
+    const b=$('dqOptB').value.trim();
+    const c=$('dqOptC').value.trim();
+    const d=$('dqOptD').value.trim();
+    const exp=$('dqExp').value.trim()||'Great job!';
+    const opts=[a,b,c,d].filter(Boolean);
+
+    if(!q){toast('Please enter the question text.');return;}
+    if(!a||opts.length<2){toast('Enter Option A (correct answer) and at least 1 other option.');return;}
+
+    const newItem={q,opts,ans:a,exp};
+    if(subj==='math'){
+      const rawSteps=($('dqSteps')?.value||'').split(',').map(s=>s.trim()).filter(Boolean);
+      const steps=rawSteps.length?rawSteps.map(k=>[k]):[[a.replace(/[^0-9a-zA-Z./]/g,'')||a]];
+      newItem.steps=steps;
+      newItem.need=steps.length;
+      newItem.tip='Tip: Show your calculation steps to unlock the choices.';
+    }
+
+    BANK[subj].push(newItem);
+    save();
+    toast('Question added!');
+    openQuestionManager(subj);
+  });
+
+  $('card').querySelectorAll('[data-del-idx]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const idx=parseInt(btn.dataset.delIdx,10);
+      if(BANK[subj].length<=1){
+        toast('Keep at least 1 question in this subject.');
+        return;
+      }
+      BANK[subj].splice(idx,1);
+      save();
+      toast('Question removed.');
+      openQuestionManager(subj);
+    });
+  });
+}
+$('btnDevQ').addEventListener('click',()=>{if(started&&isDevMode())openQuestionManager('math')});
+
 /* ---------- Character Skin Customizer ---------- */
 function openSkinModal(){
   const sk=S.skin;
@@ -766,7 +909,7 @@ function openSkinModal(){
 }
 $('btnSkin').addEventListener('click',()=>{if(started)openSkinModal()});
 
-/* ---------- Google Sheets CSV Sync (Add / Remove Year 4 Math & Science Questions) ---------- */
+/* ---------- Google Sheets CSV Sync (Developer Mode) ---------- */
 function parseCSVRow(row){
   const res=[];let cur='',inQ=false;
   for(let i=0;i<row.length;i++){
@@ -785,7 +928,6 @@ async function syncGoogleSheet(url){
   const nextBank={math:[],science:[]};
   let count=0;
   rows.forEach(cols=>{
-    // Columns: subject (math/science), question, optA, optB, optC, optD, answer (A/B/C/D or exact text), explanation, step1, step2
     const [rawSubj,q,a,b,c,d,rawAns,exp,step1,step2]=cols;
     const subj=(rawSubj||'').toLowerCase().includes('sci')?'science':'math';
     if(!q||!a||!b)return;
@@ -825,6 +967,10 @@ function downloadSampleCSV(){
 }
 
 function openSheetsModal(){
+  if(!isDevMode()){
+    toast('Google Sheet sync is only available in Developer mode (?mode=developer).');
+    return;
+  }
   openModal(`<h2>Google Sheet Questions</h2>
     <p>Add or remove Year 4 Math & Science questions in Google Sheets! Publish your sheet via <b>File → Share → Publish to web → CSV</b> and paste the link below.</p>
     <div style="font-size:12px;color:var(--muted);background:#0e2226;padding:8px;border-radius:5px;border:1px solid var(--line)">
@@ -852,9 +998,9 @@ function openSheetsModal(){
     {t:'Close',fn:closeModal}
   ],{noFocus:true});
 }
-$('btnSheets').addEventListener('click',()=>{if(started)openSheetsModal()});
+$('btnSheets').addEventListener('click',()=>{if(started&&isDevMode())openSheetsModal()});
 
-/* ---------- Quizzes: Sealed-MCQ + Show Working for MATH ONLY (from index claude.html) ---------- */
+/* ---------- Quizzes: Sealed-MCQ + Show Working for MATH ONLY ---------- */
 let lastQ='';
 function normalizeWork(text){
   return String(text||'')
@@ -887,7 +1033,7 @@ function startQuiz(key){
   const Q=pickQ(key);
   const isMath=Q.subj==='math';
   const lab=(key==='mix'?'STEM Library: ':'')+SUBJ[Q.subj].name;
-  let unlocked=!isMath; // Science unlocks immediately; Math stays sealed until working passes!
+  let unlocked=!isMath;
   let done=false;
 
   let html=`<h2>${lab}</h2>
@@ -1257,7 +1403,7 @@ $('bTalk').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
 if(window.matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)$('touch').classList.add('show');
 addEventListener('resize',resize);
 
-function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[m]))}
 
 /* ---------- Start Screen: Mandatory Name Entry Before Playing ---------- */
 function begin(saved,nameOverride){
@@ -1273,6 +1419,12 @@ function begin(saved,nameOverride){
 
 function intro(){
   const sv=loadSave();
+  if(sv&&sv.customBank){
+    BANK={
+      math:Array.isArray(sv.customBank.math)?sv.customBank.math:JSON.parse(JSON.stringify(DEFAULT_BANK.math)),
+      science:Array.isArray(sv.customBank.science)?sv.customBank.science:JSON.parse(JSON.stringify(DEFAULT_BANK.science))
+    };
+  }
   const savedName=(sv&&sv.S&&sv.S.playerName)||'';
   const btns=[];
   if(sv&&savedName){
@@ -1295,19 +1447,26 @@ function intro(){
         $('playerNameInp').focus();
         return;
       }
+      const keptBank=JSON.parse(JSON.stringify(BANK));
       try{localStorage.removeItem(KEY)}catch(e){}
       S=defaults();
+      BANK=keptBank;
       begin(null,typed);
     }
   });
 
+  const modeBadge=isDevMode()
+    ?'<p style="color:#2dd4bf;font-weight:800;font-size:12.5px">🛠 Developer Mode Active — You can create missions and add/remove questions.</p>'
+    :'';
+
   openModal(`<h2>Scholar's Acre — Year 4 Edition</h2>
+    ${modeBadge}
     <p>Farm crops, complete missions, customize your character skin, and master <b>Year 4 Malaysian Mathematics & Science</b>!</p>
     <div style="display:grid;gap:6px">
       <label class="tag" for="playerNameInp">Enter Your Name First:</label>
       <input id="playerNameInp" class="inp" type="text" maxlength="20" placeholder="Type your name (e.g., Aisyah, Zarif)..." value="${escapeHtml(savedName)}">
     </div>
-    <div class="keys"><b>Move</b><span>WASD, arrows, or touch D-pad</span><b>Farm</b><span>Space / USE (1 Hoe, 2 Can, 3–4 Seeds)</span><b>Buildings</b><span>E / TALK near doors</span><b>Menu</b><span>👕 Skin · 🎯 Missions · 📊 Google Sheet</span></div>`,
+    <div class="keys"><b>Move</b><span>WASD, arrows, or touch D-pad</span><b>Farm</b><span>Space / USE (1 Hoe, 2 Can, 3–4 Seeds)</span><b>Buildings</b><span>E / TALK near doors</span><b>Menu</b><span>👕 Skin · 🎯 Missions${isDevMode()?' · 🛠 Questions · 📊 Sheet':''}</span></div>`,
     btns,
     {
       noFocus:true,
@@ -1315,7 +1474,13 @@ function intro(){
         if(e.key==='Enter'){
           const typed=$('playerNameInp').value.trim();
           if(sv&&savedName&&(!typed||typed===savedName))begin(sv,savedName);
-          else if(typed){try{localStorage.removeItem(KEY)}catch(err){}S=defaults();begin(null,typed);}
+          else if(typed){
+            const keptBank=JSON.parse(JSON.stringify(BANK));
+            try{localStorage.removeItem(KEY)}catch(err){}
+            S=defaults();
+            BANK=keptBank;
+            begin(null,typed);
+          }
           else{toast('Please enter your name first!');$('playerNameInp').focus();}
         }
       }
@@ -1324,7 +1489,7 @@ function intro(){
   setTimeout(()=>{const inp=$('playerNameInp');if(inp)inp.focus();},50);
 }
 
-resize();buildHotbar();refresh();snapCam();intro();
+syncModeHUD();resize();buildHotbar();refresh();snapCam();intro();
 requestAnimationFrame(loop);
 })();
 </script>
