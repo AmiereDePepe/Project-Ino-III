@@ -461,7 +461,8 @@ const cam = { x:0, y:0 };
 
 /* ---------- Utilities ---------- */
 function escapeHtml(s) {
-  return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&', '<':'<', '>':'>', '"':'"', "'":''' }[m]));
+  const map = { '\x26': '&amp;', '\x3c': '&lt;', '\x3e': '&gt;', '\x22': '&quot;', '\x27': '&#39;' };
+  return String(s || '').replace(/[\x26\x3c\x3e\x22\x27]/g, ch => map[ch] || ch);
 }
 function shuffle(a) {
   a = a.slice();
