@@ -1613,7 +1613,9 @@
     const st = document.createElement('style');
     st.textContent = '@media (max-width:520px) and (min-height:541px){' +
       'body.touchUI #hotbar{left:auto;right:max(16px,env(safe-area-inset-right,16px));transform:none;bottom:calc(max(20px,env(safe-area-inset-bottom,20px)) + 114px)}' +
-      'body.touchUI #toast{bottom:calc(max(20px,env(safe-area-inset-bottom,20px)) + 141px + 2*clamp(48px,13vw,60px))}' +
+      // Welcome tip / toasts: sit in the left column just above the D-pad (beside the hotbar), not over the character.
+      'body.touchUI #toast{left:max(12px,env(safe-area-inset-left,12px));transform:none;bottom:calc(max(20px,env(safe-area-inset-bottom,20px)) + 172px);' +
+        'max-width:calc(100vw - 2*clamp(46px,12vw,60px) - 56px);font-size:12.5px;padding:6px 9px;line-height:1.3}' +
       '}';
     document.head.appendChild(st);
   })();
