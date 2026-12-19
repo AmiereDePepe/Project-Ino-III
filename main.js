@@ -326,7 +326,7 @@
         const s = ORDER[i - 2];
         b.innerHTML = `<span class="k">${i + 1}</span><span class="sw" style="background:${SUBJ[s].col}"></span><span class="c"></span>`;
       }
-      b.addEventListener('click', () => selectSlot(i));
+      b.addEventListener('click', () => { selectSlot(i); b.blur(); });   // blur: otherwise Enter/Space "clicks" the focused slot again and unequips it
       hb.appendChild(b);
     }
   }
@@ -1591,7 +1591,7 @@
     else if (k === ' ' || k === 'enter') { if (!e.repeat) { useTool(); useCd = .28; } useHeld = true; }
     else if (k === 'e' && !e.repeat) interact();
     else if (k === 'm' && !e.repeat) openBigMap();
-    else if (k >= '1' && k <= '4') selectSlot(+k - 1);
+    else if (k >= '1' && k <= '4' && !e.repeat) selectSlot(+k - 1);
     else if (k === 'n' && !e.repeat) toggleNav();
   });
   addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); if (k === ' ' || k === 'enter') useHeld = false; });
@@ -1603,7 +1603,20 @@
   $('bUse').addEventListener('pointerdown', e => { e.preventDefault(); useTool(); useCd = .28; useHeld = true; });
   ['pointerup','pointerleave','pointercancel'].forEach(ev => $('bUse').addEventListener(ev, () => { useHeld = false; }));
   $('bTalk').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
-  if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) $('touch').classList.add('show');
+  if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
+    $('touch').classList.add('show');
+    document.body.classList.add('touchUI');
+  }
+  // Portrait phones: the on-screen D-pad is drawn on top of hotbar slots 1 and 3, so taps on them never reach the hotbar.
+  // Lift the hotbar to the right, above the USE/TALK buttons (and the toast above it) so every slot can be tapped.
+  (function () {
+    const st = document.createElement('style');
+    st.textContent = '@media (max-width:520px) and (min-height:541px){' +
+      'body.touchUI #hotbar{left:auto;right:max(16px,env(safe-area-inset-right,16px));transform:none;bottom:calc(max(20px,env(safe-area-inset-bottom,20px)) + 114px)}' +
+      'body.touchUI #toast{bottom:calc(max(20px,env(safe-area-inset-bottom,20px)) + 141px + 2*clamp(48px,13vw,60px))}' +
+      '}';
+    document.head.appendChild(st);
+  })();
   addEventListener('resize', resize);
 
   function begin(saved, nameOverride) {
