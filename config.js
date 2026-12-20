@@ -194,7 +194,24 @@
       { id:'questboard', name:{ en:'Mission Hall', ms:'Dewan Misi' }, x:42, y:104, w:6, h:4, kind:'missions', col:'#3b82f6' }
     ],
     FACTS: {
-      LIBRARY_COURSES: [
+      en: [
+        'Year 4 Math Tip: Check the digit to the right when rounding off numbers!',
+        'Year 4 Science Tip: Humans breathe in oxygen and breathe out carbon dioxide.',
+        'Year 4 Math Tip: Always solve multiplication and division before addition and subtraction.',
+        'Year 4 Science Tip: Plants make food through photosynthesis using sunlight, water, and carbon dioxide.',
+        'Year 4 Math Tip: 1 kilogram = 1,000 grams, and 1 liter = 1,000 milliliters.',
+        'Year 4 Science Tip: Earth rotates on its axis once every 24 hours, causing day and night.'
+      ],
+      ms: [
+        'Tip Matematik Tahun 4: Lihat digit di sebelah kanan apabila membundarkan nombor!',
+        'Tip Sains Tahun 4: Manusia menyedut oksigen dan menghembus karbon dioksida.',
+        'Tip Matematik Tahun 4: Selesaikan darab dan bahagi dahulu sebelum tambah dan tolak.',
+        'Tip Sains Tahun 4: Tumbuhan membuat makanan melalui fotosintesis menggunakan cahaya matahari, air, dan karbon dioksida.',
+        'Tip Matematik Tahun 4: 1 kilogram = 1,000 gram, dan 1 liter = 1,000 mililiter.',
+        'Tip Sains Tahun 4: Bumi berputar pada paksinya sekali setiap 24 jam, menyebabkan kejadian siang dan malam.'
+      ]
+    },
+    LIBRARY_COURSES: [
       {
         id: 'animals',
         title: { en: 'Animals', ms: 'Haiwan' },
@@ -214,6 +231,8 @@
         pdfUrl: './notes/sources-of-energy.pdf'
       }
     ],
+    DEFAULT_BANK: {
+    FACTS: {
       en: [
         'Year 4 Math Tip: Check the digit to the right when rounding off numbers!',
         'Year 4 Science Tip: Humans breathe in oxygen and breathe out carbon dioxide.',
