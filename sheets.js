@@ -49,19 +49,16 @@
     const rows = lines.map(parseCSVRow).filter(cols => cols.some(Boolean));
     if (rows.length && isHeaderRow(rows[0])) rows.shift();
 
-    const rawSubjLower = (rawSubj || '').toLowerCase().trim();
-    const isSci = rawSubjLower.includes('sci') || rawSubjLower.includes('sains');
-    const isMath = rawSubjLower.includes('math') || rawSubjLower.includes('matematik');
-    if (!q || !a || !b || (!isSci && !isMath)) return;
-    const subj = isSci ? 'science' : 'math';
-    
     const nextBank = { math: [], science: [] };
     let count = 0;
 
     rows.forEach(cols => {
       const [rawSubj, q, a, b, c, d, rawAns, exp, step1, step2] = cols;
-      if (!q || !a || !b) return;
-      const subj = (rawSubj || '').toLowerCase().includes('sci') ? 'science' : 'math';
+      const rawSubjLower = (rawSubj || '').toLowerCase().trim();
+      const isSci = rawSubjLower.includes('sci') || rawSubjLower.includes('sains');
+      const isMath = rawSubjLower.includes('math') || rawSubjLower.includes('matematik');
+      if (!q || !a || !b || (!isSci && !isMath)) return;
+      const subj = isSci ? 'science' : 'math';
       const opts = [a, b, c, d].filter(Boolean);
       const map = { A: a, B: b, C: c, D: d };
       const ans = map[(rawAns || '').toUpperCase()] || rawAns || a;
@@ -101,3 +98,4 @@
     return `Synced ${(bank && bank.math ? bank.math.length : nextBank.math.length)} Math & ${(bank && bank.science ? bank.science.length : nextBank.science.length)} Science questions (${count} rows read).`;
   };
 })();
+```[cite: 9]
