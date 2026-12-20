@@ -98,4 +98,3 @@
     return `Synced ${(bank && bank.math ? bank.math.length : nextBank.math.length)} Math & ${(bank && bank.science ? bank.science.length : nextBank.science.length)} Science questions (${count} rows read).`;
   };
 })();
-```[cite: 9]
