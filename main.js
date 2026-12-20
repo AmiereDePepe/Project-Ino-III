@@ -577,7 +577,34 @@
   function getLibraryCourses() {
     return Array.isArray(CFG.LIBRARY_COURSES) ? CFG.LIBRARY_COURSES : [];
   }
-  function openLibraryCoursesNotes(stage = 'courses', courseId = null) {
+  const slideCache = new Map();
+  let slideIdx = 0;
+  let slideZoom = 1;
+
+  async function renderPdfToSlides(pdfUrl) {
+    if (slideCache.has(pdfUrl)) return slideCache.get(pdfUrl);
+    const pdfjsLib = window.pdfjsLib;
+    if (!pdfjsLib) return [];
+    if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.js';
+    }
+    const doc = await pdfjsLib.getDocument(pdfUrl).promise;
+    const urls = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      const page = await doc.getPage(p);
+      const viewport = page.getViewport({ scale: 1.6 });
+      const c = document.createElement('canvas');
+      c.width = viewport.width;
+      c.height = viewport.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport }).promise;
+      urls.push(c.toDataURL('image/png'));
+    }
+    slideCache.set(pdfUrl, urls);
+    return urls;
+  }
+
+  function openLibraryCoursesNotes(stage = 'courses', courseId = null, nextSlide = 0) {
     const courses = getLibraryCourses();
     const activeCourse = courses.find(c => c.id === courseId) || courses[0] || null;
 
@@ -587,12 +614,9 @@
         const on = c.id === activeCourse.id ? 'on' : '';
         return `<button type="button" class="pillOpt ${on}" data-course-note="${escapeHtml(c.id)}">${escapeHtml(sText(c.title))}</button>`;
       }).join('');
-      const bodyHtml = pdfUrl
-        ? `<iframe src="${escapeHtml(pdfUrl)}" title="${escapeHtml(sText(activeCourse.title))}" style="width:100%;height:52dvh;border:1px solid var(--line);border-radius:4px;background:#0b1b1e"></iframe>`
-        : `<div class="workBox" style="border-style:solid;border-color:var(--line)">${escapeHtml(tr('noPdfYet'))}</div>`;
 
       const btns = [
-        { t: tr('allCoursesBtn'), cls: 'go', fn: () => openLibraryCoursesNotes('courses', activeCourse.id) }
+        { t: tr('allCoursesBtn'), fn: () => { slideIdx = 0; slideZoom = 1; openLibraryCoursesNotes('courses', activeCourse.id); } }
       ];
       if (pdfUrl) {
         btns.push({ t: tr('openPdfNewTab'), fn: () => window.open(pdfUrl, '_blank', 'noopener') });
@@ -602,14 +626,69 @@
       openModal(
         `<h2>${escapeHtml(sText(activeCourse.title))}</h2>
          <div class="swatchRow">${switcherHtml}</div>
-         ${bodyHtml}`,
+         <div id="slideStage" style="position:relative;background:#0b1b1e;border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:8px;place-items:center">
+           <div id="slideViewport" style="width:100%;max-height:54dvh;overflow:auto;display:flex;justify-content:center;align-items:flex-start;border-radius:6px">
+             <div id="slideStatus" style="padding:36px 12px;color:var(--muted);font-size:13px">Loading slide…</div>
+           </div>
+           <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px">
+             <button type="button" id="slidePrev" class="btn" style="padding:6px 12px">← Prev</button>
+             <span id="slideCounter" class="tag" style="margin:0">1 / 1</span>
+             <div style="display:flex;gap:6px">
+               <button type="button" id="slideZoom" class="btn" style="padding:6px 10px">100%</button>
+               <button type="button" id="slideNext" class="btn go" style="padding:6px 12px">Next →</button>
+             </div>
+           </div>
+         </div>`,
         btns,
         { noFocus: true }
       );
 
       $('card').querySelectorAll('[data-course-note]').forEach(btn => {
-        btn.addEventListener('click', () => openLibraryCoursesNotes('notes', btn.dataset.courseNote));
+        btn.addEventListener('click', () => {
+          slideIdx = 0;
+          slideZoom = 1;
+          openLibraryCoursesNotes('notes', btn.dataset.courseNote, 0);
+        });
       });
+
+      (async () => {
+        let slides = Array.isArray(activeCourse.slides) && activeCourse.slides.length
+          ? activeCourse.slides.slice()
+          : [];
+        if (!slides.length && pdfUrl) {
+          try { slides = await renderPdfToSlides(pdfUrl); } catch (e) { slides = []; }
+        }
+        const vp = $('slideViewport');
+        const counter = $('slideCounter');
+        const prevBtn = $('slidePrev');
+        const nextBtn = $('slideNext');
+        const zoomBtn = $('slideZoom');
+        if (!vp || !counter) return;
+
+        if (!slides.length) {
+          vp.innerHTML = `<div style="padding:24px;color:var(--muted)">${escapeHtml(tr('noPdfYet'))}</div>`;
+          counter.textContent = '0 / 0';
+          prevBtn.disabled = nextBtn.disabled = true;
+          return;
+        }
+
+        slideIdx = Math.max(0, Math.min(nextSlide, slides.length - 1));
+        const paintSlide = () => {
+          counter.textContent = `${slideIdx + 1} / ${slides.length}`;
+          zoomBtn.textContent = `${Math.round(slideZoom * 100)}%`;
+          prevBtn.disabled = slideIdx === 0;
+          nextBtn.disabled = slideIdx === slides.length - 1;
+          vp.innerHTML = `<img src="${escapeHtml(slides[slideIdx])}" alt="${escapeHtml(sText(activeCourse.title))}" style="display:block;max-width:${Math.round(100 * slideZoom)}%;width:${slideZoom > 1 ? Math.round(slideZoom * 100) + '%' : 'auto'};max-height:${slideZoom === 1 ? '52dvh' : 'none'};height:auto;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.45)">`;
+        };
+
+        prevBtn.addEventListener('click', () => { if (slideIdx > 0) { slideIdx--; paintSlide(); } });
+        nextBtn.addEventListener('click', () => { if (slideIdx < slides.length - 1) { slideIdx++; paintSlide(); } });
+        zoomBtn.addEventListener('click', () => {
+          slideZoom = slideZoom === 1 ? 1.5 : slideZoom === 1.5 ? 2 : 1;
+          paintSlide();
+        });
+        paintSlide();
+      })();
       return;
     }
 
@@ -622,7 +701,7 @@
 
     const btns = [];
     if (activeCourse) {
-      btns.push({ t: tr('libNotesToggleNotes'), cls: 'go', fn: () => openLibraryCoursesNotes('notes', activeCourse.id) });
+      btns.push({ t: tr('libNotesToggleNotes'), cls: 'go', fn: () => openLibraryCoursesNotes('notes', activeCourse.id, 0) });
     }
     btns.push({ t: tr('back'), fn: openLibrary }, { t: tr('leave'), fn: closeModal });
 
@@ -633,7 +712,7 @@
     );
 
     $('card').querySelectorAll('[data-open-course]').forEach(btn => {
-      btn.addEventListener('click', () => openLibraryCoursesNotes('notes', btn.dataset.openCourse));
+      btn.addEventListener('click', () => openLibraryCoursesNotes('notes', btn.dataset.openCourse, 0));
     });
   }
   function openLibrary() {
