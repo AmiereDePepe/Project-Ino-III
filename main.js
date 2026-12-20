@@ -85,11 +85,11 @@
       navBtn: '🧭 Arrow', navOn: 'Quest arrows ON', navOff: 'Quest arrows OFF',
       navRipe: 'Ripe crop', navGrowing: 'Your crops', navSoil: 'Tilled soil', navDry: 'Soil to water',
       libNotesToggleCourses: '📚 Courses & Notes',
-      libNotesToggleNotes: '📖 View PDF Notes',
+      libNotesToggleNotes: '📖 View Notes',
       allCoursesBtn: '📚 All Courses',
       coursesTitle: 'Library Courses',
       openPdfNewTab: 'Open PDF in New Tab',
-      noPdfYet: 'No PDF attached for this course yet.'
+      noPdfYet: 'No notes attached for this course yet.'
     },
     ms: {
       leaveQuiz: '✖ Keluar', quizLeft: 'Anda keluar dari kuiz. Kemajuan anda disimpan, jadi datanglah semula bila-bila masa!',
@@ -106,11 +106,11 @@
       navBtn: '🧭 Anak panah', navOn: 'Anak panah misi HIDUP', navOff: 'Anak panah misi MATI',
       navRipe: 'Tanaman masak', navGrowing: 'Tanaman anda', navSoil: 'Tanah dicangkul', navDry: 'Tanah untuk disiram',
       libNotesToggleCourses: '📚 Kursus & Nota',
-      libNotesToggleNotes: '📖 Lihat Nota PDF',
+      libNotesToggleNotes: '📖 Lihat Nota',
       allCoursesBtn: '📚 Semua Kursus',
       coursesTitle: 'Kursus Perpustakaan',
       openPdfNewTab: 'Buka PDF di Tab Baharu',
-      noPdfYet: 'Tiada fail PDF untuk kursus ini lagi.'
+      noPdfYet: 'Tiada nota untuk kursus ini lagi.'
     }
   };
   function trL(lang, key, vars) {
@@ -223,6 +223,7 @@
   const NPCS = [], FX = [];
   let started = false, modalOpen = false, keyHook = null, useHeld = false, useCd = 0, nearB = null, fade = 0, hudT = 0, saveT = 0;
   const down = new Set(), tdir = { up:0, down:0, left:0, right:0 };
+  const joyVec = { x:0, y:0, active:false };
   const cam = { x:0, y:0 };
   let navTargets = [], navBtn = null;
 
@@ -378,6 +379,17 @@
     });
   }
 
+  function resetTouchInputs() {
+    down.clear();
+    useHeld = false;
+    for (const d in tdir) tdir[d] = 0;
+    joyVec.x = 0;
+    joyVec.y = 0;
+    joyVec.active = false;
+    const knob = $('joyKnob');
+    if (knob) knob.style.transform = 'translate(-50%, -50%)';
+  }
+
   function openModal(html, btns, opts) {
     opts = opts || {};
     const c = $('card');
@@ -408,8 +420,7 @@
     $('modal').hidden = false;
     modalOpen = true;
     keyHook = opts.key || null;
-    down.clear();
-    useHeld = false;
+    resetTouchInputs();
     const first = wrap.querySelector('button:not(:disabled)');
     if (first && !opts.noFocus) first.focus({ preventScroll:true });
   }
@@ -418,7 +429,7 @@
     $('modal').hidden = true;
     modalOpen = false;
     keyHook = null;
-    down.clear();
+    resetTouchInputs();
   }
 
   function newDay(forced) {
@@ -577,18 +588,34 @@
   function getLibraryCourses() {
     return Array.isArray(CFG.LIBRARY_COURSES) ? CFG.LIBRARY_COURSES : [];
   }
-  function openLibraryCoursesNotes(stage = 'courses', courseId = null) {
+  let courseSlideIdx = 0;
+
+  function openLibraryCoursesNotes(stage = 'courses', courseId = null, nextSlide = 0) {
     const courses = getLibraryCourses();
     const activeCourse = courses.find(c => c.id === courseId) || courses[0] || null;
 
     if (stage === 'notes' && activeCourse) {
       const pdfUrl = activeCourse.pdfUrl || '';
+      const slides = Array.isArray(activeCourse.slides) ? activeCourse.slides.filter(Boolean) : [];
+      courseSlideIdx = slides.length
+        ? Math.max(0, Math.min(nextSlide, slides.length - 1))
+        : 0;
+
       const switcherHtml = courses.map(c => {
         const on = c.id === activeCourse.id ? 'on' : '';
         return `<button type="button" class="pillOpt ${on}" data-course-note="${escapeHtml(c.id)}">${escapeHtml(sText(c.title))}</button>`;
       }).join('');
-      const bodyHtml = pdfUrl
-        ? `<iframe src="${escapeHtml(pdfUrl)}" title="${escapeHtml(sText(activeCourse.title))}" style="width:100%;height:52dvh;border:1px solid var(--line);border-radius:4px;background:#0b1b1e"></iframe>`
+
+      const imgHtml = slides.length
+        ? `<div style="width:100%;height:52dvh;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0b1b1e;border:1px solid var(--line);border-radius:6px;padding:8px">
+             <img src="${escapeHtml(slides[courseSlideIdx])}" alt="${escapeHtml(sText(activeCourse.title))}" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:4px;display:block">
+           </div>
+           ${slides.length > 1 ? `
+             <div class="rowb" style="margin-top:8px">
+               <button type="button" id="cSlidePrev" class="btn" ${courseSlideIdx === 0 ? 'disabled' : ''}>← Prev</button>
+               <span class="tag">${courseSlideIdx + 1} / ${slides.length}</span>
+               <button type="button" id="cSlideNext" class="btn go" ${courseSlideIdx === slides.length - 1 ? 'disabled' : ''}>Next →</button>
+             </div>` : ''}`
         : `<div class="workBox" style="border-style:solid;border-color:var(--line)">${escapeHtml(tr('noPdfYet'))}</div>`;
 
       const btns = [
@@ -602,14 +629,18 @@
       openModal(
         `<h2>${escapeHtml(sText(activeCourse.title))}</h2>
          <div class="swatchRow">${switcherHtml}</div>
-         ${bodyHtml}`,
+         ${imgHtml}`,
         btns,
         { noFocus: true }
       );
 
       $('card').querySelectorAll('[data-course-note]').forEach(btn => {
-        btn.addEventListener('click', () => openLibraryCoursesNotes('notes', btn.dataset.courseNote));
+        btn.addEventListener('click', () => openLibraryCoursesNotes('notes', btn.dataset.courseNote, 0));
       });
+      const prevBtn = $('cSlidePrev');
+      const nextBtn = $('cSlideNext');
+      if (prevBtn) prevBtn.addEventListener('click', () => openLibraryCoursesNotes('notes', activeCourse.id, courseSlideIdx - 1));
+      if (nextBtn) nextBtn.addEventListener('click', () => openLibraryCoursesNotes('notes', activeCourse.id, courseSlideIdx + 1));
       return;
     }
 
@@ -622,7 +653,7 @@
 
     const btns = [];
     if (activeCourse) {
-      btns.push({ t: tr('libNotesToggleNotes'), cls: 'go', fn: () => openLibraryCoursesNotes('notes', activeCourse.id) });
+      btns.push({ t: tr('libNotesToggleNotes'), cls: 'go', fn: () => openLibraryCoursesNotes('notes', activeCourse.id, 0) });
     }
     btns.push({ t: tr('back'), fn: openLibrary }, { t: tr('leave'), fn: closeModal });
 
@@ -633,7 +664,7 @@
     );
 
     $('card').querySelectorAll('[data-open-course]').forEach(btn => {
-      btn.addEventListener('click', () => openLibraryCoursesNotes('notes', btn.dataset.openCourse));
+      btn.addEventListener('click', () => openLibraryCoursesNotes('notes', btn.dataset.openCourse, 0));
     });
   }
   function openLibrary() {
@@ -1203,7 +1234,7 @@
     for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y1 + 1); y++) for (let x = x0; x <= x1; x++) if (tiles[y * W + x] === T.TREE) spr.push({ y:(y + 1) * TS, f:() => drawTree(x, y) });
     for (const b of BLD) spr.push({ y:(b.y + b.h) * TS - 2, f:() => drawBuilding(b, t) });
     for (const n of NPCS) spr.push({ y:n.y, f:() => drawHeroSprite(cx, n.x, n.y, n.dir, n.dx || n.dy, t, n.skin) });
-    const mv = !!(down.size || tdir.up || tdir.down || tdir.left || tdir.right) && !modalOpen;
+    const mv = !!(down.size || joyVec.active || tdir.up || tdir.down || tdir.left || tdir.right) && !modalOpen;
     spr.push({ y:S.py, f:() => drawHeroSprite(cx, S.px, S.py, S.dir, mv, t, S.skin, S.playerName, S.tool) });
     spr.sort((a, b) => a.y - b.y); spr.forEach(s => s.f());
     for (const f of FX) { cx.fillStyle = f.col; cx.fillText(f.txt, f.x, f.y); }
@@ -1221,12 +1252,20 @@
       S.min += dt * 7.5;
       if (S.min >= 1440) { toast(tr('lateSleep')); newDay(true); }
       let mx = 0, my = 0;
-      if (down.has('a') || down.has('arrowleft') || tdir.left) mx -= 1;
-      if (down.has('d') || down.has('arrowright') || tdir.right) mx += 1;
-      if (down.has('w') || down.has('arrowup') || tdir.up) my -= 1;
-      if (down.has('s') || down.has('arrowdown') || tdir.down) my += 1;
+      if (joyVec.active) {
+        mx = joyVec.x;
+        my = joyVec.y;
+      } else {
+        if (down.has('a') || down.has('arrowleft') || tdir.left) mx -= 1;
+        if (down.has('d') || down.has('arrowright') || tdir.right) mx += 1;
+        if (down.has('w') || down.has('arrowup') || tdir.up) my -= 1;
+        if (down.has('s') || down.has('arrowdown') || tdir.down) my += 1;
+      }
       if (mx || my) {
-        const l = Math.hypot(mx, my); mx /= l; my /= l;
+        const mag = Math.min(1, Math.hypot(mx, my));
+        const l = Math.hypot(mx, my) || 1;
+        mx = (mx / l) * mag;
+        my = (my / l) * mag;
         S.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 'l' : 'r') : (my < 0 ? 'u' : 'd');
         const sp = 150 * dt, nx = S.px + mx * sp; if (canStand(nx, S.py)) S.px = nx;
         const ny = S.py + my * sp; if (canStand(S.px, ny)) S.py = ny;
@@ -1270,11 +1309,72 @@
     down.delete(k);
     if (k === ' ' || k === 'enter') useHeld = false;
   });
-  addEventListener('blur', () => { down.clear(); useHeld = false; for (const d in tdir) tdir[d] = 0; });
-  document.querySelectorAll('#dpad [data-d]').forEach(b => {
-    const d = b.dataset.d, on = e => { e.preventDefault(); tdir[d] = 1; }, off = () => { tdir[d] = 0; };
-    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
-  });
+  addEventListener('blur', resetTouchInputs);
+
+  (function setupJoystick() {
+    const touchRoot = $('touch');
+    const dpad = $('dpad');
+    if (!touchRoot || !dpad) return;
+
+    dpad.innerHTML = '';
+    dpad.id = 'joystick';
+    dpad.style.cssText = 'position:relative;width:118px;height:118px;border-radius:999px;background:rgba(16,38,42,.72);border:2px solid var(--line);touch-action:none;user-select:none;flex:0 0 auto';
+
+    const knob = document.createElement('div');
+    knob.id = 'joyKnob';
+    knob.style.cssText = 'position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:999px;background:var(--gold);border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);transform:translate(-50%,-50%);pointer-events:none';
+    dpad.appendChild(knob);
+
+    const maxR = 34;
+    let activePointerId = null;
+
+    const updateStick = (clientX, clientY) => {
+      const rect = dpad.getBoundingClientRect();
+      const cx0 = rect.left + rect.width / 2;
+      const cy0 = rect.top + rect.height / 2;
+      let dx = clientX - cx0;
+      let dy = clientY - cy0;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      knob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+      if (dist < 6) {
+        joyVec.x = 0;
+        joyVec.y = 0;
+        joyVec.active = false;
+      } else {
+        joyVec.x = dx / maxR;
+        joyVec.y = dy / maxR;
+        joyVec.active = true;
+      }
+    };
+
+    dpad.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      activePointerId = e.pointerId;
+      dpad.setPointerCapture(e.pointerId);
+      updateStick(e.clientX, e.clientY);
+    });
+    dpad.addEventListener('pointermove', e => {
+      if (e.pointerId !== activePointerId) return;
+      e.preventDefault();
+      updateStick(e.clientX, e.clientY);
+    });
+    const releaseStick = e => {
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
+      activePointerId = null;
+      joyVec.x = 0;
+      joyVec.y = 0;
+      joyVec.active = false;
+      knob.style.transform = 'translate(-50%, -50%)';
+    };
+    dpad.addEventListener('pointerup', releaseStick);
+    dpad.addEventListener('pointercancel', releaseStick);
+    dpad.addEventListener('lostpointercapture', releaseStick);
+  })();
+
   $('bUse').addEventListener('pointerdown', e => { e.preventDefault(); useTool(); useCd = .28; useHeld = true; });
   ['pointerup','pointerleave','pointercancel'].forEach(ev => $('bUse').addEventListener(ev, () => { useHeld = false; }));
   $('bTalk').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
