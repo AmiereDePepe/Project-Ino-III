@@ -49,6 +49,12 @@
     const rows = lines.map(parseCSVRow).filter(cols => cols.some(Boolean));
     if (rows.length && isHeaderRow(rows[0])) rows.shift();
 
+    const rawSubjLower = (rawSubj || '').toLowerCase().trim();
+    const isSci = rawSubjLower.includes('sci') || rawSubjLower.includes('sains');
+    const isMath = rawSubjLower.includes('math') || rawSubjLower.includes('matematik');
+    if (!q || !a || !b || (!isSci && !isMath)) return;
+    const subj = isSci ? 'science' : 'math';
+    
     const nextBank = { math: [], science: [] };
     let count = 0;
 
