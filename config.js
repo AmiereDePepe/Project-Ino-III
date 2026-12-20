@@ -232,25 +232,6 @@
       }
     ],
     DEFAULT_BANK: {
-    FACTS: {
-      en: [
-        'Year 4 Math Tip: Check the digit to the right when rounding off numbers!',
-        'Year 4 Science Tip: Humans breathe in oxygen and breathe out carbon dioxide.',
-        'Year 4 Math Tip: Always solve multiplication and division before addition and subtraction.',
-        'Year 4 Science Tip: Plants make food through photosynthesis using sunlight, water, and carbon dioxide.',
-        'Year 4 Math Tip: 1 kilogram = 1,000 grams, and 1 liter = 1,000 milliliters.',
-        'Year 4 Science Tip: Earth rotates on its axis once every 24 hours, causing day and night.'
-      ],
-      ms: [
-        'Tip Matematik Tahun 4: Lihat digit di sebelah kanan apabila membundarkan nombor!',
-        'Tip Sains Tahun 4: Manusia menyedut oksigen dan menghembus karbon dioksida.',
-        'Tip Matematik Tahun 4: Selesaikan darab dan bahagi dahulu sebelum tambah dan tolak.',
-        'Tip Sains Tahun 4: Tumbuhan membuat makanan melalui fotosintesis menggunakan cahaya matahari, air, dan karbon dioksida.',
-        'Tip Matematik Tahun 4: 1 kilogram = 1,000 gram, dan 1 liter = 1,000 mililiter.',
-        'Tip Sains Tahun 4: Bumi berputar pada paksinya sekali setiap 24 jam, menyebabkan kejadian siang dan malam.'
-      ]
-    },
-    DEFAULT_BANK: {
       math: [
         { q:{ en:'Round off 43,782 to the nearest thousand.', ms:'Bundarkan 43,782 kepada ribu yang terdekat.' }, opts:{ en:['43,000','44,000','43,800','40,000'], ms:['43,000','44,000','43,800','40,000'] }, ans:{ en:'44,000', ms:'44,000' }, tip:{ en:'Tip: Check the hundreds digit (7) and write how you rounded it.', ms:'Tip: Semak digit ratus (7) dan tulis cara anda membundarkannya.' }, steps:[['hundred','ratus','7'],['up','naik','44000']], need:2, exp:{ en:'The hundreds digit is 7 (5 or more), so 43,782 rounds up to 44,000.', ms:'Digit ratus ialah 7 (5 atau lebih), maka 43,782 dibundarkan menjadi 44,000.' } },
         { q:{ en:'Calculate: 36 ÷ 6 + 4 = ?', ms:'Hitung: 36 ÷ 6 + 4 = ?' }, opts:{ en:['10','6','14','40'], ms:['10','6','14','40'] }, ans:{ en:'10', ms:'10' }, tip:{ en:'Tip: Solve the division part first (36 ÷ 6 = 6), then add 4.', ms:'Tip: Selesaikan bahagi dahulu (36 ÷ 6 = 6), kemudian tambah 4.' }, steps:[['36/6','6+4'],['10']], need:2, exp:{ en:'Division comes before addition: 36 ÷ 6 = 6, then 6 + 4 = 10.', ms:'Operasi bahagi didahulukan sebelum tambah: 36 ÷ 6 = 6, kemudian 6 + 4 = 10.' } },
