@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+
   function parseCSVRow(row) {
     const res = [];
     let cur = '';
@@ -20,6 +21,21 @@
     return res;
   }
 
+  function splitCSVLines(text) {
+    return String(text || '')
+      .replace(/\r\n?/g, '\n')
+      .split('\n')
+      .map(line => line.trim())
+      .filter(Boolean);
+  }
+
+  function isHeaderRow(cols) {
+    const first = (cols[0] || '').toLowerCase();
+    const second = (cols[1] || '').toLowerCase();
+    return (first === 'subject' || first === 'subj') &&
+      (second === 'question' || second === 'q');
+  }
+
   window.syncGoogleSheetCsv = async function syncGoogleSheetCsv(url, bank, onSaved) {
     const cleanUrl = String(url || '').trim();
     if (!cleanUrl) throw new Error('Missing CSV URL');
@@ -29,10 +45,17 @@
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const text = await res.text();
 
+    const lines = splitCSVLines(text);
+    const rows = lines.map(parseCSVRow).filter(cols => cols.some(Boolean));
+    if (rows.length && isHeaderRow(rows[0])) rows.shift();
+
+    const nextBank = { math: [], science: [] };
+    let count = 0;
+
     rows.forEach(cols => {
       const [rawSubj, q, a, b, c, d, rawAns, exp, step1, step2] = cols;
-      const subj = (rawSubj || '').toLowerCase().includes('sci') ? 'science' : 'math';
       if (!q || !a || !b) return;
+      const subj = (rawSubj || '').toLowerCase().includes('sci') ? 'science' : 'math';
       const opts = [a, b, c, d].filter(Boolean);
       const map = { A: a, B: b, C: c, D: d };
       const ans = map[(rawAns || '').toUpperCase()] || rawAns || a;
@@ -48,18 +71,28 @@
         const steps = [];
         if (s1.length) steps.push(s1);
         if (s2.length) steps.push(s2);
-        if (!steps.length) steps.push([ans.replace(/[^0-9a-zA-Z./]/g, '')]);
-        item.steps = steps;
-        item.need = steps.length;
+        if (!steps.length) {
+          const fallbackKw = ans.replace(/[^0-9a-zA-Z./]/g, '');
+          if (fallbackKw) steps.push([fallbackKw]);
+        }
+        if (steps.length) {
+          item.steps = steps;
+          item.need = steps.length;
+        }
         item.tip = { en: 'Tip: Show your calculation steps to unlock the choices.', ms: 'Tip: Tunjukkan langkah pengiraan anda.' };
       }
       nextBank[subj].push(item);
       count++;
     });
 
-    if (nextBank.math.length) bank.math = nextBank.math;
-    if (nextBank.science.length) bank.science = nextBank.science;
+    if (!count) throw new Error('No valid question rows found in CSV');
+
+    if (bank) {
+      if (nextBank.math.length) bank.math = nextBank.math;
+      if (nextBank.science.length) bank.science = nextBank.science;
+    }
     if (typeof onSaved === 'function') onSaved();
-    return `Synced ${bank.math.length} Math & ${bank.science.length} Science questions (${count} rows read).`;
+    return `Synced ${(bank && bank.math ? bank.math.length : nextBank.math.length)} Math & ${(bank && bank.science ? bank.science.length : nextBank.science.length)} Science questions (${count} rows read).`;
   };
 })();
+```[cite: 9]
