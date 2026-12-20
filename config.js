@@ -194,6 +194,26 @@
       { id:'questboard', name:{ en:'Mission Hall', ms:'Dewan Misi' }, x:42, y:104, w:6, h:4, kind:'missions', col:'#3b82f6' }
     ],
     FACTS: {
+      LIBRARY_COURSES: [
+      {
+        id: 'animals',
+        title: { en: 'Animals', ms: 'Haiwan' },
+        desc: { en: 'Breathing organs, life cycles, diets, and adaptations (PDF notes).', ms: 'Organ pernafasan, kitar hidup, diet, dan penyesuaian (nota PDF).' },
+        pdfUrl: './notes/animals.pdf'
+      },
+      {
+        id: 'math-4-ops',
+        title: { en: 'Math 4 Operations', ms: '4 Operasi Matematik' },
+        desc: { en: 'Addition, subtraction, multiplication, division, and order of operations (PDF notes).', ms: 'Tambah, tolak, darab, bahagi, dan tertib operasi (nota PDF).' },
+        pdfUrl: './notes/math-4-operations.pdf'
+      },
+      {
+        id: 'energy-sources',
+        title: { en: 'Sources of Energy', ms: 'Sumber Tenaga' },
+        desc: { en: 'Renewable vs non-renewable sources and energy transformations (PDF notes).', ms: 'Sumber boleh diperbaharui vs tidak boleh diperbaharui & perubahan tenaga (nota PDF).' },
+        pdfUrl: './notes/sources-of-energy.pdf'
+      }
+    ],
       en: [
         'Year 4 Math Tip: Check the digit to the right when rounding off numbers!',
         'Year 4 Science Tip: Humans breathe in oxygen and breathe out carbon dioxide.',
