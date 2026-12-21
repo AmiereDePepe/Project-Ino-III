@@ -83,12 +83,7 @@
       equipped: 'Equipped: {tool}', handsFree: 'Hands free. Press the same number again to equip it.',
       nothingEquipped: 'Nothing equipped. Press 1-4 to equip a tool or seeds.',
       navBtn: '🧭 Arrow', navOn: 'Quest arrows ON', navOff: 'Quest arrows OFF',
-      navRipe: 'Ripe crop', navGrowing: 'Your crops', navSoil: 'Tilled soil', navDry: 'Soil to water',
-      flashTitle: '🃏 Flashcard: type the answer to flip the card', flashFront: 'The answer is hidden', flashBack: 'Answer',
-      flashPh: 'Type your answer here', flashConfirm: 'Confirm', flashEmpty: 'Please type an answer first.',
-      flashHint: 'Double check your spelling before you confirm.', flashChances: 'Chances left: {n} of 2',
-      flashTryAgain: '❌ Try again', flashRight: '👏 Correct! Well done!', flashLuck: 'Better luck next time',
-      flashYours: 'Your answers: {list}'
+      navRipe: 'Ripe crop', navGrowing: 'Your crops', navSoil: 'Tilled soil', navDry: 'Soil to water'
     },
     ms: {
       leaveQuiz: '✖ Keluar', quizLeft: 'Anda keluar dari kuiz. Kemajuan anda disimpan, jadi datanglah semula bila-bila masa!',
@@ -103,12 +98,7 @@
       equipped: 'Dipegang: {tool}', handsFree: 'Tangan kosong. Tekan nombor yang sama lagi untuk memegangnya.',
       nothingEquipped: 'Tiada yang dipegang. Tekan 1-4 untuk memegang alat atau benih.',
       navBtn: '🧭 Anak panah', navOn: 'Anak panah misi HIDUP', navOff: 'Anak panah misi MATI',
-      navRipe: 'Tanaman masak', navGrowing: 'Tanaman anda', navSoil: 'Tanah dicangkul', navDry: 'Tanah untuk disiram',
-      flashTitle: '🃏 Kad imbas: taip jawapan untuk membalikkan kad', flashFront: 'Jawapan disembunyikan', flashBack: 'Jawapan',
-      flashPh: 'Taip jawapan anda di sini', flashConfirm: 'Sahkan', flashEmpty: 'Sila taip jawapan dahulu.',
-      flashHint: 'Semak semula ejaan anda sebelum mengesahkan.', flashChances: 'Peluang tinggal: {n} daripada 2',
-      flashTryAgain: '❌ Cuba lagi', flashRight: '👏 Betul! Syabas!', flashLuck: 'Semoga lebih berjaya lain kali',
-      flashYours: 'Jawapan anda: {list}'
+      navRipe: 'Tanaman masak', navGrowing: 'Tanaman anda', navSoil: 'Tanah dicangkul', navDry: 'Tanah untuk disiram'
     }
   };
   function trL(lang, key, vars) {
@@ -1162,161 +1152,12 @@
     if (withLeave) $('qLeave').addEventListener('click', leaveQuiz);
   }
 
-  // =====================================================================
-  //  SCIENCE FLASHCARDS: word-only Year 4 Science questions (no numbers in the answer)
-  //  hide every choice. The student types the answer and gets 2 chances; the card
-  //  then flips to show the answer. A question can force it with flash:true / flash:false.
-  // =====================================================================
-  const FLASH_TRIES = 2;
-  function isFlashQ(Q) {
-    if (Q.subj !== 'science') return false;
-    if (typeof Q.flash === 'boolean') return Q.flash;
-    return !/\d/.test(Q.ans.en + ' ' + Q.ans.ms);              // only answers made of words
-  }
-  // Spelling must be exact. Capital letters, extra spaces and a full stop at the end are ignored.
-  const normWords = t => String(t || '').normalize('NFKC').toLowerCase()
-    .replace(/[\u2018\u2019]/g, "'").replace(/[\u2010-\u2015]/g, '-')
-    .replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').trim();
-  function flashMatches(typed, Q) {
-    const t = normWords(typed);
-    return !!t && [Q.ans.en, Q.ans.ms].some(a => normWords(a) === t);
-  }
-  (function () {
-    const st = document.createElement('style');
-    st.textContent =
-      '.fcWrap{perspective:900px;margin:4px 0 2px}' +
-      '.fcWrap.buzz{animation:fcBuzz .5s ease}' +
-      '.fcCard{position:relative;height:132px;transition:transform .6s ease;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}' +
-      '.fcCard.flipped{transform:rotateY(180deg)}.fcCard.noAnim{transition:none}' +
-      '.fcFace{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center}' +
-      '.fcFront{background:repeating-linear-gradient(135deg,rgba(244,194,79,.10) 0 10px,#173033 10px 20px);border:2px dashed var(--gold);color:#e6cf8b}' +
-      '.fcFront .fcBig{font-size:44px;font-weight:900;line-height:1}' +
-      '.fcBack{transform:rotateY(180deg);background:#12352b;border:2px solid var(--leaf);color:var(--chalk)}' +
-      '.fcBack.miss{background:#3a1f1c;border-color:var(--bad)}' +
-      '.fcSmall{font-size:12px;opacity:.85;font-weight:700}' +
-      '.fcAns{font-size:22px;font-weight:900}.fcAnsO{font-size:14px;color:var(--sky);font-weight:700}' +
-      '.fcInp{transition:box-shadow .25s,border-color .25s}' +
-      '.fcInp.shake{animation:fcShake .35s ease;border-color:var(--bad)!important}' +
-      '.fcInp.good{border-color:var(--leaf)!important;box-shadow:0 0 0 2px var(--leaf),0 0 16px 4px rgba(132,204,126,.75);animation:fcGlow 1s ease-in-out 2}' +
-      '.fcHint{font-size:11.5px;color:#fff;opacity:.92;margin-top:-3px}' +
-      '.fcStat{font-size:13.5px;font-weight:800;min-height:1.1em}' +
-      '.fcClap{position:fixed;z-index:9999;pointer-events:none;font-size:30px;animation:fcFloat 2s ease-out forwards}' +
-      '@keyframes fcShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}' +
-      '@keyframes fcBuzz{0%,100%{transform:translateX(0) rotate(0)}15%{transform:translateX(-6px) rotate(-1.5deg)}30%{transform:translateX(6px) rotate(1.5deg)}45%{transform:translateX(-5px) rotate(-1deg)}60%{transform:translateX(4px) rotate(1deg)}80%{transform:translateX(-2px)}}' +
-      '@keyframes fcGlow{0%,100%{box-shadow:0 0 0 2px var(--leaf),0 0 10px 2px rgba(132,204,126,.55)}50%{box-shadow:0 0 0 3px var(--leaf),0 0 22px 7px rgba(132,204,126,.9)}}' +
-      '@keyframes fcFloat{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1;transform:translate(0,-15px) scale(1.1)}100%{opacity:0;transform:translate(var(--dx),-150px) scale(1.25)}}';
-    document.head.appendChild(st);
-  })();
-  function clapBurst(el) {                                  // floating clapping hands, gone after 2 seconds
-    const r = el.getBoundingClientRect();
-    for (let i = 0; i < 10; i++) {
-      const e = document.createElement('span');
-      e.className = 'fcClap'; e.textContent = '👏';
-      e.style.left = (r.left + r.width * (0.1 + Math.random() * 0.8) - 15) + 'px';
-      e.style.top = (r.top + r.height * (0.35 + Math.random() * 0.5)) + 'px';
-      e.style.setProperty('--dx', Math.round(Math.random() * 80 - 40) + 'px');
-      e.style.animationDelay = (Math.random() * 0.3).toFixed(2) + 's';
-      document.body.appendChild(e);
-      setTimeout(() => e.remove(), 2000);
-    }
-  }
-
-  function showFlash(key, v, ses, Q, rec, N) {
-    const L = LANG, O = OTHER(LANG);
-    const fl = rec.flash = rec.flash || { tries:0, typed:[] };
-    let answered = rec.choice != null;
-    const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
-    const ansO = Q.ans[O] && Q.ans[O] !== Q.ans[L] ? `<div class="fcAnsO">${esc(Q.ans[O])}</div>` : '';
-    let html = topRow(key, v, N, true) + `<h2>${esc(lab)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak}</p>` +
-      `<div class="q">${esc(Q.q[L])}</div>` +
-      (Q.q[O] && Q.q[O] !== Q.q[L] ? `<div style="color:var(--sky);font-size:14px;font-weight:700;margin-top:-4px">${esc(Q.q[O])}</div>` : '') +
-      `<div id="fcWrap" class="fcWrap"><div id="fcCard" class="fcCard${answered ? ' flipped noAnim' : ''}">` +
-        `<div class="fcFace fcFront"><div class="fcBig">?</div><div class="fcSmall">${biLines('flashFront')}</div></div>` +
-        `<div id="fcBack" class="fcFace fcBack${answered && !rec.ok ? ' miss' : ''}"><div class="fcSmall">${esc(tr('flashBack'))}</div><div class="fcAns">${esc(Q.ans[L])}</div>${ansO}</div>` +
-      `</div></div>`;
-    if (!answered) {
-      html += `<div class="workBox" style="border-style:solid"><div class="tag">${biLines('flashTitle')}</div>` +
-        `<input id="fcInp" class="inp fcInp" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="${esc(tr('flashPh'))}">` +
-        `<div class="fcHint">💡 ${esc(tr('flashHint'))}${L !== O ? '<br>' + esc(trL(O, 'flashHint')) : ''}</div>` +
-        `<div id="fcLeft" class="fcHint" style="opacity:.75">${esc(tr('flashChances', { n:FLASH_TRIES - fl.tries }))}</div>` +
-        `<button type="button" id="fcBtn" class="btn go" style="text-align:center">${esc(tr('flashConfirm'))}</button>` +
-        `<div id="fcStat" class="fcStat"></div></div>`;
-    }
-    openModal(html, [], {
-      noFocus:true,
-      key:e => { if (e.key === 'Enter' && answered) showQuiz(key, v + 1); }
-    });
-    wireTop(key, v, true);
-    const card = $('card');
-
-    function addResult() {                           // explanation + "Next" button under the card
-      const p = document.createElement('p');
-      p.style.cssText = 'font-weight:800;color:' + (rec.ok ? 'var(--leaf)' : 'var(--bad)');
-      const msg = lg => rec.ok ? trL(lg, 'correctMsg', { gain:rec.gain || 0, exp:Q.exp[lg] }) : trL(lg, 'wrongMsg', { ans:Q.ans[lg], exp:Q.exp[lg] });
-      p.innerHTML = esc(msg(L)) + '<br><span style="font-size:.88em;opacity:.85">' + esc(msg(O)) + '</span>';
-      if (fl.typed && fl.typed.length) p.innerHTML += '<br><span style="font-size:.8em;color:var(--muted);font-weight:600">' + esc(tr('flashYours', { list:fl.typed.join(', ') })) + '</span>';
-      const w = card.querySelector('.btns');
-      card.insertBefore(p, w);
-      const nx = document.createElement('button'); nx.type = 'button'; nx.className = 'btn go';
-      nx.textContent = v + 1 >= N ? tr('finishRound') : tr('nextQBtn');
-      nx.addEventListener('click', () => showQuiz(key, v + 1));
-      w.appendChild(nx); nx.focus({ preventScroll:true });
-    }
-
-    if (answered) { addResult(); return; }
-
-    const inp = $('fcInp'), btn = $('fcBtn'), stat = $('fcStat'), left = $('fcLeft');
-    const fcCard = $('fcCard'), wrap = $('fcWrap');
-    const say = (html, color) => { stat.style.color = color; stat.innerHTML = html; };
-    const flip = ok => {
-      if (!ok) $('fcBack').classList.add('miss');
-      fcCard.classList.add('flipped');
-      setTimeout(() => { wrap.classList.remove('buzz'); void wrap.offsetWidth; wrap.classList.add('buzz'); }, 620);   // vibrate once it has flipped
-    };
-    const finish = ok => {
-      answered = true;
-      rec.ok = ok; rec.choice = ok ? Q.correct : -1; ses.idx = Math.max(ses.idx, v + 1);
-      if (ok) {
-        const gain = 8 + S.level * 3 + Math.min(S.streak, 5);
-        rec.gain = gain; S.coins += gain; S.kp++; S.streak++;
-        S.prog.sci_ok = (S.prog.sci_ok || 0) + 1;
-        window.beep(700, .1); setTimeout(() => window.beep(930, .12), 90);
-        checkMissions();
-      } else {
-        S.streak = 0;
-        window.beep(160, .2, 'sawtooth');
-      }
-      S.min += 20; refresh(); save();
-      inp.readOnly = true; btn.style.display = 'none'; left.style.display = 'none';
-      if (ok) { inp.classList.add('good'); say(biLines('flashRight'), 'var(--leaf)'); flip(true); clapBurst(wrap); }
-      else { say(biLines('flashLuck'), 'var(--bad)'); flip(false); }
-      addResult();
-    };
-    const check = () => {
-      if (answered) return;
-      const typed = inp.value.trim();
-      if (!typed) { say(biLines('flashEmpty'), 'var(--gold)'); inp.focus(); return; }   // an empty box does not use a chance
-      fl.tries++; fl.typed.push(typed); save();
-      if (flashMatches(typed, Q)) { finish(true); return; }
-      if (fl.tries >= FLASH_TRIES) { finish(false); return; }
-      say(biLines('flashTryAgain'), 'var(--bad)');
-      left.textContent = tr('flashChances', { n:FLASH_TRIES - fl.tries });
-      inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake');
-      window.beep(160, .15, 'sawtooth');
-      inp.select(); inp.focus();
-    };
-    btn.addEventListener('click', check);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); check(); } });
-    inp.focus({ preventScroll:true });
-  }
-
   function showQuiz(key, v) {
     const ses = S.quizzes[key], N = ses.items.length;
     v = Math.max(0, Math.min(v, ses.idx));                 // you can look back, but you cannot skip ahead
     if (v >= N) return showSummary(key);
     const Q = ses.items[v], L = LANG, O = OTHER(LANG);
     const rec = ses.log[v] = ses.log[v] || {};
-    if (isFlashQ(Q)) return showFlash(key, v, ses, Q, rec, N);
     let answered = rec.choice != null, sealed = needsWorking(Q) && !rec.unlocked && !answered;
     const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
     let html = topRow(key, v, N, true) + `<h2>${esc(lab)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak}</p>` +
