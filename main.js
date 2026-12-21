@@ -83,13 +83,7 @@
       equipped: 'Equipped: {tool}', handsFree: 'Hands free. Press the same number again to equip it.',
       nothingEquipped: 'Nothing equipped. Press 1-4 to equip a tool or seeds.',
       navBtn: '🧭 Arrow', navOn: 'Quest arrows ON', navOff: 'Quest arrows OFF',
-      navRipe: 'Ripe crop', navGrowing: 'Your crops', navSoil: 'Tilled soil', navDry: 'Soil to water',
-      libNotesToggleCourses: '📚 Courses & Notes',
-      libNotesToggleNotes: '📖 View Notes',
-      allCoursesBtn: '📚 All Courses',
-      coursesTitle: 'Library Courses',
-      openPdfNewTab: 'Open PDF in New Tab',
-      noPdfYet: 'No notes attached for this course yet.'
+      navRipe: 'Ripe crop', navGrowing: 'Your crops', navSoil: 'Tilled soil', navDry: 'Soil to water'
     },
     ms: {
       leaveQuiz: '✖ Keluar', quizLeft: 'Anda keluar dari kuiz. Kemajuan anda disimpan, jadi datanglah semula bila-bila masa!',
@@ -104,38 +98,9 @@
       equipped: 'Dipegang: {tool}', handsFree: 'Tangan kosong. Tekan nombor yang sama lagi untuk memegangnya.',
       nothingEquipped: 'Tiada yang dipegang. Tekan 1-4 untuk memegang alat atau benih.',
       navBtn: '🧭 Anak panah', navOn: 'Anak panah misi HIDUP', navOff: 'Anak panah misi MATI',
-      navRipe: 'Tanaman masak', navGrowing: 'Tanaman anda', navSoil: 'Tanah dicangkul', navDry: 'Tanah untuk disiram',
-      libNotesToggleCourses: '📚 Kursus & Nota',
-      libNotesToggleNotes: '📖 Lihat Nota',
-      allCoursesBtn: '📚 Semua Kursus',
-      coursesTitle: 'Kursus Perpustakaan',
-      openPdfNewTab: 'Buka PDF di Tab Baharu',
-      noPdfYet: 'Tiada nota untuk kursus ini lagi.'
+      navRipe: 'Tanaman masak', navGrowing: 'Tanaman anda', navSoil: 'Tanah dicangkul', navDry: 'Tanah untuk disiram'
     }
   };
-  // ---- Science flashcard strings ----
-  Object.assign(EXTRA_I18N.en, {
-    fcFront: 'Type the answer below to flip the card',
-    fcBackLabel: 'Answer',
-    fcPh: 'Type your answer here',
-    fcHint1: 'Double check spelling',
-    fcHint2: 'Capital letters do not matter',
-    fcEmpty: 'Type your answer first.',
-    fcTryAgain: 'Try again',
-    fcLuck: 'Better luck next time',
-    fcRight: '✅ Correct! +{gain} {coins}'
-  });
-  Object.assign(EXTRA_I18N.ms, {
-    fcFront: 'Taip jawapan di bawah untuk memusing kad',
-    fcBackLabel: 'Jawapan',
-    fcPh: 'Taip jawapan anda di sini',
-    fcHint1: 'Semak semula ejaan',
-    fcHint2: 'Huruf besar atau kecil tidak penting',
-    fcEmpty: 'Sila taip jawapan dahulu.',
-    fcTryAgain: 'Cuba lagi',
-    fcLuck: 'Semoga lebih berjaya lain kali',
-    fcRight: '✅ Betul! +{gain} {coins}'
-  });
   function trL(lang, key, vars) {
     const pick = (D, l) => D && D[l] && D[l][key];
     let str = pick(CFG.I18N, lang) || pick(EXTRA_I18N, lang) || pick(CFG.I18N, 'en') || pick(EXTRA_I18N, 'en') || key;
@@ -158,10 +123,10 @@
       if (!isFS()) {
         const el = document.documentElement;
         if (el.requestFullscreen) await el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
       } else {
         if (document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       }
     } catch (e) {}
     updateFSBtn();
@@ -246,18 +211,17 @@
   const NPCS = [], FX = [];
   let started = false, modalOpen = false, keyHook = null, useHeld = false, useCd = 0, nearB = null, fade = 0, hudT = 0, saveT = 0;
   const down = new Set(), tdir = { up:0, down:0, left:0, right:0 };
-  const joyVec = { x:0, y:0, active:false };
   const cam = { x:0, y:0 };
   let navTargets = [], navBtn = null;
 
   function escapeHtml(s) {
-    return String(s || '')
-      .replace(/\x26/g, String.fromCharCode(38, 97, 109, 112, 59))
-      .replace(/\x3c/g, String.fromCharCode(38, 108, 116, 59))
-      .replace(/\x3e/g, String.fromCharCode(38, 103, 116, 59))
-      .replace(/\x22/g, String.fromCharCode(38, 113, 117, 111, 116, 59))
-      .replace(/\x27/g, String.fromCharCode(38, 35, 51, 57, 59));
-  }
+  return String(s || '')
+    .replace(/\x26/g, String.fromCharCode(38, 97, 109, 112, 59))
+    .replace(/\x3c/g, String.fromCharCode(38, 108, 116, 59))
+    .replace(/\x3e/g, String.fromCharCode(38, 103, 116, 59))
+    .replace(/\x22/g, String.fromCharCode(38, 113, 117, 111, 116, 59))
+    .replace(/\x27/g, String.fromCharCode(38, 35, 51, 57, 59));
+}
   function shuffle(a) {
     a = a.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -362,14 +326,14 @@
         const s = ORDER[i - 2];
         b.innerHTML = `<span class="k">${i + 1}</span><span class="sw" style="background:${SUBJ[s].col}"></span><span class="c"></span>`;
       }
-      b.addEventListener('click', () => { selectSlot(i); b.blur(); });
+      b.addEventListener('click', () => { selectSlot(i); b.blur(); });   // blur: otherwise Enter/Space "clicks" the focused slot again and unequips it
       hb.appendChild(b);
     }
   }
   function toolName(i) { return i === 0 ? tr('hoe') : i === 1 ? tr('can') : sText(SUBJ[ORDER[i - 2]].crop); }
   function selectSlot(i) {
     if (i < 0 || i > 3) return;
-    if (S.tool === i) { S.tool = -1; toast(tr('handsFree'), 1700); }
+    if (S.tool === i) { S.tool = -1; toast(tr('handsFree'), 1700); }                 // same number again = put it away
     else { S.tool = i; toast(tr('equipped', { tool:toolName(i) }), 1300); }
     refresh();
   }
@@ -402,17 +366,6 @@
     });
   }
 
-  function resetTouchInputs() {
-    down.clear();
-    useHeld = false;
-    for (const d in tdir) tdir[d] = 0;
-    joyVec.x = 0;
-    joyVec.y = 0;
-    joyVec.active = false;
-    const knob = $('joyKnob');
-    if (knob) knob.style.transform = 'translate(-50%, -50%)';
-  }
-
   function openModal(html, btns, opts) {
     opts = opts || {};
     const c = $('card');
@@ -443,7 +396,8 @@
     $('modal').hidden = false;
     modalOpen = true;
     keyHook = opts.key || null;
-    resetTouchInputs();
+    down.clear();
+    useHeld = false;
     const first = wrap.querySelector('button:not(:disabled)');
     if (first && !opts.noFocus) first.focus({ preventScroll:true });
   }
@@ -452,7 +406,7 @@
     $('modal').hidden = true;
     modalOpen = false;
     keyHook = null;
-    resetTouchInputs();
+    down.clear();
   }
 
   function newDay(forced) {
@@ -461,6 +415,7 @@
     S.day++; S.min = 360; S.streak = 0; S.rain = Math.random() < .2;
     S.energy = maxEn() * (forced ? .65 : 1);
     if (S.rain) for (const k in S.crops) wet[k] = 1;
+    // (the character stays where it is: no more teleport to the spawn point after sunrise)
     fade = 1.4;
     save(); refresh();
     toast(tr(S.rain ? 'newDayRain' : 'newDaySun', { day: S.day }), 3600);
@@ -608,94 +563,9 @@
       { t:tr('leave'), fn:closeModal }
     ]);
   }
-  function getLibraryCourses() {
-    return Array.isArray(CFG.LIBRARY_COURSES) ? CFG.LIBRARY_COURSES : [];
-  }
-  let courseSlideIdx = 0;
-
-  function openLibraryCoursesNotes(stage = 'courses', courseId = null, nextSlide = 0) {
-    const courses = getLibraryCourses();
-    const activeCourse = courses.find(c => c.id === courseId) || courses[0] || null;
-
-    if (stage === 'notes' && activeCourse) {
-      const pdfUrl = activeCourse.pdfUrl || '';
-      const slides = Array.isArray(activeCourse.slides) ? activeCourse.slides.filter(Boolean) : [];
-      courseSlideIdx = slides.length
-        ? Math.max(0, Math.min(nextSlide, slides.length - 1))
-        : 0;
-
-      const switcherHtml = courses.map(c => {
-        const on = c.id === activeCourse.id ? 'on' : '';
-        return `<button type="button" class="pillOpt ${on}" data-course-note="${escapeHtml(c.id)}">${escapeHtml(sText(c.title))}</button>`;
-      }).join('');
-
-      const imgHtml = slides.length
-        ? `<div style="width:100%;height:52dvh;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0b1b1e;border:1px solid var(--line);border-radius:6px;padding:8px">
-             <img src="${escapeHtml(slides[courseSlideIdx])}" alt="${escapeHtml(sText(activeCourse.title))}" style="max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:4px;display:block">
-           </div>
-           ${slides.length > 1 ? `
-             <div class="rowb" style="margin-top:8px">
-               <button type="button" id="cSlidePrev" class="btn" ${courseSlideIdx === 0 ? 'disabled' : ''}>← Prev</button>
-               <span class="tag">${courseSlideIdx + 1} / ${slides.length}</span>
-               <button type="button" id="cSlideNext" class="btn go" ${courseSlideIdx === slides.length - 1 ? 'disabled' : ''}>Next →</button>
-             </div>` : ''}`
-        : `<div class="workBox" style="border-style:solid;border-color:var(--line)">${escapeHtml(tr('noPdfYet'))}</div>`;
-
-      const btns = [
-        { t: tr('allCoursesBtn'), cls: 'go', fn: () => openLibraryCoursesNotes('courses', activeCourse.id) }
-      ];
-      if (pdfUrl) {
-        btns.push({ t: tr('openPdfNewTab'), fn: () => window.open(pdfUrl, '_blank', 'noopener') });
-      }
-      btns.push({ t: tr('back'), fn: openLibrary }, { t: tr('leave'), fn: closeModal });
-
-      openModal(
-        `<h2>${escapeHtml(sText(activeCourse.title))}</h2>
-         <div class="swatchRow">${switcherHtml}</div>
-         ${imgHtml}`,
-        btns,
-        { noFocus: true }
-      );
-
-      $('card').querySelectorAll('[data-course-note]').forEach(btn => {
-        btn.addEventListener('click', () => openLibraryCoursesNotes('notes', btn.dataset.courseNote, 0));
-      });
-      const prevBtn = $('cSlidePrev');
-      const nextBtn = $('cSlideNext');
-      if (prevBtn) prevBtn.addEventListener('click', () => openLibraryCoursesNotes('notes', activeCourse.id, courseSlideIdx - 1));
-      if (nextBtn) nextBtn.addEventListener('click', () => openLibraryCoursesNotes('notes', activeCourse.id, courseSlideIdx + 1));
-      return;
-    }
-
-    const listHtml = courses.map(c =>
-      `<button type="button" class="btn" data-open-course="${escapeHtml(c.id)}">
-        <div style="font-weight:800;color:var(--gold)">${escapeHtml(sText(c.title))}</div>
-        <div style="font-size:12.5px;color:var(--muted)">${escapeHtml(sText(c.desc))}</div>
-      </button>`
-    ).join('');
-
-    const btns = [];
-    if (activeCourse) {
-      btns.push({ t: tr('libNotesToggleNotes'), cls: 'go', fn: () => openLibraryCoursesNotes('notes', activeCourse.id, 0) });
-    }
-    btns.push({ t: tr('back'), fn: openLibrary }, { t: tr('leave'), fn: closeModal });
-
-    openModal(
-      `<h2>${escapeHtml(tr('coursesTitle'))}</h2><div class="btns">${listHtml || '<p>No courses listed.</p>'}</div>`,
-      btns,
-      { noFocus: true }
-    );
-
-    $('card').querySelectorAll('[data-open-course]').forEach(btn => {
-      btn.addEventListener('click', () => openLibraryCoursesNotes('notes', btn.dataset.openCourse, 0));
-    });
-  }
   function openLibrary() {
     const tot = ORDER.reduce((a, s) => a + S.fruits[s] * SUBJ[s].price, 0), cnt = ORDER.reduce((a, s) => a + S.fruits[s], 0);
-    const btns = [
-      { t:tr('libMixBtn'), cls:'go', fn:() => startQuiz('mix') },
-      { t:tr('libNotesToggleCourses'), fn:() => openLibraryCoursesNotes('courses') }
-    ];
+    const btns = [{ t:tr('libMixBtn'), cls:'go', fn:() => startQuiz('mix') }];
     if (DEV_MODE) btns.push({ t:tr('libSheetBtn'), fn:openSheetsModal });
     btns.push({ t:tr('sellAllBtn', { cnt, tot }), off:cnt < 1, fn:() => { const g = sellAll(1, null); toast(tr('soldFor', { coins: g })); openLibrary(); } });
     btns.push({ t:tr('leave'), fn:closeModal });
@@ -1281,189 +1151,6 @@
     $('qBack').addEventListener('click', () => showQuiz(key, v - 1));
     if (withLeave) $('qLeave').addEventListener('click', leaveQuiz);
   }
-  function showSummary(key) {
-    const ses = S.quizzes[key], N = ses.items.length;
-    const right = ses.log.filter(r => r && r.ok).length;
-    const html = topRow(key, N, N, false) + `<h2>${biLines('roundDone')}</h2><div class="q" style="font-size:30px;text-align:center">${right} / ${N}</div>` +
-      `<p>${biLines('roundScore', { right, total:N })}</p>`;
-    openModal(html, [
-      { t:tr('playAgain'), cls:'go', fn:() => { newSession(key); save(); showQuiz(key, 0); } },
-      { t:tr('done'), fn:closeModal }
-    ], { noFocus:true, key:e => { if (e.key === 'Enter') { newSession(key); save(); showQuiz(key, 0); } } });
-    wireTop(key, N, false);
-  }
-
-  // ===== Science flashcard fusion =====
-  // Word-only Science questions: type the answer -> the flashcard flips. 2 tries.
-  const FC_MAX_TRIES = 2;
-  const FC_SECOND_TRY_MULT = 1;    // reward multiplier if right only on the 2nd try (0.5 = half)
-  const FC_MAX_ANSWER_CHARS = 40;  // longer answers stay normal MCQs (too hard to type exactly)
-  const FC_CELEBRATE_MS = 2000;    // how long the clapping emojis stay on screen
-
-  const fcNorm = s => String(s == null ? '' : s).normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
-  const fcHasDigit = s => /\d/.test(String(s));
-
-  function isFlashcardQ(Q) {
-    if (Q.subj !== 'science') return false;
-    if (Q.ans.en.length > FC_MAX_ANSWER_CHARS || Q.ans.ms.length > FC_MAX_ANSWER_CHARS) return false;
-    return Q.opts.every(o => !fcHasDigit(o.en) && !fcHasDigit(o.ms));
-  }
-  function fcIsCorrect(Q, typed) {
-    const t = fcNorm(typed);
-    return !!t && (t === fcNorm(Q.ans.en) || t === fcNorm(Q.ans.ms));
-  }
-
-  function fcEnsureStyles() {
-    if ($('fcStyles')) return;
-    const st = document.createElement('style');
-    st.id = 'fcStyles';
-    st.textContent = `
-.fcScene{position:relative;perspective:900px;margin:10px 0 12px}
-.fcScene.fcVibe{animation:fcShake .45s ease-in-out}
-.fcCard{display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.2,.2,1)}
-.fcCard.flipped{transform:rotateY(180deg)}
-.fcFace{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:132px;padding:14px;text-align:center;border:2px solid var(--line,#2d4d52);border-radius:8px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.fcFront{background:#0e2226}
-.fcBack{background:#143036;transform:rotateY(180deg)}
-.fcBack.fcHit{border-color:var(--leaf,#7bd36f)}
-.fcBack.fcMiss{border-color:var(--gold,#f4c24f)}
-.fcAns{font-size:26px;font-weight:800;color:var(--gold,#f4c24f);overflow-wrap:anywhere}
-.fcSub{font-size:12.5px;color:var(--muted,#9db4b6)}
-.fcRow{display:flex;gap:8px}
-.fcRow .inp{flex:1;min-width:0;width:auto}
-.fcRow .btn{flex:0 0 auto;text-align:center}
-.fcRow .inp.fcShake{border-color:var(--bad,#e5594f);box-shadow:0 0 0 2px var(--bad,#e5594f);animation:fcShake .4s ease-in-out}
-.fcRow .inp.fcGlow{border-color:var(--leaf,#7bd36f);box-shadow:0 0 10px 3px rgba(123,211,111,.65);animation:fcGlow 1s ease-in-out}
-.fcMsg{min-height:22px;margin:6px 0 0;font-weight:800;font-size:14px}
-.fcMsg.bad{color:var(--bad,#e5594f)}
-.fcMsg.ok{color:var(--leaf,#7bd36f)}
-.fcMsg.meh{color:var(--gold,#f4c24f)}
-.fcHints{display:grid;gap:1px;font-size:11.5px;color:#fff}
-.fcClaps{position:absolute;inset:0;pointer-events:none}
-.fcClap{position:absolute;bottom:12%;font-size:26px;opacity:0;animation:fcFloat 1.7s ease-out forwards}
-@keyframes fcShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-@keyframes fcGlow{50%{box-shadow:0 0 18px 6px rgba(123,211,111,.95)}}
-@keyframes fcFloat{0%{opacity:0;transform:translateY(0) scale(.6) rotate(0deg)}15%{opacity:1}100%{opacity:0;transform:translateY(-120px) scale(1.15) rotate(var(--r,0deg))}}
-@media (prefers-reduced-motion:reduce){.fcCard{transition-duration:.01s}.fcScene.fcVibe,.fcRow .inp.fcShake,.fcRow .inp.fcGlow{animation:none}}`;
-    document.head.appendChild(st);
-  }
-
-  function fcClap(box) {
-    if (!box) return;
-    const dur = Math.max(.8, FC_CELEBRATE_MS / 1000 - .3);
-    for (let i = 0; i < 10; i++) {
-      const e = document.createElement('span');
-      e.className = 'fcClap';
-      e.textContent = '👏';
-      e.style.left = (6 + Math.random() * 84) + '%';
-      e.style.animationDuration = dur + 's';
-      e.style.animationDelay = (Math.random() * .3).toFixed(2) + 's';
-      e.style.setProperty('--r', (Math.random() * 50 - 25).toFixed(0) + 'deg');
-      box.appendChild(e);
-    }
-    setTimeout(() => { box.textContent = ''; }, FC_CELEBRATE_MS);
-  }
-
-  function showFlashcard(key, v, ses, Q, rec, head) {
-    fcEnsureStyles();
-    const N = ses.items.length, L = LANG, O = OTHER(LANG);
-    rec.tries = rec.tries || 0;
-    const done = !!rec.done;
-    const altAns = Q.ans[O] !== Q.ans[L] ? `<div class="fcSub">${esc(Q.ans[O])}</div>` : '';
-    const expl = Q.exp[L] ? `<div class="fcSub">${esc(Q.exp[L])}</div>` : '';
-    const html = head +
-      `<div class="fcScene" id="fcScene"><div class="fcCard${done ? ' flipped' : ''}" id="fcCard">` +
-        `<div class="fcFace fcFront"><div class="q" style="margin:0">${esc(Q.q[L])}</div>${Q.q[O] && Q.q[O] !== Q.q[L] ? `<div class="fcSub" style="color:var(--sky,#7cc4e8);font-weight:700">${esc(Q.q[O])}</div>` : ''}<div class="fcSub">${esc(tr('fcFront'))}</div></div>` +
-        `<div class="fcFace fcBack${done ? (rec.ok ? ' fcHit' : ' fcMiss') : ''}" id="fcBack"><div class="fcSub">${esc(tr('fcBackLabel'))}</div><div class="fcAns">${esc(Q.ans[L])}</div>${altAns}${expl}</div>` +
-      `</div><div class="fcClaps" id="fcClaps"></div></div>` +
-      (done ? '' : `<div class="fcRow"><input id="fcInp" class="inp" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(tr('fcPh'))}" aria-label="${esc(tr('fcPh'))}"><button type="button" id="fcCheck" class="btn go">${esc(tr('checkBtn'))}</button></div>`) +
-      `<p class="fcMsg" id="fcMsg" aria-live="polite"></p>` +
-      (done ? '' : `<div class="fcHints"><span>${esc(tr('fcHint1'))}</span><span>${esc(tr('fcHint2'))}</span></div>`);
-
-    openModal(html, [], { noFocus:true });
-    wireTop(key, v, true);
-
-    const fcard = $('fcCard'), back = $('fcBack'), msg = $('fcMsg'), scene = $('fcScene');
-    const alive = () => fcard.isConnected;   // false once the player has moved to another screen
-    const say = (cls, txt) => { msg.className = 'fcMsg ' + cls; msg.textContent = txt; };
-    const coinsWord = () => tr('coins').toLowerCase();
-    const addNext = () => {
-      if (!alive()) return;
-      const nx = document.createElement('button');
-      nx.type = 'button'; nx.className = 'btn go';
-      nx.textContent = v + 1 >= N ? tr('finishRound') : tr('nextQBtn');
-      nx.addEventListener('click', () => showQuiz(key, v + 1));
-      ($('card').querySelector('.btns') || $('card')).appendChild(nx);
-    };
-
-    // Revisiting an answered card (Back button / reload): show it flipped, no animation.
-    if (done) {
-      say(rec.ok ? 'ok' : 'meh', rec.ok ? tr('fcRight', { gain:rec.gain || 0, coins:coinsWord() }) : tr('fcLuck'));
-      addNext();
-      return;
-    }
-
-    const inp = $('fcInp'), chk = $('fcCheck');
-    let over = false;
-    const retrigger = (el, cls, ms) => {
-      el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
-      setTimeout(() => el.classList.remove(cls), ms);
-    };
-    const flip = ok => {
-      back.classList.add(ok ? 'fcHit' : 'fcMiss');
-      fcard.classList.add('flipped');
-      setTimeout(() => {                       // after the 0.7s flip finishes
-        if (!alive()) return;
-        if (ok) {
-          say('ok', tr('fcRight', { gain:rec.gain, coins:coinsWord() }));
-          retrigger(scene, 'fcVibe', 500);     // card vibrates
-          fcClap($('fcClaps'));                // clapping hands float up, gone after FC_CELEBRATE_MS
-        } else {
-          say('meh', tr('fcLuck'));
-        }
-        addNext();
-      }, 700);
-    };
-    const finish = ok => {
-      over = true;
-      inp.readOnly = true; chk.disabled = true;
-      rec.done = true; rec.ok = ok;
-      ses.idx = Math.max(ses.idx, v + 1);
-      say('', '');
-      if (ok) {
-        const mult = rec.tries <= 1 ? 1 : FC_SECOND_TRY_MULT;
-        rec.gain = Math.max(1, Math.round((8 + S.level * 3 + Math.min(S.streak, 5)) * mult));
-        S.coins += rec.gain; S.kp++; S.streak++;
-        S.prog.sci_ok = (S.prog.sci_ok || 0) + 1;
-        window.beep(700, .1);
-        checkMissions();
-        inp.classList.add('fcGlow');           // green outline shines, then the card flips
-        setTimeout(() => { if (alive()) flip(true); }, 450);
-      } else {
-        S.streak = 0;
-        flip(false);                           // 2nd miss: just flip, no shake
-      }
-      S.min += 20; refresh(); save();
-    };
-    const submit = () => {
-      if (over) return;
-      const typed = inp.value;
-      if (!fcNorm(typed)) { say('meh', tr('fcEmpty')); inp.focus(); return; }   // empty does not use a try
-      rec.tries++;
-      if (fcIsCorrect(Q, typed)) return finish(true);
-      window.beep(160, .2, 'sawtooth');
-      if (rec.tries >= FC_MAX_TRIES) return finish(false);
-      retrigger(inp, 'fcShake', 450);          // textbox vibrates
-      say('bad', tr('fcTryAgain'));            // red "Try again"
-      inp.select();
-      save();                                  // so leaving and coming back does not reset the tries
-    };
-
-    if (rec.tries >= 1) say('bad', tr('fcTryAgain'));   // came back mid-question: 1 chance left
-    chk.addEventListener('click', submit);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
-    inp.focus({ preventScroll:true });
-  }
 
   function showQuiz(key, v) {
     const ses = S.quizzes[key], N = ses.items.length;
@@ -1471,11 +1158,9 @@
     if (v >= N) return showSummary(key);
     const Q = ses.items[v], L = LANG, O = OTHER(LANG);
     const rec = ses.log[v] = ses.log[v] || {};
-    const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
-    const head = topRow(key, v, N, true) + `<h2>${esc(lab)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak}</p>`;
-    if (isFlashcardQ(Q)) return showFlashcard(key, v, ses, Q, rec, head);   // word-only Science: type the answer, flip the card
     let answered = rec.choice != null, sealed = needsWorking(Q) && !rec.unlocked && !answered;
-    let html = head +
+    const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
+    let html = topRow(key, v, N, true) + `<h2>${esc(lab)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak}</p>` +
       `<div class="q">${esc(Q.q[L])}</div>` +
       (Q.q[O] && Q.q[O] !== Q.q[L] ? `<div style="color:var(--sky);font-size:14px;font-weight:700;margin-top:-4px">${esc(Q.q[O])}</div>` : '');
     if (sealed) {
@@ -1559,6 +1244,18 @@
       S.min += 20; refresh(); save();
       showQuiz(key, v);                                    // redraw this page with the result
     }
+  }
+
+  function showSummary(key) {
+    const ses = S.quizzes[key], N = ses.items.length;
+    const right = ses.log.filter(r => r && r.ok).length;
+    const html = topRow(key, N, N, false) + `<h2>${biLines('roundDone')}</h2><div class="q" style="font-size:30px;text-align:center">${right} / ${N}</div>` +
+      `<p>${biLines('roundScore', { right, total:N })}</p>`;
+    openModal(html, [
+      { t:tr('playAgain'), cls:'go', fn:() => { newSession(key); save(); showQuiz(key, 0); } },
+      { t:tr('done'), fn:closeModal }
+    ], { noFocus:true, key:e => { if (e.key === 'Enter') { newSession(key); save(); showQuiz(key, 0); } } });
+    wireTop(key, N, false);
   }
 
   const SHIRTS = ['#d9534f','#5b8dd9','#e0a43a','#7a63d6','#43c59e','#d8527d','#e8e0cf'], HAIRS = ['#2a1a10','#5a3a1c','#c9a64a','#111','#7a2b1c'];
@@ -1834,7 +1531,7 @@
     for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y1 + 1); y++) for (let x = x0; x <= x1; x++) if (tiles[y * W + x] === T.TREE) spr.push({ y:(y + 1) * TS, f:() => drawTree(x, y) });
     for (const b of BLD) { if ((b.x + b.w) * TS < cam.x - 40 || b.x * TS > cam.x + vwW + 40 || (b.y + b.h) * TS < cam.y - 60 || (b.y - 2) * TS > cam.y + vhW) continue; spr.push({ y:(b.y + b.h) * TS - 2, f:() => drawBuilding(b, t) }); }
     for (const n of NPCS) spr.push({ y:n.y, f:() => drawHeroSprite(cx, n.x, n.y, n.dir, n.dx || n.dy, t, n.skin) });
-    const mv = !!(down.size || joyVec.active || tdir.up || tdir.down || tdir.left || tdir.right) && !modalOpen;
+    const mv = !!(down.size || tdir.up || tdir.down || tdir.left || tdir.right) && !modalOpen;
     spr.push({ y:S.py, f:() => drawHeroSprite(cx, S.px, S.py, S.dir, mv, t, S.skin, S.playerName, S.tool) });
     spr.sort((a, b) => a.y - b.y); spr.forEach(s => s.f());
     cx.font = '800 12px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineWidth = 3; cx.strokeStyle = '#10262a';
@@ -1855,20 +1552,12 @@
       S.min += dt * 7.5;
       if (S.min >= 1440) { toast(tr('lateSleep')); newDay(true); }
       let mx = 0, my = 0;
-      if (joyVec.active) {
-        mx = joyVec.x;
-        my = joyVec.y;
-      } else {
-        if (down.has('a') || down.has('arrowleft') || tdir.left) mx -= 1;
-        if (down.has('d') || down.has('arrowright') || tdir.right) mx += 1;
-        if (down.has('w') || down.has('arrowup') || tdir.up) my -= 1;
-        if (down.has('s') || down.has('arrowdown') || tdir.down) my += 1;
-      }
+      if (down.has('a') || down.has('arrowleft') || tdir.left) mx -= 1;
+      if (down.has('d') || down.has('arrowright') || tdir.right) mx += 1;
+      if (down.has('w') || down.has('arrowup') || tdir.up) my -= 1;
+      if (down.has('s') || down.has('arrowdown') || tdir.down) my += 1;
       if (mx || my) {
-        const mag = Math.min(1, Math.hypot(mx, my));
-        const l = Math.hypot(mx, my) || 1;
-        mx = (mx / l) * mag;
-        my = (my / l) * mag;
+        const l = Math.hypot(mx, my); mx /= l; my /= l;
         S.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 'l' : 'r') : (my < 0 ? 'u' : 'd');
         const sp = 150 * dt, nx = S.px + mx * sp; if (canStand(nx, S.py)) S.px = nx;
         const ny = S.py + my * sp; if (canStand(S.px, ny)) S.py = ny;
@@ -1889,7 +1578,6 @@
   }
 
   addEventListener('keydown', e => {
-    if (typeof e.key !== 'string') return;
     const k = e.key.toLowerCase();
     if (k === 'f' && !e.repeat && !modalOpen) { toggleFS(); return; }
     if (modalOpen) {
@@ -1899,85 +1587,19 @@
     }
     if (!started) return;
     if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
-    if (('wasd'.includes(k) && k.length === 1) || k.startsWith('arrow')) down.add(k);
+    if ('wasd'.includes(k) && k.length === 1 || k.startsWith('arrow')) down.add(k);
     else if (k === ' ' || k === 'enter') { if (!e.repeat) { useTool(); useCd = .28; } useHeld = true; }
     else if (k === 'e' && !e.repeat) interact();
     else if (k === 'm' && !e.repeat) openBigMap();
     else if (k >= '1' && k <= '4' && !e.repeat) selectSlot(+k - 1);
     else if (k === 'n' && !e.repeat) toggleNav();
   });
-  addEventListener('keyup', e => {
-    if (typeof e.key !== 'string') return;
-    const k = e.key.toLowerCase();
-    down.delete(k);
-    if (k === ' ' || k === 'enter') useHeld = false;
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); if (k === ' ' || k === 'enter') useHeld = false; });
+  addEventListener('blur', () => { down.clear(); useHeld = false; for (const d in tdir) tdir[d] = 0; });
+  document.querySelectorAll('#dpad [data-d]').forEach(b => {
+    const d = b.dataset.d, on = e => { e.preventDefault(); tdir[d] = 1; }, off = () => { tdir[d] = 0; };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
   });
-  addEventListener('blur', resetTouchInputs);
-
-  (function setupJoystick() {
-    const touchRoot = $('touch');
-    const dpad = $('dpad');
-    if (!touchRoot || !dpad) return;
-
-    dpad.innerHTML = '';
-    dpad.id = 'joystick';
-    dpad.style.cssText = 'position:relative;width:118px;height:118px;border-radius:999px;background:rgba(16,38,42,.72);border:2px solid var(--line);touch-action:none;user-select:none;flex:0 0 auto';
-
-    const knob = document.createElement('div');
-    knob.id = 'joyKnob';
-    knob.style.cssText = 'position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:999px;background:var(--gold);border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);transform:translate(-50%,-50%);pointer-events:none';
-    dpad.appendChild(knob);
-
-    const maxR = 34;
-    let activePointerId = null;
-
-    const updateStick = (clientX, clientY) => {
-      const rect = dpad.getBoundingClientRect();
-      const cx0 = rect.left + rect.width / 2;
-      const cy0 = rect.top + rect.height / 2;
-      let dx = clientX - cx0;
-      let dy = clientY - cy0;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxR) {
-        dx = (dx / dist) * maxR;
-        dy = (dy / dist) * maxR;
-      }
-      knob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
-      if (dist < 6) {
-        joyVec.x = 0;
-        joyVec.y = 0;
-        joyVec.active = false;
-      } else {
-        joyVec.x = dx / maxR;
-        joyVec.y = dy / maxR;
-        joyVec.active = true;
-      }
-    };
-
-    dpad.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      activePointerId = e.pointerId;
-      dpad.setPointerCapture(e.pointerId);
-      updateStick(e.clientX, e.clientY);
-    });
-    dpad.addEventListener('pointermove', e => {
-      if (e.pointerId !== activePointerId) return;
-      e.preventDefault();
-      updateStick(e.clientX, e.clientY);
-    });
-    const releaseStick = e => {
-      if (activePointerId !== null && e.pointerId !== activePointerId) return;
-      activePointerId = null;
-      joyVec.x = 0;
-      joyVec.y = 0;
-      joyVec.active = false;
-      knob.style.transform = 'translate(-50%, -50%)';
-    };
-    dpad.addEventListener('pointerup', releaseStick);
-    dpad.addEventListener('pointercancel', releaseStick);
-    dpad.addEventListener('lostpointercapture', releaseStick);
-  })();
-
   $('bUse').addEventListener('pointerdown', e => { e.preventDefault(); useTool(); useCd = .28; useHeld = true; });
   ['pointerup','pointerleave','pointercancel'].forEach(ev => $('bUse').addEventListener(ev, () => { useHeld = false; }));
   $('bTalk').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
@@ -1985,7 +1607,7 @@
     $('touch').classList.add('show');
     document.body.classList.add('touchUI');
   }
-  // Portrait phones: the on-screen controls are drawn on top of hotbar slots 1 and 3, so taps on them never reach the hotbar.
+  // Portrait phones: the on-screen D-pad is drawn on top of hotbar slots 1 and 3, so taps on them never reach the hotbar.
   // Lift the hotbar to the right, above the USE/TALK buttons (and the toast above it) so every slot can be tapped.
   (function () {
     const st = document.createElement('style');
