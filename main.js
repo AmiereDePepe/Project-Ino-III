@@ -83,7 +83,11 @@
       equipped: 'Equipped: {tool}', handsFree: 'Hands free. Press the same number again to equip it.',
       nothingEquipped: 'Nothing equipped. Press 1-4 to equip a tool or seeds.',
       navBtn: '🧭 Arrow', navOn: 'Quest arrows ON', navOff: 'Quest arrows OFF',
-      navRipe: 'Ripe crop', navGrowing: 'Your crops', navSoil: 'Tilled soil', navDry: 'Soil to water'
+      navRipe: 'Ripe crop', navGrowing: 'Your crops', navSoil: 'Tilled soil', navDry: 'Soil to water',
+      missionResetIn: 'Comes back in {time}', missionBack: '🔁 Mission "{title}" is available again!',
+      placeBtn: '📍 Places', placeTitle: '📍 Show the way to a place', placeDesc: 'Pick one place. Only its arrow is shown until you get there.',
+      placeOff: 'Turn off place arrow', placeOn: '📍 Arrow to {name} is ON', placeCleared: 'Place arrow OFF', placeArrived: '📍 You arrived at {name}!',
+      placeNow: 'showing now'
     },
     ms: {
       leaveQuiz: '✖ Keluar', quizLeft: 'Anda keluar dari kuiz. Kemajuan anda disimpan, jadi datanglah semula bila-bila masa!',
@@ -98,7 +102,11 @@
       equipped: 'Dipegang: {tool}', handsFree: 'Tangan kosong. Tekan nombor yang sama lagi untuk memegangnya.',
       nothingEquipped: 'Tiada yang dipegang. Tekan 1-4 untuk memegang alat atau benih.',
       navBtn: '🧭 Anak panah', navOn: 'Anak panah misi HIDUP', navOff: 'Anak panah misi MATI',
-      navRipe: 'Tanaman masak', navGrowing: 'Tanaman anda', navSoil: 'Tanah dicangkul', navDry: 'Tanah untuk disiram'
+      navRipe: 'Tanaman masak', navGrowing: 'Tanaman anda', navSoil: 'Tanah dicangkul', navDry: 'Tanah untuk disiram',
+      missionResetIn: 'Kembali dalam {time}', missionBack: '🔁 Misi "{title}" boleh dibuat semula!',
+      placeBtn: '📍 Tempat', placeTitle: '📍 Tunjuk jalan ke sesuatu tempat', placeDesc: 'Pilih satu tempat. Hanya anak panahnya ditunjukkan sehingga anda sampai.',
+      placeOff: 'Matikan anak panah tempat', placeOn: '📍 Anak panah ke {name} HIDUP', placeCleared: 'Anak panah tempat MATI', placeArrived: '📍 Anda sudah sampai di {name}!',
+      placeNow: 'sedang ditunjukkan'
     }
   };
   function trL(lang, key, vars) {
@@ -202,7 +210,7 @@
     crops: {}, tool: 0, px: (HUBX + .5) * TS, py: 68.5 * TS, dir: 'd', streak: 0, rain: false,
     prog: { harvest:0, math_ok:0, sci_ok:0, water:0 },
     activeMissionId: 'm1', missions: defaultMissions(),
-    nav:true, seenQ:{ math:[], science:[] }, quizzes:{}
+    nav:true, placeNav:null, seenQ:{ math:[], science:[] }, quizzes:{}, quizVer:2
   });
   let S = defaults();
   const maxEn = () => 80 + S.level * 20;
@@ -212,7 +220,7 @@
   let started = false, modalOpen = false, keyHook = null, useHeld = false, useCd = 0, nearB = null, fade = 0, hudT = 0, saveT = 0;
   const down = new Set(), tdir = { up:0, down:0, left:0, right:0 };
   const cam = { x:0, y:0 };
-  let navTargets = [], navBtn = null;
+  let navTargets = [], navBtn = null, placeBtn = null;
 
   function escapeHtml(s) {
   return String(s || '')
@@ -265,6 +273,7 @@
     $('bUse').textContent = tr('use');
     $('bTalk').textContent = tr('talk');
     updateNavBtn();
+    updatePlaceBtn();
     updateFSBtn();
   }
   function setLanguage(nextLang, silent) {
@@ -292,12 +301,39 @@
     toast(tr('trackingMission', { title: sText(found.title) }));
     openMissionBoard();
   }
+  // ---------- Missions refresh: every finished mission becomes incomplete again 12 hours (real time) after it was finished ----------
+  const MISSION_RESET_MS = 12 * 60 * 60 * 1000;
+  // Progress counts from the moment the mission (re)started, so a refreshed mission starts again from 0.
+  const missionProg = m => Math.max(0, (S.prog[m.type] || 0) - (m.base || 0));
+  function fmtLeft(ms) {
+    const mins = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(mins / 60), mm = mins % 60;
+    return h ? `${h}h ${String(mm).padStart(2, '0')}m` : `${mm}m`;
+  }
+  function refreshMissions() {
+    const now = Date.now();
+    let changed = false;
+    for (const m of S.missions) {
+      if (!m.done) continue;
+      if (!m.doneAt) { m.doneAt = now; changed = true; continue; }        // finished before this update: its 12 hours start now
+      if (now - m.doneAt >= MISSION_RESET_MS) {
+        m.done = false; delete m.doneAt;
+        m.base = S.prog[m.type] || 0;
+        changed = true;
+        toast(trL(LANG, 'missionBack', { title: sText(m.title) }), 3600);
+      }
+    }
+    if (changed) {
+      if (!S.missions.find(m => m.id === S.activeMissionId && !m.done)) { const o = S.missions.find(m => !m.done); if (o) S.activeMissionId = o.id; }
+      save(); refresh();
+      if (modalOpen && $('card') && $('card').dataset.board === '1') openMissionBoard();
+    }
+  }
   function checkMissions() {
     let completedNow = false;
     for (const m of S.missions) {
       if (m.done) continue;
-      if ((S.prog[m.type] || 0) >= m.target) {
-        m.done = true;
+      if (missionProg(m) >= m.target) {
+        m.done = true; m.doneAt = Date.now();
         S.coins += m.rewardCoins;
         S.kp += m.rewardKp;
         completedNow = true;
@@ -354,7 +390,7 @@
     const doneCnt = S.missions.filter(m => m.done).length;
     const tracked = getTrackedMission();
     if (tracked && !tracked.done) {
-      const cur = Math.min(tracked.target, S.prog[tracked.type] || 0);
+      const cur = Math.min(tracked.target, missionProg(tracked));
       $('missionHud').textContent = `🎯 ${sText(tracked.title)} (${cur}/${tracked.target}) · ${doneCnt}/${S.missions.length}`;
     } else {
       $('missionHud').textContent = `🎯 ${tr('missions')}: ${doneCnt}/${S.missions.length}`;
@@ -369,6 +405,7 @@
   function openModal(html, btns, opts) {
     opts = opts || {};
     const c = $('card');
+    delete c.dataset.board;
     c.innerHTML = html;
     const wrap = document.createElement('div');
     wrap.className = 'btns';
@@ -424,7 +461,9 @@
     try {
       const soil = [];
       for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.SOIL) soil.push(i);
-      localStorage.setItem(KEY, JSON.stringify({ S, soil, customBank:BANK }));
+      const wetList = [];
+      for (let i = 0; i < wet.length; i++) if (wet[i]) wetList.push(i);
+      localStorage.setItem(KEY, JSON.stringify({ S, soil, wet:wetList, customBank:BANK }));
     } catch (e) {}
   }
   function loadSave() {
@@ -447,7 +486,10 @@
     if (!S.activeMissionId && S.missions[0]) S.activeMissionId = S.missions[0].id;
     if (d.customBank && Array.isArray(d.customBank.math) && Array.isArray(d.customBank.science)) BANK = d.customBank;
     (d.soil || []).forEach(i => { if (tiles[i] === T.GRASS) tiles[i] = T.SOIL; });
+    for (const k in S.crops) { const i = +k; if (!S.crops[k] || !SUBJ[S.crops[k].s]) { delete S.crops[k]; continue; } if (tiles[i] !== T.SOIL) tiles[i] = T.SOIL; }
+    (d.wet || []).forEach(i => { if (tiles[i] === T.SOIL) wet[i] = 1; });
     if (S.rain) for (const k in S.crops) wet[k] = 1;
+    if (d.S.quizVer !== 2) { S.quizzes = {}; S.quizVer = 2; }   // old unfinished rounds had Sheet questions without English or with the wrong answer
   }
 
   function blockedTile(tx, ty) {
@@ -462,19 +504,35 @@
   }
   function target() { const d = DV[S.dir]; return [Math.floor(S.px / TS) + d[0], Math.floor((S.py - 2) / TS) + d[1]]; }
 
+  // ---------- Harvesting: a ripe crop is picked when you face it, stand on it, or stand right next to it ----------
+  // (before, the player could only harvest the one tile in front of them, so walking onto a crop made it impossible to pick)
+  function ripeCropNear() {
+    const [fx0, fy0] = target();
+    const ptx = Math.floor(S.px / TS), pty = Math.floor((S.py - 2) / TS);
+    const cand = [[fx0, fy0], [ptx, pty]];
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) cand.push([ptx + dx, pty + dy]);
+    for (const [x, y] of cand) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const c = S.crops[y * W + x];
+      if (c && SUBJ[c.s] && stageOf(c) === 3) return { k:y * W + x, x, y, c };
+    }
+    return null;
+  }
+  function harvestCrop(h) {
+    const c = h.c;
+    S.fruits[c.s] = (S.fruits[c.s] || 0) + 1; S.kp++; delete S.crops[h.k];
+    S.prog.harvest = (S.prog.harvest || 0) + 1;
+    fx((h.x + .5) * TS, h.y * TS, '+1 ' + sText(SUBJ[c.s].crop), SUBJ[c.s].col);
+    window.beep(700, .1);
+    checkMissions(); refresh(); save();
+  }
   function useTool() {
     if (modalOpen || !started) return;
+    const ripe = ripeCropNear();
+    if (ripe) { harvestCrop(ripe); return; }                  // harvesting is free: it never needs energy
     const [tx, ty] = target();
     if (tx < 0 || ty < 0 || tx >= W || ty >= H) return;
-    const k = ty * W + tx, c = S.crops[k], t = tiles[k], cxp = (tx + .5) * TS, cyp = ty * TS;
-    if (c && stageOf(c) === 3) {
-      if (!spend(1)) return;
-      S.fruits[c.s]++; S.kp++; delete S.crops[k];
-      S.prog.harvest = (S.prog.harvest || 0) + 1;
-      fx(cxp, cyp, '+1 ' + sText(SUBJ[c.s].crop), SUBJ[c.s].col);
-      window.beep(700, .1);
-      checkMissions(); refresh(); return;
-    }
+    const k = ty * W + tx, c = S.crops[k], t = tiles[k];
     if (S.tool < 0) { toast(tr('nothingEquipped')); return; }
     if (S.tool === 0) {
       if (occ[k]) { toast(tr('hoeOpenGrass')); return; }
@@ -485,7 +543,7 @@
       if (t === T.SOIL) {
         if (wet[k]) { toast(tr('alreadyWatered')); return; }
         if (!spend(1.5)) return;
-        wet[k] = 1; S.prog.water = (S.prog.water || 0) + 1; window.beep(300, .07, 'sine', .04);
+        wet[k] = 1; S.prog.water = (S.prog.water || 0) + 1; window.beep(300, .07, 'sine', .04); save();
         checkMissions(); refresh();
       } else toast(tr('waterSoilOnly'));
     } else {
@@ -593,9 +651,10 @@
 
   function openMissionBoard() {
     const listHtml = S.missions.map(m => {
-      const cur = Math.min(m.target, S.prog[m.type] || 0);
+      const cur = m.done ? m.target : Math.min(m.target, missionProg(m));
       const isActive = !m.done && m.id === S.activeMissionId;
-      const actionBtn = m.done ? '' : `<button type="button" class="chooseBtn ${isActive ? 'on' : ''}" data-pick="${escapeHtml(m.id)}">${escapeHtml(isActive ? tr('active') : tr('choose'))}</button>`;
+      const left = m.done && m.doneAt ? Math.max(0, MISSION_RESET_MS - (Date.now() - m.doneAt)) : 0;
+      const actionBtn = m.done ? `<span style="font-size:11.5px;font-weight:800;color:var(--sky);white-space:nowrap">⏳ ${escapeHtml(tr('missionResetIn', { time: fmtLeft(left) }))}</span>` : `<button type="button" class="chooseBtn ${isActive ? 'on' : ''}" data-pick="${escapeHtml(m.id)}">${escapeHtml(isActive ? tr('active') : tr('choose'))}</button>`;
       return `<div class="mItem ${m.done ? 'done' : ''} ${isActive ? 'activeMission' : ''}">
         <div style="flex:1;min-width:0">
           <div style="font-weight:800;color:${m.done ? 'var(--leaf)' : 'var(--chalk)'}">${m.done ? '✅' : '🎯'} ${escapeHtml(sText(m.title))}</div>
@@ -611,6 +670,7 @@
     if (DEV_MODE) btns.push({ t:tr('createMissionBtn'), cls:'go', fn:openCreateMission });
     btns.push({ t:tr('close'), fn:closeModal });
     openModal(`<h2>${escapeHtml(tr('missionHall'))}</h2><p>${escapeHtml(DEV_MODE ? tr('missionDescDev') : tr('missionDescPlayer'))}</p><div style="display:grid;gap:6px">${listHtml}</div>`, btns, { noFocus:true });
+    $('card').dataset.board = '1';
     $('card').querySelectorAll('[data-pick]').forEach(btn => btn.addEventListener('click', () => selectMission(btn.dataset.pick)));
   }
 
@@ -641,7 +701,7 @@
         const labelsEn = { math_ok:`Solve ${target} Year 4 Math question(s).`, sci_ok:`Solve ${target} Year 4 Science question(s).`, harvest:`Harvest ${target} crop(s).`, water:`Water ${target} soil tile(s).` };
         const labelsMs = { math_ok:`Selesaikan ${target} soalan Matematik Tahun 4.`, sci_ok:`Selesaikan ${target} soalan Sains Tahun 4.`, harvest:`Tuai ${target} tanaman.`, water:`Siram ${target} petak tanah.` };
         const newId = 'custom_' + Date.now();
-        S.missions.push({ id:newId, title:{ en:title, ms:title }, desc:{ en:labelsEn[type], ms:labelsMs[type] }, type, target, rewardCoins, rewardKp:Math.max(1, Math.round(rewardCoins / 15)), done:false });
+        S.missions.push({ id:newId, title:{ en:title, ms:title }, desc:{ en:labelsEn[type], ms:labelsMs[type] }, type, target, rewardCoins, rewardKp:Math.max(1, Math.round(rewardCoins / 15)), done:false, base:S.prog[type] || 0 });
         S.activeMissionId = newId;
         save(); refresh(); openMissionBoard();
       }},
@@ -1070,6 +1130,94 @@
     return err <= TOLERANCE ? 'near' : 'far';
   }
 
+
+  // =====================================================================
+  //  DWIBAHASA FIX FOR GOOGLE SHEET QUESTIONS
+  //  The Sheet only has one column per field, so its Science rows arrive in Bahasa Melayu only and the
+  //  game showed BM even in English mode. English for the Sheet's current rows lives here.
+  //  For NEW rows you can also write both languages in the same cell: "English text // Teks Bahasa Melayu".
+  // =====================================================================
+  const SHEET_EN_PAIRS = [
+    // questions
+    ['Antara berikut, haiwan manakah bernafas menggunakan spirakel?', 'Which of the following animals breathes through spiracles?'],
+    ['Apakah ciri utama haiwan vertebrata?', 'What is the main characteristic of vertebrates?'],
+    ['Apakah ciri utama haiwan amfibia?', 'What is the main characteristic of amphibians?'],
+    ['Antara berikut, yang manakah ciri utama haiwan mamalia?', 'Which of the following is the main characteristic of mammals?'],
+    ['Apakah organ yang digunakan oleh ikan untuk bernafas di dalam air?', 'Which organ does a fish use to breathe in water?'],
+    ['Cacing tanah bernafas menggunakan organ apakah?', 'Which organ does an earthworm use to breathe?'],
+    ['Antara berikut, yang manakah contoh haiwan reptilia?', 'Which of the following is an example of a reptile?'],
+    ['Antara berikut, yang manakah haiwan invertebrata?', 'Which of the following is an invertebrate?'],
+    ['Apakah ciri utama haiwan burung?', 'What is the main characteristic of birds?'],
+    ['Mengapakah katak dikelaskan sebagai haiwan amfibia?', 'Why is a frog classified as an amphibian?'],
+    ['Antara berikut, yang manakah pengelasan haiwan yang betul?', 'Which of the following classifies animals correctly?'],
+    // answer choices
+    ['Kucing', 'Cat'], ['Belalang', 'Grasshopper'], ['Ikan', 'Fish'], ['Cacing', 'Worm'],
+    ['Tidak mempunyai tulang belakang', 'Does not have a backbone'], ['Mempunyai tulang belakang', 'Has a backbone'],
+    ['Tidak mempunyai rangka badan', 'Does not have a skeleton'], ['Hidup sepenuhnya di dalam air', 'Lives entirely in water'],
+    ['Sentiasa hidup di dalam air sahaja', 'Always lives only in water'], ['Badannya dilitupi sisik kering', 'Its body is covered with dry scales'],
+    ['Membiak di air dan hidup di darat semasa dewasa', 'Breeds in water and lives on land as an adult'],
+    ['Mempunyai bulu untuk penebat badan', 'Has fur to keep its body warm'],
+    ['Bertelur dengan cengkerang keras', 'Lays eggs with hard shells'], ['Menyusukan anaknya dengan susu', 'Feeds its young with milk'],
+    ['Bernafas menggunakan insang sepanjang hayat', 'Breathes through gills all its life'],
+    ['Peparu', 'Lungs'], ['Spirakel', 'Spiracles'], ['Insang', 'Gills'], ['Kulit lembap', 'Moist skin'], ['Trakea', 'Trachea'],
+    ['Katak', 'Frog'], ['Buaya', 'Crocodile'], ['Ikan emas', 'Goldfish'], ['Kelawar', 'Bat'],
+    ['Ikan keli', 'Catfish'], ['Ular sawa', 'Python'], ['Udang', 'Prawn'], ['Kura-kura', 'Tortoise'],
+    ['Badannya dilitupi sisik dan bernafas menggunakan insang', 'Its body is covered with scales and it breathes through gills'],
+    ['Badannya berbulu, bersayap dan berparuh serta bertelur', 'It has feathers, wings and a beak, and lays eggs'],
+    ['Kulitnya lembap dan bernafas melalui kulit', 'Its skin is moist and it breathes through its skin'],
+    ['Kerana ia hidup sepenuhnya di dalam air', 'Because it lives entirely in water'],
+    ['Kerana ia hidup di air dan di darat semasa dewasa', 'Because it lives in water and on land as an adult'],
+    ['Kerana ia berbulu dan menyusukan anaknya', 'Because it has fur and feeds its young with milk'],
+    ['Kerana ia bernafas menggunakan spirakel', 'Because it breathes through spiracles'],
+    ['Vertebrata ialah haiwan yang tidak mempunyai tulang belakang', 'Vertebrates are animals without a backbone'],
+    ['Invertebrata ialah haiwan yang mempunyai tulang belakang', 'Invertebrates are animals with a backbone'],
+    ['Vertebrata ialah haiwan yang mempunyai tulang belakang, manakala invertebrata tidak', 'Vertebrates are animals with a backbone, while invertebrates have none'],
+    ['Semua haiwan termasuk dalam kumpulan vertebrata', 'All animals belong to the vertebrate group'],
+    // explanations
+    ['Spirakel ialah liang pernafasan yang terdapat pada badan serangga. Belalang menggunakan spirakel untuk bernafas.',
+      'Spiracles are breathing holes on the body of an insect. A grasshopper uses its spiracles to breathe.'],
+    ['Haiwan vertebrata ialah haiwan yang mempunyai tulang belakang sebagai sokongan utama badannya. Haiwan invertebrata pula tidak mempunyai tulang belakang.',
+      'Vertebrates are animals that have a backbone as the main support of their body. Invertebrates do not have a backbone.'],
+    ['Amfibia ialah haiwan vertebrata yang membiak di dalam air dan hidup di darat semasa dewasa. Contohnya katak dan kodok.',
+      'Amphibians are vertebrates that breed in water and live on land as adults. Examples are frogs and toads.'],
+    ['Mamalia ialah haiwan vertebrata yang berbulu atau berambut dan menyusukan anaknya dengan susu. Contohnya kucing, gajah dan manusia.',
+      'Mammals are vertebrates that have fur or hair and feed their young with milk. Examples are cats, elephants and humans.'],
+    ['Ikan bernafas menggunakan insang yang mengambil oksigen terlarut daripada air. Insang terletak di kiri dan kanan kepala ikan.',
+      'Fish breathe using gills, which take in oxygen dissolved in the water. The gills are on the left and right sides of the head.'],
+    ['Cacing tanah tidak mempunyai peparu atau insang, dan bernafas melalui kulitnya yang sentiasa lembap. Oksigen meresap masuk melalui kulit lembap.',
+      'An earthworm has no lungs or gills, so it breathes through its skin, which is always moist. Oxygen passes in through the moist skin.'],
+    ['Reptilia ialah haiwan vertebrata yang berkulit kering dan bersisik serta bernafas menggunakan peparu. Contohnya ular, buaya dan kura-kura.',
+      'Reptiles are vertebrates with dry, scaly skin that breathe using lungs. Examples are snakes, crocodiles and tortoises.'],
+    ['Invertebrata ialah haiwan yang tidak mempunyai tulang belakang. Contohnya udang, cacing dan siput.',
+      'Invertebrates are animals without a backbone. Examples are prawns, worms and snails.'],
+    ['Burung ialah haiwan vertebrata yang berbulu, bersayap, berparuh dan bertelur. Burung bernafas menggunakan peparu.',
+      'Birds are vertebrates that have feathers, wings and a beak, and lay eggs. Birds breathe using lungs.'],
+    ['Katak mempunyai dua alam hidup, iaitu air dan darat, dan dikelaskan dalam kumpulan amfibia. Katak membiak di dalam air dan bernafas menggunakan peparu serta kulit lembap apabila dewasa.',
+      'A frog lives in two habitats, water and land, so it is classified as an amphibian. Frogs breed in water, and as adults they breathe using their lungs and moist skin.'],
+    ['Haiwan dikelaskan kepada vertebrata (mempunyai tulang belakang) dan invertebrata (tidak mempunyai tulang belakang). Contoh vertebrata ialah ikan, burung dan mamalia.',
+      'Animals are classified as vertebrates (with a backbone) and invertebrates (without a backbone). Examples of vertebrates are fish, birds and mammals.'],
+    ['Syabas!', 'Great job!']
+  ];
+  const trKey = t => String(t == null ? '' : t).normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+  const SHEET_EN = new Map(SHEET_EN_PAIRS.map(p => [trKey(p[0]), p[1]]));
+  // { en, ms } where both sides are the same Malay text -> fill in the English side when we know it
+  function fillEn(o) {
+    if (!o || o.en !== o.ms) return o;
+    const en = SHEET_EN.get(trKey(o.ms));
+    return en ? { en, ms:o.ms } : o;
+  }
+  // The Sheet's Answer column says e.g. "B – Belalang". Read the letter (or the text after it) to find the right choice.
+  function sheetAnswerIndex(raw, opts) {
+    const a = String(raw == null ? '' : raw).trim();
+    const m = /^([A-Da-d])\s*(?:[\u2010-\u2015\-.:)]|$)\s*(.*)$/.exec(a);
+    if (m) {
+      const i = 'ABCD'.indexOf(m[1].toUpperCase());
+      if (i < opts.length) return i;
+    }
+    const t = trKey(m ? m[2] : a);
+    return t ? opts.findIndex(o => trKey(o.en) === t || trKey(o.ms) === t) : -1;
+  }
+
   // ---------- No-repeat question deck ----------
   const qKey = item => biText(item.q).en.trim().toLowerCase();
   function poolFor(subj) {
@@ -1107,11 +1255,13 @@
     const ab = biText(item.ans);
     let ansI = opts.findIndex(o => o.en === ab.en);
     if (ansI < 0) ansI = opts.findIndex(o => o.ms === ab.ms);
+    if (ansI < 0) ansI = sheetAnswerIndex(ab.ms, opts);          // Sheet answers like "B – Belalang"
     if (ansI < 0) ansI = 0;
-    const order = shuffle(opts.map((_, i) => i));
+    const bOpts = opts.map(fillEn);                                // add English to Malay-only Sheet text
+    const order = shuffle(bOpts.map((_, i) => i));
     return Object.assign({}, item, {
-      subj, q:biText(item.q), ans:opts[ansI], exp:biText(item.exp || ''), tip:biText(item.tip || ''),
-      opts:order.map(i => opts[i]), correct:order.indexOf(ansI)
+      subj, q:fillEn(biText(item.q)), ans:bOpts[ansI], exp:fillEn(biText(item.exp || '')), tip:fillEn(biText(item.tip || '')),
+      opts:order.map(i => bOpts[i]), correct:order.indexOf(ansI)
     });
   }
 
@@ -1437,8 +1587,46 @@
     const home = BLD.find(x => x.id === 'home');
     return home ? door(home) : null;
   }
+  // ---------- PLACE ARROW: pick one place and ONLY its arrow is shown (quest arrows hide) until you arrive ----------
+  const PLACE_COL = '#5ec8f2';
+  const placeDoor = b => ({ x:(b.dx + .5) * TS, y:(b.y + b.h) * TS - 2 });
+  function placeTarget() {
+    const b = S.placeNav && BLD.find(x => x.id === S.placeNav);
+    if (!b) return null;
+    const d = placeDoor(b);
+    return { x:d.x, y:d.y, n:'📍', title:sText(b.name), name:sText(b.name), tracked:true, place:true, col:PLACE_COL };
+  }
+  function setPlaceNav(id) {
+    const b = id && BLD.find(x => x.id === id);
+    S.placeNav = b ? b.id : null;
+    navTargets = questTargets(); updatePlaceBtn(); save();
+    toast(b ? tr('placeOn', { name:sText(b.name) }) : tr('placeCleared'), 1800);
+  }
+  function checkPlaceArrival() {
+    const b = S.placeNav && BLD.find(x => x.id === S.placeNav);
+    if (!b) { S.placeNav = null; return; }
+    const d = placeDoor(b);
+    if (Math.hypot(d.x - S.px, d.y - S.py) < TS * 2.2) {
+      S.placeNav = null; updatePlaceBtn(); save();
+      window.beep(660, .08); setTimeout(() => window.beep(880, .1), 90);
+      toast(tr('placeArrived', { name:sText(b.name) }), 2600);
+    }
+  }
+  function openPlacePicker() {
+    const btns = BLD.map(b => ({
+      t: (b.id === S.placeNav ? '📍 ' : '') + sText(b.name) + (b.id === S.placeNav ? ' (' + tr('placeNow') + ')' : ''),
+      cls: b.id === S.placeNav ? 'go' : '',
+      fn: () => { closeModal(); setPlaceNav(b.id); }
+    }));
+    btns.push({ t:tr('placeOff'), off:!S.placeNav, fn:() => { closeModal(); setPlaceNav(null); } });
+    btns.push({ t:tr('close'), fn:closeModal });
+    openModal(`<h2>${escapeHtml(tr('placeTitle'))}</h2><p>${escapeHtml(tr('placeDesc'))}</p>`, btns, { noFocus:true });
+  }
   function questTargets() {
-    if (!started || S.nav === false) return [];
+    if (!started) return [];
+    const pt = placeTarget();
+    if (pt) return [pt];                                   // a chosen place: only that one arrow
+    if (S.nav === false) return [];
     const tracked = getTrackedMission(), out = [];
     S.missions.forEach((m, i) => {
       if (m.done || out.length >= 4) return;
@@ -1450,8 +1638,8 @@
   function drawQuestArrows(t, vwW, vhW) {
     if (!navTargets.length || !started) return;
     const ox = Math.round(cam.x), oy = Math.round(cam.y), pxs = S.px - ox, pys = S.py - 18 - oy;
-    const badge = (x, y, n, big) => {
-      cx.fillStyle = '#10262a'; cx.strokeStyle = NAV_COL; cx.lineWidth = 2;
+    const badge = (x, y, n, big, col) => {
+      cx.fillStyle = '#10262a'; cx.strokeStyle = col || NAV_COL; cx.lineWidth = 2;
       cx.beginPath(); cx.arc(x, y, big ? 9 : 7.5, 0, 7); cx.fill(); cx.stroke();
       cx.fillStyle = '#f4efe0'; cx.font = '800 ' + (big ? 12 : 10.5) + 'px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(String(n), x, y + .5);
     };
@@ -1461,20 +1649,20 @@
       const tx = nt.x - ox, ty = nt.y - oy, bob = Math.sin(t / 220 + k) * 4;
       cx.globalAlpha = nt.tracked ? 1 : .8;
       if (tx > 10 && tx < vwW - 10 && ty > 24 && ty < vhW - 10) {            // destination is on the screen: bobbing marker
-        cx.fillStyle = NAV_COL; cx.strokeStyle = '#10262a'; cx.lineWidth = 3;
+        cx.fillStyle = nt.col || NAV_COL; cx.strokeStyle = '#10262a'; cx.lineWidth = 3;
         cx.beginPath(); cx.moveTo(tx, ty - 6 + bob); cx.lineTo(tx - 9, ty - 21 + bob); cx.lineTo(tx + 9, ty - 21 + bob); cx.closePath(); cx.stroke(); cx.fill();
-        badge(tx, ty - 31 + bob, nt.n, nt.tracked);
+        badge(tx, ty - 31 + bob, nt.n, nt.tracked, nt.col);
       }
       const dx = nt.x - S.px, dy = nt.y - S.py, dist = Math.hypot(dx, dy);
       if (dist <= TS * 4) return;
       const a = Math.atan2(dy, dx), R = 54 + k * 15 + Math.sin(t / 260) * 3, ax = pxs + Math.cos(a) * R, ay = pys + Math.sin(a) * R, sc = nt.tracked ? 1 : .8;
       cx.save(); cx.translate(ax, ay); cx.rotate(a); cx.scale(sc, sc);
-      cx.fillStyle = NAV_COL; cx.strokeStyle = '#10262a'; cx.lineWidth = 3;
+      cx.fillStyle = nt.col || NAV_COL; cx.strokeStyle = '#10262a'; cx.lineWidth = 3;
       cx.beginPath(); cx.moveTo(15, 0); cx.lineTo(-8, -10); cx.lineTo(-3, 0); cx.lineTo(-8, 10); cx.closePath(); cx.stroke(); cx.fill();
       cx.restore();
-      badge(ax - Math.cos(a) * 17 * sc, ay - Math.sin(a) * 17 * sc, nt.n, nt.tracked);
+      badge(ax - Math.cos(a) * 17 * sc, ay - Math.sin(a) * 17 * sc, nt.n, nt.tracked, nt.col);
       if (nt.tracked) {
-        const l1 = nt.n + '. ' + nt.title, l2 = nt.name + ' · ' + Math.round(dist / TS) + ' m', up = Math.sin(a) > 0, ly = ay + (up ? -34 : 30);
+        const l1 = nt.place ? '📍 ' + nt.title : nt.n + '. ' + nt.title, l2 = (nt.place ? '' : nt.name + ' · ') + Math.round(dist / TS) + ' m', up = Math.sin(a) > 0, ly = ay + (up ? -34 : 30);
         cx.font = '800 11px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 3; cx.strokeStyle = '#10262a'; cx.fillStyle = '#f4efe0';
         cx.strokeText(l1, ax, ly); cx.fillText(l1, ax, ly); cx.strokeText(l2, ax, ly + 13); cx.fillText(l2, ax, ly + 13);
       }
@@ -1499,7 +1687,18 @@
     box.insertBefore(navBtn, $('fsBtn'));
     navBtn.addEventListener('click', () => { if (started) toggleNav(); });
     updateNavBtn();
+    placeBtn = document.createElement('button');                // 📍 Places: an arrow to ONE chosen place
+    placeBtn.type = 'button'; placeBtn.id = 'btnPlace'; placeBtn.className = 'topBtn';
+    box.insertBefore(placeBtn, $('fsBtn'));
+    placeBtn.addEventListener('click', () => { if (started && !modalOpen) openPlacePicker(); });
+    updatePlaceBtn();
   })();
+  function updatePlaceBtn() {
+    if (!placeBtn) return;
+    placeBtn.textContent = tr('placeBtn');
+    placeBtn.style.borderColor = S.placeNav ? PLACE_COL : '';
+    placeBtn.style.color = S.placeNav ? PLACE_COL : '';
+  }
 
   // ---- the tool in the character's hand (shows what is equipped) ----
   function drawHeld(g, x, y, dir, bob, tool) {
@@ -1526,7 +1725,7 @@
     cx.save(); cx.translate(-Math.round(cam.x), -Math.round(cam.y));
     const x0 = Math.max(0, Math.floor(cam.x / TS)), x1 = Math.min(W - 1, Math.floor((cam.x + vwW) / TS)), y0 = Math.max(0, Math.floor(cam.y / TS)), y1 = Math.min(H - 1, Math.floor((cam.y + vhW) / TS));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) drawTile(x, y, t);
-    if (started && !modalOpen) { const [tx, ty] = target(), c0 = (tx >= 0 && ty >= 0 && tx < W && ty < H) ? S.crops[ty * W + tx] : null; if (S.tool >= 0 || (c0 && stageOf(c0) === 3)) { cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 2; cx.setLineDash([5, 4]); cx.strokeRect(tx * TS + 2, ty * TS + 2, TS - 4, TS - 4); cx.setLineDash([]); } }
+    if (started && !modalOpen) { const rp = ripeCropNear(); let [tx, ty] = target(); if (rp) { tx = rp.x; ty = rp.y; } if (S.tool >= 0 || rp) { cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 2; cx.setLineDash([5, 4]); cx.strokeRect(tx * TS + 2, ty * TS + 2, TS - 4, TS - 4); cx.setLineDash([]); } }
     const spr = [];
     for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y1 + 1); y++) for (let x = x0; x <= x1; x++) if (tiles[y * W + x] === T.TREE) spr.push({ y:(y + 1) * TS, f:() => drawTree(x, y) });
     for (const b of BLD) { if ((b.x + b.w) * TS < cam.x - 40 || b.x * TS > cam.x + vwW + 40 || (b.y + b.h) * TS < cam.y - 60 || (b.y - 2) * TS > cam.y + vhW) continue; spr.push({ y:(b.y + b.h) * TS - 2, f:() => drawBuilding(b, t) }); }
@@ -1571,7 +1770,7 @@
     const k = 1 - Math.exp(-9 * dt), tx = S.px - vw / Z / 2, ty = S.py - vh / Z / 2;
     cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
     cam.x = Math.max(0, Math.min(W * TS - vw / Z, cam.x)); cam.y = Math.max(0, Math.min(H * TS - vh / Z, cam.y));
-    hudT += dt; if (hudT > .25) { hudT = 0; refresh(); navTargets = questTargets(); }
+    hudT += dt; if (hudT > .25) { hudT = 0; if (started) { refreshMissions(); if (S.placeNav && !modalOpen) checkPlaceArrival(); } refresh(); navTargets = questTargets(); }
     if (started) { saveT += dt; if (saveT > 15) { saveT = 0; save(); } }
     render(ts); drawMini(ts);
     requestAnimationFrame(loop);
@@ -1593,6 +1792,7 @@
     else if (k === 'm' && !e.repeat) openBigMap();
     else if (k >= '1' && k <= '4' && !e.repeat) selectSlot(+k - 1);
     else if (k === 'n' && !e.repeat) toggleNav();
+    else if (k === 'p' && !e.repeat) openPlacePicker();
   });
   addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); if (k === ' ' || k === 'enter') useHeld = false; });
   addEventListener('blur', () => { down.clear(); useHeld = false; for (const d in tdir) tdir[d] = 0; });
