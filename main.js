@@ -113,6 +113,29 @@
       noPdfYet: 'Tiada nota untuk kursus ini lagi.'
     }
   };
+  // ---- Science flashcard strings ----
+  Object.assign(EXTRA_I18N.en, {
+    fcFront: 'Type the answer below to flip the card',
+    fcBackLabel: 'Answer',
+    fcPh: 'Type your answer here',
+    fcHint1: 'Double check spelling',
+    fcHint2: 'Capital letters do not matter',
+    fcEmpty: 'Type your answer first.',
+    fcTryAgain: 'Try again',
+    fcLuck: 'Better luck next time',
+    fcRight: '✅ Correct! +{gain} {coins}'
+  });
+  Object.assign(EXTRA_I18N.ms, {
+    fcFront: 'Taip jawapan di bawah untuk memusing kad',
+    fcBackLabel: 'Jawapan',
+    fcPh: 'Taip jawapan anda di sini',
+    fcHint1: 'Semak semula ejaan',
+    fcHint2: 'Huruf besar atau kecil tidak penting',
+    fcEmpty: 'Sila taip jawapan dahulu.',
+    fcTryAgain: 'Cuba lagi',
+    fcLuck: 'Semoga lebih berjaya lain kali',
+    fcRight: '✅ Betul! +{gain} {coins}'
+  });
   function trL(lang, key, vars) {
     const pick = (D, l) => D && D[l] && D[l][key];
     let str = pick(CFG.I18N, lang) || pick(EXTRA_I18N, lang) || pick(CFG.I18N, 'en') || pick(EXTRA_I18N, 'en') || key;
@@ -882,12 +905,18 @@
   }
   $('btnSheets').addEventListener('click', () => { if (started) openSheetsModal(); });
 
-  const USE_BUILTIN_EXTRAS = true;
-  const GEN_RATE = 0.4;
+  // =====================================================================
+  //  QUESTIONS: bilingual (dwibahasa), extra bank, generator, no-repeat deck,
+  //  and a smarter checker for the "sealed" working steps.
+  // =====================================================================
+  const USE_BUILTIN_EXTRAS = true;  // set to false to use ONLY the questions from config.js / the Google Sheet
+  const GEN_RATE = 0.4;             // share of Math questions made by the generator (random numbers, never repeat)
   let lastQ = '';
   const OTHER = l => (l === 'en' ? 'ms' : 'en');
-  const fmtN = n => Number(n).toLocaleString('en-US');
+  const fmtN = n => Number(n).toLocaleString('en-US');   // 64250 -> 64,250
 
+  // Text may be { en, ms } or a plain string. If a Google Sheet gives the same text for both languages,
+  // you can write "English text // Teks Bahasa Melayu" (space, two slashes, space) and it is split in two.
   function splitBi(s) {
     s = String(s == null ? '' : s);
     const p = s.split(' // ');
@@ -899,19 +928,292 @@
     const en = v.en != null ? v.en : v.ms, ms = v.ms != null ? v.ms : v.en;
     return String(en) === String(ms) ? splitBi(en) : { en:String(en), ms:String(ms) };
   }
-  const qKey = item => biText(item.q).en.trim().toLowerCase();
 
+  // ---------- Extra built-in questions (the FIRST option of each is the correct one; the game shuffles them) ----------
+  const bi = (en, ms) => ({ en, ms });
+  const same = arr => arr.map(x => [x, x]);                      // options that read the same in both languages
+  function mkQ(qEn, qMs, pairs, expEn, expMs, extra) {
+    return Object.assign({
+      q: bi(qEn, qMs),
+      opts: bi(pairs.map(p => p[0]), pairs.map(p => p[1])),
+      ans: bi(pairs[0][0], pairs[0][1]),
+      exp: bi(expEn, expMs)
+    }, extra || {});
+  }
+  const sci = (qEn, qMs, expEn, expMs, ...pairs) => mkQ(qEn, qMs, pairs, expEn, expMs);
+  const mathQ = (qEn, qMs, opts, steps, tipEn, tipMs, expEn, expMs) =>
+    mkQ(qEn, qMs, same(opts), expEn, expMs, { steps, need: steps.length, tip: bi(tipEn, tipMs), work:true });
+  const noWork = (qEn, qMs, opts, expEn, expMs) => mkQ(qEn, qMs, same(opts), expEn, expMs, { work:false });
+
+  const EXTRA_BANK = {
+    math: [
+      noWork('Round off 6,481 to the nearest hundred.', 'Bundarkan 6,481 kepada ratus yang terdekat.', ['6,500', '6,400', '6,000', '6,480'],
+        'The tens digit is 8 (5 or more), so round up to 6,500.', 'Digit puluh ialah 8 (5 atau lebih), maka bundarkan ke atas kepada 6,500.'),
+      noWork('What is the place value of the digit 7 in 57,342?', 'Apakah nilai tempat digit 7 dalam 57,342?', ['7,000', '700', '70,000', '70'],
+        'In 57,342 the 7 is in the thousands place, so its place value is 7,000.', 'Dalam 57,342 digit 7 berada di tempat ribu, maka nilai tempatnya ialah 7,000.'),
+      noWork('Convert 2.5 kg to grams.', 'Tukarkan 2.5 kg kepada gram.', ['2,500 g', '250 g', '25 g', '25,000 g'],
+        '1 kg = 1,000 g, so 2.5 kg = 2,500 g.', '1 kg = 1,000 g, maka 2.5 kg = 2,500 g.'),
+      mkQ('Convert 3 hours to minutes.', 'Tukarkan 3 jam kepada minit.',
+        [['180 minutes', '180 minit'], ['120 minutes', '120 minit'], ['300 minutes', '300 minit'], ['30 minutes', '30 minit']],
+        '1 hour = 60 minutes, so 3 hours = 180 minutes.', '1 jam = 60 minit, maka 3 jam = 180 minit.', { work:false }),
+      noWork('Which fraction is equal to 1/2?', 'Pecahan manakah yang sama nilai dengan 1/2?', ['2/4', '2/3', '1/3', '3/4'],
+        '2/4 simplifies to 1/2, so they are equivalent.', '2/4 dipermudahkan menjadi 1/2, maka kedua-duanya setara.'),
+      noWork('Write 7/10 as a decimal.', 'Tulis 7/10 sebagai perpuluhan.', ['0.7', '0.07', '7.0', '1.7'],
+        '7/10 means seven tenths, which is 0.7.', '7/10 bermaksud tujuh persepuluh, iaitu 0.7.'),
+      noWork('Which of these numbers is the greatest?', 'Antara nombor berikut, yang manakah paling besar?', ['45,209', '45,092', '45,029', '44,999'],
+        'Compare digit by digit from the left: 45,209 is the greatest.', 'Banding digit demi digit dari kiri: 45,209 yang paling besar.'),
+      noWork('What is the next number in the pattern? 2,500, 5,000, 7,500, ...', 'Apakah nombor seterusnya dalam pola ini? 2,500, 5,000, 7,500, ...', ['10,000', '9,000', '8,500', '12,500'],
+        'The pattern adds 2,500 each time: 7,500 + 2,500 = 10,000.', 'Pola ini menambah 2,500 setiap kali: 7,500 + 2,500 = 10,000.'),
+      mathQ('A bus carries 45 passengers. How many passengers can 6 buses carry?', 'Sebuah bas membawa 45 orang penumpang. Berapakah penumpang yang boleh dibawa oleh 6 buah bas?',
+        ['270', '51', '240', '2,700'], [['45*6', '6*45'], ['270']],
+        'Tip: Multiply 45 × 6 and write the total.', 'Tip: Darab 45 × 6 dan tulis jumlahnya.',
+        'Each bus carries 45, so 45 × 6 = 270.', 'Setiap bas membawa 45 orang, maka 45 × 6 = 270.'),
+      mathQ('Ravi has 120 marbles. He puts them equally into 8 bags. How many marbles are in each bag?', 'Ravi mempunyai 120 biji guli. Dia memasukkannya sama banyak ke dalam 8 beg. Berapakah biji guli dalam setiap beg?',
+        ['15', '16', '12', '112'], [['120/8'], ['15']],
+        'Tip: Divide 120 ÷ 8.', 'Tip: Bahagi 120 ÷ 8.',
+        '120 ÷ 8 = 15.', '120 ÷ 8 = 15.'),
+      mathQ('Calculate: 5 × 8 − 12 = ?', 'Hitung: 5 × 8 − 12 = ?',
+        ['28', '52', '30', '36'], [['5*8', '40-12'], ['28']],
+        'Tip: Multiply first (5 × 8 = 40), then subtract 12.', 'Tip: Darab dahulu (5 × 8 = 40), kemudian tolak 12.',
+        '5 × 8 = 40, then 40 − 12 = 28.', '5 × 8 = 40, kemudian 40 − 12 = 28.'),
+      mathQ('A rope is 3.5 m long. Mei Ling cuts off 1.25 m. How long is the rope that is left?', 'Seutas tali panjangnya 3.5 m. Mei Ling memotong 1.25 m. Berapakah panjang tali yang tinggal?',
+        ['2.25 m', '2.35 m', '4.75 m', '1.75 m'], [['3.5-1.25', '3.50-1.25'], ['2.25']],
+        'Tip: Subtract 3.50 − 1.25.', 'Tip: Tolak 3.50 − 1.25.',
+        '3.50 m − 1.25 m = 2.25 m.', '3.50 m − 1.25 m = 2.25 m.'),
+      mathQ('Find the area of a square with sides of 9 cm.', 'Cari luas sebuah segi empat sama yang sisinya 9 cm.',
+        ['81 cm²', '36 cm²', '18 cm²', '81 cm'], [['9*9'], ['81']],
+        'Tip: Area of a square = side × side.', 'Tip: Luas segi empat sama = sisi × sisi.',
+        '9 × 9 = 81, so the area is 81 cm².', '9 × 9 = 81, maka luasnya 81 cm².'),
+      mathQ('A shop sells 250 g of flour for RM 2. How much do 1,000 g (1 kg) of flour cost?', 'Sebuah kedai menjual 250 g tepung dengan harga RM 2. Berapakah harga 1,000 g (1 kg) tepung?',
+        ['RM 8', 'RM 4', 'RM 10', 'RM 2.50'], [['1000/250', '4*2'], ['8']],
+        'Tip: How many 250 g packs are in 1,000 g? Then multiply by RM 2.', 'Tip: Berapa bungkus 250 g dalam 1,000 g? Kemudian darab dengan RM 2.',
+        '1,000 ÷ 250 = 4 packs, and 4 × RM 2 = RM 8.', '1,000 ÷ 250 = 4 bungkus, dan 4 × RM 2 = RM 8.'),
+      mathQ('What is 3/8 + 2/8?', 'Berapakah 3/8 + 2/8?',
+        ['5/8', '5/16', '6/8', '1/8'], [['3+2', '3/8+2/8'], ['5/8']],
+        'Tip: The denominators are the same, so add the numerators.', 'Tip: Penyebut sama, maka tambah pengangka.',
+        'Add the numerators: 3 + 2 = 5, so the answer is 5/8.', 'Tambah pengangka: 3 + 2 = 5, maka jawapannya 5/8.'),
+      mathQ('Aina has 3 packs of stickers with 24 stickers in each pack. She gives away 15 stickers. How many stickers does she have left?',
+        'Aina mempunyai 3 bungkus pelekat dan setiap bungkus ada 24 keping. Dia memberikan 15 keping. Berapakah pelekat yang tinggal?',
+        ['57', '87', '27', '60'], [['3*24', '24*3'], ['72-15', '57']],
+        'Tip: First find the total (3 × 24), then subtract 15.', 'Tip: Cari jumlah dahulu (3 × 24), kemudian tolak 15.',
+        '3 × 24 = 72, then 72 − 15 = 57.', '3 × 24 = 72, kemudian 72 − 15 = 57.')
+    ],
+    science: [
+      sci('Which sense organ do we use to smell?', 'Organ deria manakah yang kita gunakan untuk menghidu?',
+        'We smell with our nose.', 'Kita menghidu dengan hidung.', ['Nose', 'Hidung'], ['Tongue', 'Lidah'], ['Ears', 'Telinga'], ['Skin', 'Kulit']),
+      sci('Which part of a plant absorbs water and minerals from the soil?', 'Bahagian tumbuhan manakah yang menyerap air dan mineral dari tanah?',
+        'Roots absorb water and minerals and hold the plant in the soil.', 'Akar menyerap air dan mineral serta menegakkan tumbuhan di dalam tanah.',
+        ['Roots', 'Akar'], ['Leaves', 'Daun'], ['Flowers', 'Bunga'], ['Stem', 'Batang']),
+      sci('Which state of matter has a fixed shape and a fixed volume?', 'Keadaan jirim manakah yang mempunyai bentuk dan isi padu yang tetap?',
+        'A solid keeps its own shape and volume.', 'Pepejal mempunyai bentuk dan isi padu yang tetap.',
+        ['Solid', 'Pepejal'], ['Liquid', 'Cecair'], ['Gas', 'Gas'], ['None of them', 'Tiada satu pun']),
+      sci('At what temperature does pure water boil?', 'Pada suhu berapakah air tulen mendidih?',
+        'Pure water boils at 100 °C and changes into steam.', 'Air tulen mendidih pada 100 °C dan bertukar menjadi wap.',
+        ['100 °C', '100 °C'], ['0 °C', '0 °C'], ['50 °C', '50 °C'], ['200 °C', '200 °C']),
+      sci('Which object is attracted by a magnet?', 'Objek manakah ditarik oleh magnet?',
+        'Magnets attract magnetic materials such as iron.', 'Magnet menarik bahan magnetik seperti besi.',
+        ['Iron nail', 'Paku besi'], ['Plastic ruler', 'Pembaris plastik'], ['Wooden spoon', 'Sudu kayu'], ['Rubber band', 'Gelang getah']),
+      sci('Which of these gives out its own light?', 'Antara berikut, yang manakah mengeluarkan cahayanya sendiri?',
+        'The Sun makes its own light. The Moon only reflects sunlight.', 'Matahari menghasilkan cahayanya sendiri. Bulan hanya memantulkan cahaya matahari.',
+        ['The Sun', 'Matahari'], ['The Moon', 'Bulan'], ['A mirror', 'Cermin'], ['A planet', 'Planet']),
+      sci('What do we call animals that eat only plants?', 'Apakah nama haiwan yang hanya memakan tumbuhan?',
+        'Herbivores, like cows and goats, eat only plants.', 'Herbivor, seperti lembu dan kambing, hanya memakan tumbuhan.',
+        ['Herbivores', 'Herbivor'], ['Carnivores', 'Karnivor'], ['Omnivores', 'Omnivor'], ['Predators', 'Pemangsa']),
+      sci('Which animal is a predator?', 'Haiwan manakah ialah pemangsa?',
+        'A tiger hunts and eats other animals, so it is a predator.', 'Harimau memburu dan memakan haiwan lain, maka ia ialah pemangsa.',
+        ['Tiger', 'Harimau'], ['Cow', 'Lembu'], ['Goat', 'Kambing'], ['Rabbit', 'Arnab']),
+      sci('Which animal goes through the life cycle egg → larva → pupa → adult?', 'Haiwan manakah melalui kitar hidup telur → larva → pupa → dewasa?',
+        'A butterfly has a pupa stage in its life cycle.', 'Rama-rama mempunyai peringkat pupa dalam kitar hidupnya.',
+        ['Butterfly', 'Rama-rama'], ['Chicken', 'Ayam'], ['Frog', 'Katak'], ['Cat', 'Kucing']),
+      sci('Which part of a simple circuit gives energy to light up the bulb?', 'Komponen manakah dalam litar ringkas membekalkan tenaga untuk menyalakan mentol?',
+        'The battery (cell) is the source of electrical energy.', 'Bateri (sel) ialah sumber tenaga elektrik.',
+        ['Battery', 'Bateri'], ['Switch', 'Suis'], ['Wire', 'Wayar'], ['Bulb holder', 'Pemegang mentol']),
+      sci('Kicking a ball is an example of which force?', 'Menendang bola ialah contoh daya yang manakah?',
+        'Kicking pushes the ball away from you, so it is a push.', 'Menendang menolak bola menjauhi anda, maka ia ialah tolakan.',
+        ['A push', 'Tolakan'], ['A pull', 'Tarikan'], ['A twist', 'Kilasan'], ['A bend', 'Lenturan']),
+      sci('Which force slows down a ball rolling on a rough floor?', 'Daya manakah memperlahankan bola yang bergolek di atas lantai kasar?',
+        'Friction between the ball and the floor slows it down.', 'Geseran antara bola dan lantai memperlahankannya.',
+        ['Friction', 'Geseran'], ['Magnetism', 'Kemagnetan'], ['Light', 'Cahaya'], ['Heat', 'Haba']),
+      sci('In which direction does the Sun rise?', 'Matahari terbit dari arah mana?',
+        'The Sun rises in the east and sets in the west.', 'Matahari terbit di timur dan terbenam di barat.',
+        ['East', 'Timur'], ['West', 'Barat'], ['North', 'Utara'], ['South', 'Selatan']),
+      sci('Which part of the body do we use to hear sounds?', 'Anggota badan manakah yang kita gunakan untuk mendengar bunyi?',
+        'We hear sounds with our ears.', 'Kita mendengar bunyi dengan telinga.',
+        ['Ears', 'Telinga'], ['Eyes', 'Mata'], ['Nose', 'Hidung'], ['Tongue', 'Lidah']),
+      sci('Which material does NOT absorb water?', 'Bahan manakah TIDAK menyerap air?',
+        'Plastic is waterproof, but sponges, towels and tissue paper absorb water.', 'Plastik kalis air, tetapi span, tuala dan kertas tisu menyerap air.',
+        ['Plastic sheet', 'Kepingan plastik'], ['Sponge', 'Span'], ['Cotton towel', 'Tuala kapas'], ['Tissue paper', 'Kertas tisu']),
+      sci('Which gas in the air do humans need to stay alive?', 'Gas manakah dalam udara yang diperlukan manusia untuk terus hidup?',
+        'We need oxygen for our body to get energy.', 'Kita memerlukan oksigen supaya badan mendapat tenaga.',
+        ['Oxygen', 'Oksigen'], ['Carbon dioxide', 'Karbon dioksida'], ['Hydrogen', 'Hidrogen'], ['Helium', 'Helium']),
+      sci('What is the process by which plants make their own food?', 'Apakah proses tumbuhan membuat makanan sendiri?',
+        'Plants make food by photosynthesis using sunlight, water and carbon dioxide.', 'Tumbuhan membuat makanan melalui fotosintesis menggunakan cahaya matahari, air dan karbon dioksida.',
+        ['Photosynthesis', 'Fotosintesis'], ['Respiration', 'Respirasi'], ['Condensation', 'Kondensasi'], ['Evaporation', 'Sejatan']),
+      sci('Water vapour cools and changes into tiny water droplets. What is this process called?', 'Wap air menyejuk dan bertukar menjadi titisan air yang kecil. Apakah nama proses ini?',
+        'Condensation is when water vapour cools and becomes liquid water.', 'Kondensasi ialah apabila wap air menyejuk dan menjadi air cecair.',
+        ['Condensation', 'Kondensasi'], ['Evaporation', 'Sejatan'], ['Melting', 'Peleburan'], ['Freezing', 'Pembekuan']),
+      sci('Which material is a good conductor of electricity?', 'Bahan manakah ialah konduktor elektrik yang baik?',
+        'Metals such as copper conduct electricity well.', 'Logam seperti kuprum mengalirkan elektrik dengan baik.',
+        ['Copper wire', 'Dawai kuprum'], ['Rubber', 'Getah'], ['Plastic', 'Plastik'], ['Dry wood', 'Kayu kering']),
+      sci('Which object will float on water?', 'Objek manakah akan terapung di atas air?',
+        'A dry wooden block is less dense than water, so it floats.', 'Blok kayu kering kurang tumpat daripada air, maka ia terapung.',
+        ['Dry wooden block', 'Blok kayu kering'], ['Iron nail', 'Paku besi'], ['Stone', 'Batu'], ['Coin', 'Syiling']),
+      sci('Which of these is a renewable energy source?', 'Antara berikut, yang manakah ialah sumber tenaga boleh diperbaharui?',
+        'Sunlight will not run out, so solar energy is renewable.', 'Cahaya matahari tidak akan habis, maka tenaga suria boleh diperbaharui.',
+        ['Solar energy', 'Tenaga suria'], ['Coal', 'Arang batu'], ['Petroleum', 'Petroleum'], ['Natural gas', 'Gas asli']),
+      sci('Which animal is a mammal?', 'Haiwan manakah ialah mamalia?',
+        'A cat is a mammal. It gives birth to young and feeds them milk.', 'Kucing ialah mamalia. Ia melahirkan anak dan menyusukannya.',
+        ['Cat', 'Kucing'], ['Frog', 'Katak'], ['Snake', 'Ular'], ['Chicken', 'Ayam'])
+    ]
+  };
+
+  // ---------- Question generator for Math (random numbers, so it never repeats) ----------
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pickOf = arr => arr[Math.random() * arr.length | 0];
+  const GEN_NAMES = ['Aisyah', 'Wei Jie', 'Kumar', 'Siti', 'Hafiz', 'Mei Ling', 'Arjun', 'Nurul'];
+  const GEN_ITEMS = [['a book', 'sebuah buku'], ['a pencil case', 'sebuah kotak pensel'], ['a lunch box', 'sebuah bekas makanan'], ['a toy car', 'sebuah kereta mainan'], ['a T-shirt', 'sehelai baju-T']];
+  function wrongSet(ans, cands, d) {
+    const out = [];
+    const add = c => { c = Math.round(c * 100) / 100; if (c > 0 && c !== ans && !out.includes(c)) out.push(c); };
+    cands.forEach(add);
+    for (let i = 1; out.length < 3 && i < 60; i++) { add(ans + i * d); add(ans - i * d); }
+    return out.slice(0, 3);
+  }
+  function genItem(qEn, qMs, ans, cands, d, fmt, steps, tipEn, tipMs, expEn, expMs) {
+    const labels = [ans].concat(wrongSet(ans, cands, d)).map(fmt);
+    return mkQ(qEn, qMs, same(labels), expEn, expMs, { steps, need: steps.length, tip: bi(tipEn, tipMs), gen: true, work: true });
+  }
+  const GEN = [
+    () => { const a = rnd(10000, 59999), b = rnd(1500, 39999), r = a + b;
+      return genItem(`What is ${fmtN(a)} + ${fmtN(b)}?`, `Berapakah ${fmtN(a)} + ${fmtN(b)}?`, r, [r - 10, r - 100, r + 1000, r - 1000], 10, fmtN,
+        [[`${a}+${b}`, `${b}+${a}`], [`${r}`]], `Tip: Show the addition of ${a} + ${b} and your total.`, `Tip: Tunjukkan hasil tambah ${a} + ${b} dan jumlahnya.`,
+        `${fmtN(a)} + ${fmtN(b)} = ${fmtN(r)}.`, `${fmtN(a)} + ${fmtN(b)} = ${fmtN(r)}.`); },
+    () => { const a = rnd(20000, 90000), b = rnd(1500, a - 5000), r = a - b;
+      return genItem(`What is ${fmtN(a)} − ${fmtN(b)}?`, `Berapakah ${fmtN(a)} − ${fmtN(b)}?`, r, [r + 10, r + 100, r - 1000, r + 1000], 10, fmtN,
+        [[`${a}-${b}`], [`${r}`]], `Tip: Show the subtraction ${a} − ${b} and your answer.`, `Tip: Tunjukkan penolakan ${a} − ${b} dan jawapan anda.`,
+        `${fmtN(a)} − ${fmtN(b)} = ${fmtN(r)}.`, `${fmtN(a)} − ${fmtN(b)} = ${fmtN(r)}.`); },
+    () => { const a = rnd(120, 960), b = rnd(3, 9), r = a * b;
+      return genItem(`Calculate: ${a} × ${b} = ?`, `Hitung: ${a} × ${b} = ?`, r, [r + a, r - a, r + 10, r - 100], 10, fmtN,
+        [[`${a}*${b}`, `${b}*${a}`], [`${r}`]], `Tip: Multiply ${a} × ${b} and write the product.`, `Tip: Darab ${a} × ${b} dan tulis hasil darabnya.`,
+        `${a} × ${b} = ${fmtN(r)}.`, `${a} × ${b} = ${fmtN(r)}.`); },
+    () => { const n = pickOf(GEN_NAMES), b = rnd(3, 9), c = rnd(12, 99), a = b * c;
+      return genItem(`${n} puts ${a} marbles equally into ${b} bags. How many marbles are in each bag?`,
+        `${n} memasukkan ${a} biji guli sama banyak ke dalam ${b} beg. Berapakah biji guli dalam setiap beg?`, c, [c + 1, c - 1, c + 10, a - b], 1, fmtN,
+        [[`${a}/${b}`], [`${c}`]], `Tip: Share equally, so divide ${a} ÷ ${b}.`, `Tip: Bahagi sama banyak, maka bahagi ${a} ÷ ${b}.`,
+        `${a} ÷ ${b} = ${c}.`, `${a} ÷ ${b} = ${c}.`); },
+    () => { const b = rnd(3, 9), c = rnd(4, 12), a = b * c, d = rnd(3, 20), r = c + d;
+      return genItem(`Calculate: ${a} ÷ ${b} + ${d} = ?`, `Hitung: ${a} ÷ ${b} + ${d} = ?`, r, [r + 1, r - 1, (a + d) % b === 0 ? (a + d) / b : r + 2, a + d - b], 1, fmtN,
+        [[`${a}/${b}`, `${c}+${d}`], [`${r}`]], `Tip: Divide first (${a} ÷ ${b}), then add ${d}.`, `Tip: Bahagi dahulu (${a} ÷ ${b}), kemudian tambah ${d}.`,
+        `Division comes first: ${a} ÷ ${b} = ${c}, then ${c} + ${d} = ${r}.`, `Bahagi didahulukan: ${a} ÷ ${b} = ${c}, kemudian ${c} + ${d} = ${r}.`); },
+    () => { const p = rnd(5, 40), q = rnd(3, 9), s = rnd(3, 9), r = p + q * s;
+      return genItem(`Calculate: ${p} + ${q} × ${s} = ?`, `Hitung: ${p} + ${q} × ${s} = ?`, r, [(p + q) * s, r + 1, r - 1, p * q + s], 1, fmtN,
+        [[`${q}*${s}`, `${s}*${q}`], [`${r}`]], `Tip: Multiply first (${q} × ${s}), then add ${p}.`, `Tip: Darab dahulu (${q} × ${s}), kemudian tambah ${p}.`,
+        `Multiplication first: ${q} × ${s} = ${q * s}, then ${p} + ${q * s} = ${r}.`, `Darab dahulu: ${q} × ${s} = ${q * s}, kemudian ${p} + ${q * s} = ${r}.`); },
+    () => { const n = pickOf(GEN_NAMES), it = pickOf(GEN_ITEMS), price = rnd(300, 4400) / 100, pay = price < 20 ? 20 : price < 50 ? 50 : 100;
+      const r = Math.round((pay - price) * 100) / 100, f2 = x => 'RM ' + x.toFixed(2);
+      return genItem(`${n} buys ${it[0]} for ${f2(price)} and pays with RM ${pay}. What is the balance?`,
+        `${n} membeli ${it[1]} berharga ${f2(price)} dan membayar dengan RM ${pay}. Berapakah bakinya?`, r, [r + 1, r - 1, r + 10, pay + price], 0.5, f2,
+        [[`${pay}-${price.toFixed(2)}`, `${pay}-${price}`], [r.toFixed(2), `${r}`]], `Tip: Subtract ${pay}.00 − ${price.toFixed(2)} to find the balance.`, `Tip: Tolak ${pay}.00 − ${price.toFixed(2)} untuk mencari baki.`,
+        `RM ${pay}.00 − ${f2(price)} = ${f2(r)}.`, `RM ${pay}.00 − ${f2(price)} = ${f2(r)}.`); },
+    () => { const l = rnd(6, 25), w = rnd(3, l - 1), r = 2 * (l + w);
+      return genItem(`Find the perimeter of a rectangle with length ${l} cm and width ${w} cm.`, `Cari perimeter sebuah segi empat tepat yang panjangnya ${l} cm dan lebarnya ${w} cm.`, r, [l + w, l * w, 2 * l + w, r + 2], 2, x => `${x} cm`,
+        [[`${l}+${w}`, `2*${l + w}`, `${l}+${w}+${l}+${w}`, `2*(${l}+${w})`], [`${r}`]], 'Tip: Perimeter = 2 × (length + width), or add all four sides.', 'Tip: Perimeter = 2 × (panjang + lebar), atau tambah keempat-empat sisi.',
+        `Perimeter = 2 × (${l} + ${w}) = ${r} cm.`, `Perimeter = 2 × (${l} + ${w}) = ${r} cm.`); },
+    () => { const l = rnd(6, 25), w = rnd(3, l - 1), r = l * w;
+      return genItem(`Find the area of a rectangle with length ${l} cm and width ${w} cm.`, `Cari luas sebuah segi empat tepat yang panjangnya ${l} cm dan lebarnya ${w} cm.`, r, [2 * (l + w), l + w, r + l, r - w], 2, x => `${x} cm²`,
+        [[`${l}*${w}`, `${w}*${l}`], [`${r}`]], 'Tip: Area = length × width.', 'Tip: Luas = panjang × lebar.',
+        `Area = ${l} × ${w} = ${r} cm².`, `Luas = ${l} × ${w} = ${r} cm².`); },
+    () => { const n = rnd(4, 12), m = rnd(12, 60), r = n * m;
+      return genItem(`A shop has ${n} boxes. Each box has ${m} pencils. How many pencils are there altogether?`,
+        `Sebuah kedai mempunyai ${n} kotak. Setiap kotak mempunyai ${m} batang pensel. Berapakah jumlah batang pensel semuanya?`, r, [n + m, r + m, r - m, r + 10], 10, fmtN,
+        [[`${n}*${m}`, `${m}*${n}`], [`${r}`]], `Tip: Multiply ${n} × ${m}.`, `Tip: Darab ${n} × ${m}.`,
+        `${n} × ${m} = ${r}.`, `${n} × ${m} = ${r}.`); }
+  ];
+  let lastGen = '';
+  function genMath() {
+    let it, guard = 0;
+    do { it = pickOf(GEN)(); } while (it.q.en === lastGen && guard++ < 10);
+    lastGen = it.q.en;
+    return it;
+  }
+
+  // ---------- Which Math questions need "sealed" working? Only real calculations ----------
+  // Conversions, rounding, place value, comparing, patterns etc. show their choices straight away.
+  // A question can also force it with  work:true / work:false  in its data.
+  const NO_WORK_RX = /\b(?:convert|round|nearest|place value|in words|in figures|(?:even|odd) numbers?|greatest|smallest|largest|ascending|descending|arrange|compar|equivalent|next number|pattern|tukar|bundar|terdekat|nilai tempat|dalam perkataan|dalam angka|terbesar|terkecil|menaik|menurun|susun|banding|setara|nombor seterusnya|pola)/i;
+  function needsWorking(Q) {
+    if (Q.subj !== 'math') return false;
+    if (typeof Q.work === 'boolean') return Q.work;
+    const txt = Q.q.en + ' ' + Q.q.ms;
+    if (NO_WORK_RX.test(txt)) return false;
+    return (Q.q.en.match(/\d+(?:[.,]\d+)*/g) || []).length >= 2;      // a calculation needs at least two numbers
+  }
+
+  // ---------- Reading the number the student types (it never uses eval) ----------
+  function cleanWork(text) {
+    let t = String(text || '').toLowerCase();
+    t = t.replace(/(\d),(?=\d{3}(?!\d))/g, '$1');                                   // 44,000 -> 44000
+    t = t.replace(/[×·✕]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-');
+    t = t.replace(/(\d)\s*x\s*(?=[\d(])/g, '$1*');                                  // 15 x 4 -> 15*4
+    t = t.replace(/\brm\s*(?=\d)/g, '');                                             // RM31.50 -> 31.50
+    return t;
+  }
+  function evalExpr(src) {          // + - * / and ( ), returns NaN if it is not a clean number or sum
+    const s = String(src);
+    let i = 0, bad = false;
+    const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+    function num() {
+      ws();
+      const m = /^(?:\d+(?:\.\d+)?|\.\d+)/.exec(s.slice(i));
+      if (!m) { bad = true; return NaN; }
+      i += m[0].length; return parseFloat(m[0]);
+    }
+    function atom() {
+      ws();
+      if (s[i] === '(') { i++; const v = add(); ws(); if (s[i] !== ')') { bad = true; return NaN; } i++; return v; }
+      if (s[i] === '-') { i++; return -atom(); }
+      return num();
+    }
+    function mul() {
+      let v = atom();
+      for (;;) { ws(); const c = s[i]; if (c === '*' || c === '/') { i++; const r = atom(); v = c === '*' ? v * r : v / r; } else break; }
+      return v;
+    }
+    function add() {
+      let v = mul();
+      for (;;) { ws(); const c = s[i]; if (c === '+' || c === '-') { i++; const r = mul(); v = c === '+' ? v + r : v - r; } else break; }
+      return v;
+    }
+    const v = add(); ws();
+    return (bad || i < s.length || !isFinite(v)) ? NaN : v;
+  }
+  const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+  // "RM 31.50", "26 cm", "44,000", "5/8" all become a number (NaN if there is no number in it)
+  function parseTyped(txt) {
+    const c = cleanWork(txt).replace(/[^\d.+\-*\/() ]/g, ' ').trim();
+    return c ? evalExpr(c) : NaN;
+  }
+  const TOLERANCE = 0.07;           // 7%: "very close, but not yet"
+  function judgeTyped(typed, answer) {
+    if (close(typed, answer)) return 'exact';
+    const err = Math.abs(typed - answer) / Math.max(Math.abs(answer), 1e-9);
+    return err <= TOLERANCE ? 'near' : 'far';
+  }
+
+  // ---------- No-repeat question deck ----------
+  const qKey = item => biText(item.q).en.trim().toLowerCase();
   function poolFor(subj) {
     const base = (BANK[subj] && BANK[subj].length) ? BANK[subj] : DEFAULT_BANK[subj];
+    const all = USE_BUILTIN_EXTRAS ? base.concat(EXTRA_BANK[subj] || []) : base;
     const seenKeys = new Set();
-    return base.filter(it => { const k = qKey(it); if (seenKeys.has(k)) return false; seenKeys.add(k); return true; });
+    return all.filter(it => { const k = qKey(it); if (seenKeys.has(k)) return false; seenKeys.add(k); return true; });
   }
   function drawFromDeck(subj, avoid) {
     const pool = poolFor(subj), keys = new Set(pool.map(qKey));
     S.seenQ = S.seenQ || { math:[], science:[] };
-    let seen = (S.seenQ[subj] || []).filter(k => keys.has(k));
+    let seen = (S.seenQ[subj] || []).filter(k => keys.has(k));          // forget questions that left the bank
     let fresh = pool.filter(it => !seen.includes(qKey(it)) && !avoid.has(qKey(it)));
-    if (!fresh.length) {
+    if (!fresh.length) {                                                // every question was used: shuffle the deck again
       seen = [];
       fresh = pool.filter(it => !avoid.has(qKey(it)) && qKey(it) !== lastQ);
       if (!fresh.length) fresh = pool.slice();
@@ -924,7 +1226,9 @@
   function pickQ(key, avoid) {
     avoid = avoid || new Set();
     const subj = key === 'mix' ? ORDER[Math.random() * ORDER.length | 0] : key;
-    const item = drawFromDeck(subj, avoid);
+    let item, guard = 0;
+    if (subj === 'math' && USE_BUILTIN_EXTRAS && Math.random() < GEN_RATE) { do item = genMath(); while (avoid.has(qKey(item)) && guard++ < 10); }
+    else item = drawFromDeck(subj, avoid);
     lastQ = qKey(item);
     const enL = Array.isArray(item.opts) ? item.opts : (item.opts.en || []);
     let msL = Array.isArray(item.opts) ? item.opts : (item.opts.ms || enL);
@@ -941,6 +1245,10 @@
     });
   }
 
+  // =====================================================================
+  //  QUIZ ROUNDS: 7 questions per round. Leave any time and continue later,
+  //  and use "Back" to look at earlier questions of the round.
+  // =====================================================================
   const QUIZ_LEN = 7;
   const esc = s => escapeHtml(String(s));
   const both = o => (o.en === o.ms ? o[LANG] : o[LANG] + ' / ' + o[OTHER(LANG)]);
@@ -984,51 +1292,272 @@
     ], { noFocus:true, key:e => { if (e.key === 'Enter') { newSession(key); save(); showQuiz(key, 0); } } });
     wireTop(key, N, false);
   }
-  function showQuiz(key, v) {
-    const ses = S.quizzes[key], N = ses.items.length;
-    v = Math.max(0, Math.min(v, ses.idx));
-    if (v >= N) return showSummary(key);
-    const Q = ses.items[v], L = LANG, O = OTHER(LANG);
-    const rec = ses.log[v] = ses.log[v] || {};
-    const answered = rec.choice != null;
-    const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
-    const html = topRow(key, v, N, true) + `<h2>${esc(lab)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak}</p>` +
-      `<div class="q">${esc(Q.q[L])}</div>`;
-    const btns = Q.opts.map((o, i) => ({
-      t: `${i + 1}.  ${both(o)}`,
-      off: answered,
-      fn: () => {
-        if (answered) return;
-        const ok = i === Q.correct;
-        rec.choice = i; rec.ok = ok; ses.idx = Math.max(ses.idx, v + 1);
-        if (ok) {
-          const gain = 8 + S.level * 3 + Math.min(S.streak, 5);
-          rec.gain = gain; S.coins += gain; S.kp++; S.streak++;
-          if (Q.subj === 'math') S.prog.math_ok = (S.prog.math_ok || 0) + 1;
-          else S.prog.sci_ok = (S.prog.sci_ok || 0) + 1;
-          window.beep(700, .1);
-          checkMissions();
-        } else {
-          S.streak = 0;
-          window.beep(160, .2, 'sawtooth');
-        }
-        S.min += 20; refresh(); save(); showQuiz(key, v);
-      }
-    }));
-    openModal(html, btns, { noFocus:true });
+
+  // ===== Science flashcard fusion =====
+  // Word-only Science questions: type the answer -> the flashcard flips. 2 tries.
+  const FC_MAX_TRIES = 2;
+  const FC_SECOND_TRY_MULT = 1;    // reward multiplier if right only on the 2nd try (0.5 = half)
+  const FC_MAX_ANSWER_CHARS = 40;  // longer answers stay normal MCQs (too hard to type exactly)
+  const FC_CELEBRATE_MS = 2000;    // how long the clapping emojis stay on screen
+
+  const fcNorm = s => String(s == null ? '' : s).normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const fcHasDigit = s => /\d/.test(String(s));
+
+  function isFlashcardQ(Q) {
+    if (Q.subj !== 'science') return false;
+    if (Q.ans.en.length > FC_MAX_ANSWER_CHARS || Q.ans.ms.length > FC_MAX_ANSWER_CHARS) return false;
+    return Q.opts.every(o => !fcHasDigit(o.en) && !fcHasDigit(o.ms));
+  }
+  function fcIsCorrect(Q, typed) {
+    const t = fcNorm(typed);
+    return !!t && (t === fcNorm(Q.ans.en) || t === fcNorm(Q.ans.ms));
+  }
+
+  function fcEnsureStyles() {
+    if ($('fcStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'fcStyles';
+    st.textContent = `
+.fcScene{position:relative;perspective:900px;margin:10px 0 12px}
+.fcScene.fcVibe{animation:fcShake .45s ease-in-out}
+.fcCard{display:grid;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,.2,.2,1)}
+.fcCard.flipped{transform:rotateY(180deg)}
+.fcFace{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:132px;padding:14px;text-align:center;border:2px solid var(--line,#2d4d52);border-radius:8px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.fcFront{background:#0e2226}
+.fcBack{background:#143036;transform:rotateY(180deg)}
+.fcBack.fcHit{border-color:var(--leaf,#7bd36f)}
+.fcBack.fcMiss{border-color:var(--gold,#f4c24f)}
+.fcAns{font-size:26px;font-weight:800;color:var(--gold,#f4c24f);overflow-wrap:anywhere}
+.fcSub{font-size:12.5px;color:var(--muted,#9db4b6)}
+.fcRow{display:flex;gap:8px}
+.fcRow .inp{flex:1;min-width:0;width:auto}
+.fcRow .btn{flex:0 0 auto;text-align:center}
+.fcRow .inp.fcShake{border-color:var(--bad,#e5594f);box-shadow:0 0 0 2px var(--bad,#e5594f);animation:fcShake .4s ease-in-out}
+.fcRow .inp.fcGlow{border-color:var(--leaf,#7bd36f);box-shadow:0 0 10px 3px rgba(123,211,111,.65);animation:fcGlow 1s ease-in-out}
+.fcMsg{min-height:22px;margin:6px 0 0;font-weight:800;font-size:14px}
+.fcMsg.bad{color:var(--bad,#e5594f)}
+.fcMsg.ok{color:var(--leaf,#7bd36f)}
+.fcMsg.meh{color:var(--gold,#f4c24f)}
+.fcHints{display:grid;gap:1px;font-size:11.5px;color:#fff}
+.fcClaps{position:absolute;inset:0;pointer-events:none}
+.fcClap{position:absolute;bottom:12%;font-size:26px;opacity:0;animation:fcFloat 1.7s ease-out forwards}
+@keyframes fcShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes fcGlow{50%{box-shadow:0 0 18px 6px rgba(123,211,111,.95)}}
+@keyframes fcFloat{0%{opacity:0;transform:translateY(0) scale(.6) rotate(0deg)}15%{opacity:1}100%{opacity:0;transform:translateY(-120px) scale(1.15) rotate(var(--r,0deg))}}
+@media (prefers-reduced-motion:reduce){.fcCard{transition-duration:.01s}.fcScene.fcVibe,.fcRow .inp.fcShake,.fcRow .inp.fcGlow{animation:none}}`;
+    document.head.appendChild(st);
+  }
+
+  function fcClap(box) {
+    if (!box) return;
+    const dur = Math.max(.8, FC_CELEBRATE_MS / 1000 - .3);
+    for (let i = 0; i < 10; i++) {
+      const e = document.createElement('span');
+      e.className = 'fcClap';
+      e.textContent = '👏';
+      e.style.left = (6 + Math.random() * 84) + '%';
+      e.style.animationDuration = dur + 's';
+      e.style.animationDelay = (Math.random() * .3).toFixed(2) + 's';
+      e.style.setProperty('--r', (Math.random() * 50 - 25).toFixed(0) + 'deg');
+      box.appendChild(e);
+    }
+    setTimeout(() => { box.textContent = ''; }, FC_CELEBRATE_MS);
+  }
+
+  function showFlashcard(key, v, ses, Q, rec, head) {
+    fcEnsureStyles();
+    const N = ses.items.length, L = LANG, O = OTHER(LANG);
+    rec.tries = rec.tries || 0;
+    const done = !!rec.done;
+    const altAns = Q.ans[O] !== Q.ans[L] ? `<div class="fcSub">${esc(Q.ans[O])}</div>` : '';
+    const expl = Q.exp[L] ? `<div class="fcSub">${esc(Q.exp[L])}</div>` : '';
+    const html = head +
+      `<div class="fcScene" id="fcScene"><div class="fcCard${done ? ' flipped' : ''}" id="fcCard">` +
+        `<div class="fcFace fcFront"><div class="q" style="margin:0">${esc(Q.q[L])}</div>${Q.q[O] && Q.q[O] !== Q.q[L] ? `<div class="fcSub" style="color:var(--sky,#7cc4e8);font-weight:700">${esc(Q.q[O])}</div>` : ''}<div class="fcSub">${esc(tr('fcFront'))}</div></div>` +
+        `<div class="fcFace fcBack${done ? (rec.ok ? ' fcHit' : ' fcMiss') : ''}" id="fcBack"><div class="fcSub">${esc(tr('fcBackLabel'))}</div><div class="fcAns">${esc(Q.ans[L])}</div>${altAns}${expl}</div>` +
+      `</div><div class="fcClaps" id="fcClaps"></div></div>` +
+      (done ? '' : `<div class="fcRow"><input id="fcInp" class="inp" type="text" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(tr('fcPh'))}" aria-label="${esc(tr('fcPh'))}"><button type="button" id="fcCheck" class="btn go">${esc(tr('checkBtn'))}</button></div>`) +
+      `<p class="fcMsg" id="fcMsg" aria-live="polite"></p>` +
+      (done ? '' : `<div class="fcHints"><span>${esc(tr('fcHint1'))}</span><span>${esc(tr('fcHint2'))}</span></div>`);
+
+    openModal(html, [], { noFocus:true });
     wireTop(key, v, true);
-    if (answered) {
-      const card = $('card');
-      [...card.querySelectorAll('.btns > .btn')].forEach((b, j) => { if (j === Q.correct) b.classList.add('ok'); else if (j === rec.choice) b.classList.add('no'); });
-      const p = document.createElement('p');
-      p.style.cssText = 'font-weight:800;color:' + (rec.ok ? 'var(--leaf)' : 'var(--bad)');
-      p.textContent = rec.ok ? tr('correctMsg', { gain:rec.gain || 0, exp:Q.exp[L] }) : tr('wrongMsg', { ans:Q.ans[L], exp:Q.exp[L] });
-      card.appendChild(p);
+
+    const fcard = $('fcCard'), back = $('fcBack'), msg = $('fcMsg'), scene = $('fcScene');
+    const alive = () => fcard.isConnected;   // false once the player has moved to another screen
+    const say = (cls, txt) => { msg.className = 'fcMsg ' + cls; msg.textContent = txt; };
+    const coinsWord = () => tr('coins').toLowerCase();
+    const addNext = () => {
+      if (!alive()) return;
       const nx = document.createElement('button');
       nx.type = 'button'; nx.className = 'btn go';
       nx.textContent = v + 1 >= N ? tr('finishRound') : tr('nextQBtn');
       nx.addEventListener('click', () => showQuiz(key, v + 1));
-      card.appendChild(nx);
+      ($('card').querySelector('.btns') || $('card')).appendChild(nx);
+    };
+
+    // Revisiting an answered card (Back button / reload): show it flipped, no animation.
+    if (done) {
+      say(rec.ok ? 'ok' : 'meh', rec.ok ? tr('fcRight', { gain:rec.gain || 0, coins:coinsWord() }) : tr('fcLuck'));
+      addNext();
+      return;
+    }
+
+    const inp = $('fcInp'), chk = $('fcCheck');
+    let over = false;
+    const retrigger = (el, cls, ms) => {
+      el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), ms);
+    };
+    const flip = ok => {
+      back.classList.add(ok ? 'fcHit' : 'fcMiss');
+      fcard.classList.add('flipped');
+      setTimeout(() => {                       // after the 0.7s flip finishes
+        if (!alive()) return;
+        if (ok) {
+          say('ok', tr('fcRight', { gain:rec.gain, coins:coinsWord() }));
+          retrigger(scene, 'fcVibe', 500);     // card vibrates
+          fcClap($('fcClaps'));                // clapping hands float up, gone after FC_CELEBRATE_MS
+        } else {
+          say('meh', tr('fcLuck'));
+        }
+        addNext();
+      }, 700);
+    };
+    const finish = ok => {
+      over = true;
+      inp.readOnly = true; chk.disabled = true;
+      rec.done = true; rec.ok = ok;
+      ses.idx = Math.max(ses.idx, v + 1);
+      say('', '');
+      if (ok) {
+        const mult = rec.tries <= 1 ? 1 : FC_SECOND_TRY_MULT;
+        rec.gain = Math.max(1, Math.round((8 + S.level * 3 + Math.min(S.streak, 5)) * mult));
+        S.coins += rec.gain; S.kp++; S.streak++;
+        S.prog.sci_ok = (S.prog.sci_ok || 0) + 1;
+        window.beep(700, .1);
+        checkMissions();
+        inp.classList.add('fcGlow');           // green outline shines, then the card flips
+        setTimeout(() => { if (alive()) flip(true); }, 450);
+      } else {
+        S.streak = 0;
+        flip(false);                           // 2nd miss: just flip, no shake
+      }
+      S.min += 20; refresh(); save();
+    };
+    const submit = () => {
+      if (over) return;
+      const typed = inp.value;
+      if (!fcNorm(typed)) { say('meh', tr('fcEmpty')); inp.focus(); return; }   // empty does not use a try
+      rec.tries++;
+      if (fcIsCorrect(Q, typed)) return finish(true);
+      window.beep(160, .2, 'sawtooth');
+      if (rec.tries >= FC_MAX_TRIES) return finish(false);
+      retrigger(inp, 'fcShake', 450);          // textbox vibrates
+      say('bad', tr('fcTryAgain'));            // red "Try again"
+      inp.select();
+      save();                                  // so leaving and coming back does not reset the tries
+    };
+
+    if (rec.tries >= 1) say('bad', tr('fcTryAgain'));   // came back mid-question: 1 chance left
+    chk.addEventListener('click', submit);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    inp.focus({ preventScroll:true });
+  }
+
+  function showQuiz(key, v) {
+    const ses = S.quizzes[key], N = ses.items.length;
+    v = Math.max(0, Math.min(v, ses.idx));                 // you can look back, but you cannot skip ahead
+    if (v >= N) return showSummary(key);
+    const Q = ses.items[v], L = LANG, O = OTHER(LANG);
+    const rec = ses.log[v] = ses.log[v] || {};
+    const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
+    const head = topRow(key, v, N, true) + `<h2>${esc(lab)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak}</p>`;
+    if (isFlashcardQ(Q)) return showFlashcard(key, v, ses, Q, rec, head);   // word-only Science: type the answer, flip the card
+    let answered = rec.choice != null, sealed = needsWorking(Q) && !rec.unlocked && !answered;
+    let html = head +
+      `<div class="q">${esc(Q.q[L])}</div>` +
+      (Q.q[O] && Q.q[O] !== Q.q[L] ? `<div style="color:var(--sky);font-size:14px;font-weight:700;margin-top:-4px">${esc(Q.q[O])}</div>` : '');
+    if (sealed) {
+      const tipTxt = Q.tip && Q.tip[L] ? esc(Q.tip[L]) + (Q.tip[O] && Q.tip[O] !== Q.tip[L] ? '<br>' + esc(Q.tip[O]) : '') : '';
+      html += `<div id="workBox" class="workBox"><div class="tag">${biLines('typeAnswerTitle')}</div>` +
+        `<input id="ansInp" class="inp" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(tr('typeAnswerPh'))}">` +
+        (tipTxt ? `<div style="font-size:12px;color:var(--muted)">${tipTxt}</div>` : '') +
+        `<button type="button" id="unlockBtn" class="btn go" style="text-align:center">${esc(tr('checkBtn'))}</button>` +
+        `<div id="workStatus" style="font-size:12.5px;color:var(--gold);font-weight:700"></div></div>`;
+    }
+    const btns = Q.opts.map((o, i) => ({
+      t: sealed ? `${'ABCD'[i]}.  ${tr('sealedLabel')}` : `${i + 1}.  ${both(o)}`,
+      cls: sealed ? 'sealed' : '', off: sealed || answered, fn: () => answer(i)
+    }));
+    openModal(html, btns, {
+      noFocus:true,
+      key:e => {
+        if (e.key === 'Enter' && answered) { showQuiz(key, v + 1); return; }
+        if (sealed || answered) return;
+        const n = +e.key;
+        if (n >= 1 && n <= Q.opts.length) answer(n - 1);
+      }
+    });
+    wireTop(key, v, true);
+    const card = $('card');
+
+    if (answered) {                                        // looking at a question that was already answered
+      [...card.querySelectorAll('.btns > .btn')].forEach((b, j) => { if (j === Q.correct) b.classList.add('ok'); else if (j === rec.choice) b.classList.add('no'); });
+      const p = document.createElement('p');
+      p.style.cssText = 'font-weight:800;color:' + (rec.ok ? 'var(--leaf)' : 'var(--bad)');
+      const msg = lg => rec.ok ? trL(lg, 'correctMsg', { gain:rec.gain || 0, exp:Q.exp[lg] }) : trL(lg, 'wrongMsg', { ans:Q.ans[lg], exp:Q.exp[lg] });
+      p.innerHTML = esc(msg(L)) + '<br><span style="font-size:.88em;opacity:.85">' + esc(msg(O)) + '</span>';
+      card.insertBefore(p, card.querySelector('.btns'));
+      const w = document.createElement('div'); w.className = 'btns';
+      const nx = document.createElement('button'); nx.type = 'button'; nx.className = 'btn go';
+      nx.textContent = v + 1 >= N ? tr('finishRound') : tr('nextQBtn');
+      nx.addEventListener('click', () => showQuiz(key, v + 1));
+      w.appendChild(nx); card.appendChild(w); nx.focus({ preventScroll:true });
+      return;
+    }
+
+    if (sealed) {                                          // calculation question: type the answer to open the choices
+      const inp = $('ansInp'), box = $('workBox'), stat = $('workStatus'), uBtn = $('unlockBtn');
+      const ansVal = parseTyped(Q.ans.en);
+      const say = (html, color) => { stat.style.color = color; stat.innerHTML = html; };
+      const check = () => {
+        const typed = parseTyped(inp.value);
+        if (isNaN(typed)) { say(biLines('msgNaN'), 'var(--bad)'); inp.focus(); return; }
+        const verdict = isNaN(ansVal) ? 'exact' : judgeTyped(typed, ansVal);
+        if (verdict === 'far') {
+          say(biLines('msgFar'), 'var(--bad)');
+          box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); window.beep(160, .15, 'sawtooth'); inp.focus(); return;
+        }
+        rec.unlocked = true; sealed = false; save();
+        inp.readOnly = true; box.classList.remove('shake'); box.classList.add('done'); uBtn.style.display = 'none';
+        say(biLines(verdict === 'exact' ? 'msgExact' : 'msgNear'), verdict === 'exact' ? 'var(--leaf)' : 'var(--gold)');
+        window.beep(580, .08);
+        [...card.querySelectorAll('.btns > .btn')].forEach((b, idx) => { b.disabled = false; b.classList.remove('sealed'); b.textContent = `${idx + 1}.  ${both(Q.opts[idx])}`; });
+      };
+      uBtn.addEventListener('click', check);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+      inp.focus({ preventScroll:true });
+    }
+
+    function answer(i) {
+      if (answered || sealed) return;
+      answered = true;
+      const ok = i === Q.correct;
+      rec.choice = i; rec.ok = ok; ses.idx = Math.max(ses.idx, v + 1);
+      if (ok) {
+        const gain = 8 + S.level * 3 + Math.min(S.streak, 5);
+        rec.gain = gain; S.coins += gain; S.kp++; S.streak++;
+        if (Q.subj === 'math') S.prog.math_ok = (S.prog.math_ok || 0) + 1;
+        else S.prog.sci_ok = (S.prog.sci_ok || 0) + 1;
+        window.beep(700, .1); setTimeout(() => window.beep(930, .12), 90);
+        checkMissions();
+      } else {
+        S.streak = 0;
+        window.beep(160, .2, 'sawtooth');
+      }
+      S.min += 20; refresh(); save();
+      showQuiz(key, v);                                    // redraw this page with the result
     }
   }
 
@@ -1163,14 +1692,51 @@
     let rc = b.col; if (b.kind === 'school') rc = ['#c8483f','#b8402f','#3b64b5','#2f8a5c','#6a3fb5'][S.level - 1];
     const top = y - 4, bot = wt + 6;
     cx.fillStyle = rc; cx.beginPath(); cx.moveTo(x - 10, bot); cx.lineTo(x + 14, top); cx.lineTo(x + w - 14, top); cx.lineTo(x + w + 10, bot); cx.closePath(); cx.fill();
-    const dx = b.dx * TS; cx.fillStyle = '#5a3a22'; cx.fillRect(dx + 3, y + h - TS + 3, TS - 6, TS - 3);
-    if (nearB === b && !modalOpen) { const by = y + h - TS - 12 + Math.sin(t / 200) * 2; cx.fillStyle = '#f4efe0'; cx.beginPath(); cx.arc(dx + 16, by, 10, 0, 7); cx.fill(); cx.fillStyle = '#10262a'; cx.font = '800 13px Nunito,sans-serif'; cx.fillText('E', dx + 16, by + 1); }
+    cx.strokeStyle = 'rgba(0,0,0,.2)'; cx.lineWidth = 2;
+    [y + 8, y + 18].forEach(yy => { const f = (yy - top) / (bot - top); cx.beginPath(); cx.moveTo(x + 14 - 24 * f, yy); cx.lineTo(x + w - 14 + 24 * f, yy); cx.stroke(); });
+    cx.fillStyle = 'rgba(0,0,0,.22)'; cx.fillRect(x - 10, bot - 3, w + 20, 3);
+    if (b.kind === 'home') { cx.fillStyle = '#7a4a3a'; cx.fillRect(x + w - 30, y - 12, 10, 18); }
+    if (b.kind === 'subject') { cx.fillStyle = '#4a3a28'; cx.fillRect(x + w / 2 - 1, top - 18, 2, 20); cx.fillStyle = SUBJ[b.subj].col; cx.fillRect(x + w / 2 + 1, top - 18, 14, 8); }
+    if (b.kind === 'library' || b.kind === 'missions') { cx.fillStyle = '#4a3a28'; cx.fillRect(x + w / 2 - 1, top - 18, 2, 20); cx.fillStyle = b.kind === 'missions' ? '#f4c24f' : '#f4efe0'; cx.fillRect(x + w / 2 + 1, top - 18, 14, 8); }
+    if (b.kind === 'school') {
+      cx.fillStyle = '#eadfc4'; cx.fillRect(x + w / 2 - 13, top - 22, 26, 22); cx.strokeStyle = '#8a7a58'; cx.strokeRect(x + w / 2 - 13, top - 22, 26, 22);
+      cx.fillStyle = rc; cx.beginPath(); cx.moveTo(x + w / 2 - 17, top - 22); cx.lineTo(x + w / 2, top - 38); cx.lineTo(x + w / 2 + 17, top - 22); cx.closePath(); cx.fill();
+      cx.fillStyle = '#f4c24f'; cx.beginPath(); cx.arc(x + w / 2, top - 12, 5, 0, 7); cx.fill();
+    }
+    const bLabel = sText(b.name);
+    cx.font = '700 11px "Pixelify Sans",ui-monospace,monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    const tw = cx.measureText(bLabel).width; cx.fillStyle = '#2a1d12'; cx.fillRect(x + w / 2 - tw / 2 - 7, wt + 9, tw + 14, 17); cx.fillStyle = '#f4efe0'; cx.fillText(bLabel, x + w / 2, wt + 18);
+    const wy = wt + 36;
+    for (let i = 0; i < b.w; i++) { if (i === (b.w >> 1) || i % 2) continue; const wx = x + i * TS + 7; cx.fillStyle = '#8cc7e8'; cx.fillRect(wx, wy, 18, 14); cx.strokeStyle = '#5a6a73'; cx.lineWidth = 2; cx.strokeRect(wx, wy, 18, 14); cx.beginPath(); cx.moveTo(wx + 9, wy); cx.lineTo(wx + 9, wy + 14); cx.stroke(); }
+    const dx = b.dx * TS; cx.fillStyle = '#5a3a22'; cx.fillRect(dx + 3, y + h - TS + 3, TS - 6, TS - 3); cx.fillStyle = '#f4c24f'; cx.fillRect(dx + TS - 10, y + h - TS * .5, 3, 3);
+    if (nearB === b && !modalOpen) { const by = y + h - TS - 12 + Math.sin(t / 200) * 2; cx.fillStyle = '#f4efe0'; cx.beginPath(); cx.arc(dx + 16, by, 10, 0, 7); cx.fill(); cx.strokeStyle = '#10262a'; cx.lineWidth = 2; cx.stroke(); cx.fillStyle = '#10262a'; cx.font = '800 13px Nunito,sans-serif'; cx.fillText('E', dx + 16, by + 1); }
   }
+  // =====================================================================
+  //  QUEST ARROWS: one numbered arrow for every unfinished quest (1 = first quest, 2 = second ...)
+  // =====================================================================
   const NAV_COL = '#f4c24f';
   function missionTarget(m) {
     const door = b => ({ x:(b.dx + .5) * TS, y:(b.y + b.h) * TS - 2, name:sText(b.name) });
     if (m.type === 'math_ok') { const b = BLD.find(x => x.subj === 'math'); return b ? door(b) : null; }
     if (m.type === 'sci_ok') { const b = BLD.find(x => x.subj === 'science'); return b ? door(b) : null; }
+    const nearest = (list, name) => {
+      let best = null, bd = 1e12;
+      for (const k of list) {
+        const x = (k % W + .5) * TS, y = ((k / W | 0) + .5) * TS, d = Math.hypot(x - S.px, y - S.py);
+        if (d < bd) { bd = d; best = { x, y, name }; }
+      }
+      return best;
+    };
+    const crops = Object.keys(S.crops).map(Number), soil = [];
+    if (m.type === 'harvest') {
+      const hit = nearest(crops.filter(k => stageOf(S.crops[k]) === 3), tr('navRipe')) || nearest(crops, tr('navGrowing'));
+      if (hit) return hit;
+    }
+    if (m.type === 'harvest' || m.type === 'water') {
+      for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.SOIL && (m.type === 'harvest' || !wet[i])) soil.push(i);
+      const hit = nearest(soil, m.type === 'water' ? tr('navDry') : tr('navSoil'));
+      if (hit) return hit;
+    }
     const home = BLD.find(x => x.id === 'home');
     return home ? door(home) : null;
   }
@@ -1187,14 +1753,34 @@
   function drawQuestArrows(t, vwW, vhW) {
     if (!navTargets.length || !started) return;
     const ox = Math.round(cam.x), oy = Math.round(cam.y), pxs = S.px - ox, pys = S.py - 18 - oy;
+    const badge = (x, y, n, big) => {
+      cx.fillStyle = '#10262a'; cx.strokeStyle = NAV_COL; cx.lineWidth = 2;
+      cx.beginPath(); cx.arc(x, y, big ? 9 : 7.5, 0, 7); cx.fill(); cx.stroke();
+      cx.fillStyle = '#f4efe0'; cx.font = '800 ' + (big ? 12 : 10.5) + 'px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(String(n), x, y + .5);
+    };
     cx.save();
+    cx.lineJoin = 'round';
     navTargets.forEach((nt, k) => {
+      const tx = nt.x - ox, ty = nt.y - oy, bob = Math.sin(t / 220 + k) * 4;
+      cx.globalAlpha = nt.tracked ? 1 : .8;
+      if (tx > 10 && tx < vwW - 10 && ty > 24 && ty < vhW - 10) {            // destination is on the screen: bobbing marker
+        cx.fillStyle = NAV_COL; cx.strokeStyle = '#10262a'; cx.lineWidth = 3;
+        cx.beginPath(); cx.moveTo(tx, ty - 6 + bob); cx.lineTo(tx - 9, ty - 21 + bob); cx.lineTo(tx + 9, ty - 21 + bob); cx.closePath(); cx.stroke(); cx.fill();
+        badge(tx, ty - 31 + bob, nt.n, nt.tracked);
+      }
       const dx = nt.x - S.px, dy = nt.y - S.py, dist = Math.hypot(dx, dy);
       if (dist <= TS * 4) return;
-      const a = Math.atan2(dy, dx), R = 54 + k * 15, ax = pxs + Math.cos(a) * R, ay = pys + Math.sin(a) * R;
-      cx.save(); cx.translate(ax, ay); cx.rotate(a);
-      cx.fillStyle = NAV_COL; cx.beginPath(); cx.moveTo(15, 0); cx.lineTo(-8, -10); cx.lineTo(-3, 0); cx.lineTo(-8, 10); cx.closePath(); cx.fill();
+      const a = Math.atan2(dy, dx), R = 54 + k * 15 + Math.sin(t / 260) * 3, ax = pxs + Math.cos(a) * R, ay = pys + Math.sin(a) * R, sc = nt.tracked ? 1 : .8;
+      cx.save(); cx.translate(ax, ay); cx.rotate(a); cx.scale(sc, sc);
+      cx.fillStyle = NAV_COL; cx.strokeStyle = '#10262a'; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(15, 0); cx.lineTo(-8, -10); cx.lineTo(-3, 0); cx.lineTo(-8, 10); cx.closePath(); cx.stroke(); cx.fill();
       cx.restore();
+      badge(ax - Math.cos(a) * 17 * sc, ay - Math.sin(a) * 17 * sc, nt.n, nt.tracked);
+      if (nt.tracked) {
+        const l1 = nt.n + '. ' + nt.title, l2 = nt.name + ' · ' + Math.round(dist / TS) + ' m', up = Math.sin(a) > 0, ly = ay + (up ? -34 : 30);
+        cx.font = '800 11px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineWidth = 3; cx.strokeStyle = '#10262a'; cx.fillStyle = '#f4efe0';
+        cx.strokeText(l1, ax, ly); cx.fillText(l1, ax, ly); cx.strokeText(l2, ax, ly + 13); cx.fillText(l2, ax, ly + 13);
+      }
     });
     cx.restore();
   }
@@ -1202,6 +1788,7 @@
     if (!navBtn) return;
     navBtn.textContent = tr('navBtn');
     navBtn.style.borderColor = S.nav === false ? '' : 'var(--gold)';
+    navBtn.style.opacity = S.nav === false ? '.6' : '1';
   }
   function toggleNav() {
     S.nav = S.nav === false;
@@ -1216,13 +1803,25 @@
     navBtn.addEventListener('click', () => { if (started) toggleNav(); });
     updateNavBtn();
   })();
+
+  // ---- the tool in the character's hand (shows what is equipped) ----
   function drawHeld(g, x, y, dir, bob, tool) {
-    const hx = dir === 'l' ? x - 8 : x + 8, hy = y - 10 + bob;
-    if (tool === 0) { g.fillStyle = '#8a5a33'; g.fillRect(hx - 1, hy - 15, 2.5, 20); }
-    else if (tool === 1) { g.fillStyle = '#5b8dd9'; g.fillRect(hx - 4, hy - 7, 9, 8); }
-    else { const sub = SUBJ[ORDER[tool - 2]]; g.fillStyle = sub ? sub.col : '#84cc7e'; g.fillRect(hx - 3, hy - 7, 6, 6); }
+    const hx = dir === 'l' ? x - 8 : x + 8, hy = y - 10 + bob, flip = dir === 'l' ? -1 : 1;
+    if (tool === 0) {                                      // hoe
+      g.fillStyle = '#8a5a33'; g.fillRect(hx - 1, hy - 15, 2.5, 20);
+      g.fillStyle = '#9aa3a8'; g.fillRect(hx - 1 - (flip > 0 ? 0 : 5), hy - 17, 7, 3.5);
+    } else if (tool === 1) {                               // watering can
+      g.fillStyle = '#5b8dd9'; g.fillRect(hx - 4, hy - 7, 9, 8);
+      g.fillStyle = '#3f6bb0'; g.fillRect(flip > 0 ? hx + 5 : hx - 9, hy - 6, 4, 2.5);
+      g.fillStyle = '#d8dde0'; g.fillRect(hx - 3, hy - 9, 7, 2);
+    } else {                                               // seed packet (colour of the crop)
+      const sub = SUBJ[ORDER[tool - 2]];
+      g.fillStyle = '#f4efe0'; g.fillRect(hx - 4, hy - 10, 8, 11);
+      g.fillStyle = sub ? sub.col : '#84cc7e'; g.fillRect(hx - 3, hy - 7, 6, 6);
+    }
   }
-  function darkness() { const h = S.min / 60; let a = 0; if (h < 7) a = .38 * (7 - h); else if (h >= 17.5) a = Math.min(.62, (h - 17.5) / 4.5 * .62); return Math.min(.7, a); }
+
+  function darkness() { const h = S.min / 60; let a = 0; if (h < 7) a = .38 * (7 - h); else if (h >= 17.5) a = Math.min(.62, (h - 17.5) / 4.5 * .62); if (S.rain) a += .1; return Math.min(.7, a); }
   function render(t) {
     cx.setTransform(dpr * Z, 0, 0, dpr * Z, 0, 0);
     const vwW = vw / Z, vhW = vh / Z;
@@ -1230,20 +1829,24 @@
     cx.save(); cx.translate(-Math.round(cam.x), -Math.round(cam.y));
     const x0 = Math.max(0, Math.floor(cam.x / TS)), x1 = Math.min(W - 1, Math.floor((cam.x + vwW) / TS)), y0 = Math.max(0, Math.floor(cam.y / TS)), y1 = Math.min(H - 1, Math.floor((cam.y + vhW) / TS));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) drawTile(x, y, t);
+    if (started && !modalOpen) { const [tx, ty] = target(), c0 = (tx >= 0 && ty >= 0 && tx < W && ty < H) ? S.crops[ty * W + tx] : null; if (S.tool >= 0 || (c0 && stageOf(c0) === 3)) { cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 2; cx.setLineDash([5, 4]); cx.strokeRect(tx * TS + 2, ty * TS + 2, TS - 4, TS - 4); cx.setLineDash([]); } }
     const spr = [];
     for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y1 + 1); y++) for (let x = x0; x <= x1; x++) if (tiles[y * W + x] === T.TREE) spr.push({ y:(y + 1) * TS, f:() => drawTree(x, y) });
-    for (const b of BLD) spr.push({ y:(b.y + b.h) * TS - 2, f:() => drawBuilding(b, t) });
+    for (const b of BLD) { if ((b.x + b.w) * TS < cam.x - 40 || b.x * TS > cam.x + vwW + 40 || (b.y + b.h) * TS < cam.y - 60 || (b.y - 2) * TS > cam.y + vhW) continue; spr.push({ y:(b.y + b.h) * TS - 2, f:() => drawBuilding(b, t) }); }
     for (const n of NPCS) spr.push({ y:n.y, f:() => drawHeroSprite(cx, n.x, n.y, n.dir, n.dx || n.dy, t, n.skin) });
     const mv = !!(down.size || joyVec.active || tdir.up || tdir.down || tdir.left || tdir.right) && !modalOpen;
     spr.push({ y:S.py, f:() => drawHeroSprite(cx, S.px, S.py, S.dir, mv, t, S.skin, S.playerName, S.tool) });
     spr.sort((a, b) => a.y - b.y); spr.forEach(s => s.f());
-    for (const f of FX) { cx.fillStyle = f.col; cx.fillText(f.txt, f.x, f.y); }
-    cx.restore();
+    cx.font = '800 12px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineWidth = 3; cx.strokeStyle = '#10262a';
+    for (const f of FX) { cx.globalAlpha = Math.min(1, f.t * 2); cx.strokeText(f.txt, f.x, f.y); cx.fillStyle = f.col; cx.fillText(f.txt, f.x, f.y); }
+    cx.globalAlpha = 1; cx.restore();
     const a = darkness();
     if (a > 0) { cx.fillStyle = 'rgba(10,18,60,' + a.toFixed(3) + ')'; cx.fillRect(0, 0, vwW, vhW); }
+    if (S.rain) { cx.strokeStyle = 'rgba(190,215,255,.5)'; cx.lineWidth = 1; cx.beginPath(); for (let i = 0; i < 110; i++) { const rx = (i * 97 + t * .25) % (vwW + 40), ry = (i * 53 + t * .9) % vhW; cx.moveTo(rx, ry); cx.lineTo(rx - 4, ry + 9); } cx.stroke(); }
     drawQuestArrows(t, vwW, vhW);
     if (fade > 0) { cx.fillStyle = 'rgba(0,0,0,' + Math.min(1, fade) + ')'; cx.fillRect(0, 0, vwW, vhW); }
   }
+
   function snapCam() { cam.x = S.px - vw / Z / 2; cam.y = S.py - vh / Z / 2; }
   let last = 0;
   function loop(ts) {
@@ -1382,6 +1985,16 @@
     $('touch').classList.add('show');
     document.body.classList.add('touchUI');
   }
+  // Portrait phones: the on-screen controls are drawn on top of hotbar slots 1 and 3, so taps on them never reach the hotbar.
+  // Lift the hotbar to the right, above the USE/TALK buttons (and the toast above it) so every slot can be tapped.
+  (function () {
+    const st = document.createElement('style');
+    st.textContent = '@media (max-width:520px) and (min-height:541px){' +
+      'body.touchUI #hotbar{left:auto;right:max(16px,env(safe-area-inset-right,16px));transform:none;bottom:calc(max(20px,env(safe-area-inset-bottom,20px)) + 114px)}' +
+      'body.touchUI #toast{bottom:calc(max(20px,env(safe-area-inset-bottom,20px)) + 141px + 2*clamp(48px,13vw,60px))}' +
+      '}';
+    document.head.appendChild(st);
+  })();
   addEventListener('resize', resize);
 
   function begin(saved, nameOverride) {
@@ -1419,9 +2032,25 @@
       <div style="display:grid;gap:6px">
         <label class="tag" for="playerNameInp">${escapeHtml(tr('enterNameLabel'))}</label>
         <input id="playerNameInp" class="inp" type="text" maxlength="20" placeholder="${escapeHtml(tr('namePlaceholder'))}" value="${escapeHtml(savedName)}">
-      </div>`, btns, { noFocus:true });
+      </div>
+      <div class="keys">
+        <b>${escapeHtml(tr('kMove'))}</b><span>${escapeHtml(tr('kMoveV'))}</span>
+        <b>${escapeHtml(tr('kFarm'))}</b><span>${escapeHtml(tr('kFarmV'))}</span>
+        <b>${escapeHtml(tr('kBuild'))}</b><span>${escapeHtml(tr('kBuildV'))}</span>
+      </div>`, btns, {
+      noFocus:true,
+      key:e => {
+        if (e.key === 'Enter') {
+          const typed = $('playerNameInp').value.trim();
+          if (sv && savedName && (!typed || typed === savedName)) begin(sv, savedName);
+          else if (typed) { try { localStorage.removeItem(KEY); } catch (err) {} S = defaults(); begin(null, typed); }
+          else { toast(tr('enterNameAlert')); $('playerNameInp').focus(); }
+        }
+      }
+    });
     $('pickEn').addEventListener('click', () => { setLanguage('en', true); intro(); });
     $('pickMs').addEventListener('click', () => { setLanguage('ms', true); intro(); });
+    setTimeout(() => { const inp = $('playerNameInp'); if (inp) inp.focus(); }, 50);
   }
 
   applyLanguageChrome();
