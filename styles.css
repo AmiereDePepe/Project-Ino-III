@@ -51,12 +51,38 @@ html,body{
 .slot .c{position:absolute;bottom:1px;right:4px;font-size:11px;font-weight:800;color:var(--gold)}
 #touch{position:fixed;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom,10px));display:none;justify-content:space-between;align-items:flex-end;padding-inline:max(12px,env(safe-area-inset-left,12px));pointer-events:none;z-index:3}
 #touch.show{display:flex}
-#dpad {
-  display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(3, 52px);
-  gap: 4px;
+.joy {
+  position: relative;
+  width: clamp(116px, 28vw, 144px);
+  height: clamp(116px, 28vw, 144px);
+  border-radius: 50%;
+  background: rgba(16, 38, 42, .62);
+  border: 2px solid var(--chalk);
   pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .4);
+}
+.joy::after {
+  content: '';
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(244, 239, 224, .3);
+  pointer-events: none;
+}
+.joyKnob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 35%, #f4efe0, #c8be9f);
+  border: 2px solid #10262a;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, .45);
+  pointer-events: none;
 }
 .tb.big {
   width: 82px;
