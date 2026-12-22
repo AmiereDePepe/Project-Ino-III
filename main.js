@@ -106,7 +106,7 @@
       flashTitle: 'Flashcard', flashPlaceholder: 'Type your answer...', flashAnswer: 'Answer',
       flashRightTitle: '🎉 Congratulations!', flashRightSub: 'Great job! You got it right.',
       flashWrongTitle: '💪 Better luck next time!', flashWrongSub: 'This is the correct answer:',
-      flashHint: 'Hint', flashStartsWith: 'Starts with "{c}"', flashXLetters: '{n} letters', flashXWords: '{n} words'
+      flashHint: 'Hint'
     },
     ms: {
       leaveQuiz: '✖ Keluar', quizLeft: 'Anda keluar dari kuiz. Kemajuan anda disimpan, jadi datanglah semula bila-bila masa!',
@@ -135,7 +135,7 @@
       flashTitle: 'Kad Imbas', flashPlaceholder: 'Taip jawapan anda...', flashAnswer: 'Jawapan',
       flashRightTitle: '🎉 Tahniah!', flashRightSub: 'Syabas! Anda menjawab dengan betul.',
       flashWrongTitle: '💪 Cuba lagi lain kali!', flashWrongSub: 'Ini jawapan yang betul:',
-      flashHint: 'Petunjuk', flashStartsWith: 'Bermula dengan "{c}"', flashXLetters: '{n} huruf', flashXWords: '{n} perkataan'
+      flashHint: 'Petunjuk'
     }
   };
   function trL(lang, key, vars) {
@@ -1423,20 +1423,45 @@
     if (!isNaN(gn) && ((!isNaN(an) && Math.abs(gn - an) < 1e-6) || (!isNaN(am) && Math.abs(gn - am) < 1e-6))) return true;
     return false;
   }
+  // Function / characteristic hints for Science answers (no first-letter hints).
+  const FLASH_HINTS = [
+    { a:['heart','jantung'], en:'This organ pumps blood to all parts of the body.', ms:'Organ ini mengepam darah ke seluruh bahagian badan.' },
+    { a:['carbon dioxide','karbon dioksida'], en:'Plants take in this gas to make food. Humans breathe it out.', ms:'Tumbuhan menyerap gas ini untuk membuat makanan. Manusia menghembusnya keluar.' },
+    { a:['shoot and leaves','pucuk dan daun'], en:'This plant part grows toward sunlight to make food.', ms:'Bahagian tumbuhan ini tumbuh ke arah cahaya matahari untuk membuat makanan.' },
+    { a:['pulley','takal'], en:'This simple machine uses a wheel and a rope to lift a heavy load.', ms:'Mesin ringkas ini menggunakan roda dan tali untuk mengangkat beban berat.' },
+    { a:['nose','hidung'], en:'We use this organ to smell things and to breathe.', ms:'Kita menggunakan organ ini untuk menghidu dan bernafas.' },
+    { a:['roots','akar'], en:'This plant part takes in water and minerals from the soil.', ms:'Bahagian tumbuhan ini menyerap air dan mineral dari tanah.' },
+    { a:['solid','pepejal'], en:'This state of matter keeps its own shape and volume.', ms:'Keadaan jirim ini mempunyai bentuk dan isi padu yang tetap.' },
+    { a:['100 °c','100 c'], en:'At this temperature, pure water turns into steam.', ms:'Pada suhu ini, air tulen bertukar menjadi wap.' },
+    { a:['herbivores','herbivor'], en:'These animals eat only plants.', ms:'Haiwan ini hanya memakan tumbuhan.' },
+    { a:['battery','bateri'], en:'This part of a circuit gives electrical energy to the bulb.', ms:'Bahagian litar ini membekalkan tenaga elektrik kepada mentol.' },
+    { a:['a push','tolakan'], en:'This force moves an object away from you.', ms:'Daya ini menggerakkan objek menjauhi anda.' },
+    { a:['friction','geseran'], en:'This force between two surfaces slows down a moving object.', ms:'Daya antara dua permukaan ini memperlahankan objek yang bergerak.' },
+    { a:['east','timur'], en:'The Sun rises from this direction every morning.', ms:'Matahari terbit dari arah ini setiap pagi.' },
+    { a:['ears','telinga'], en:'We use this body part to hear sounds.', ms:'Kita menggunakan bahagian badan ini untuk mendengar bunyi.' },
+    { a:['oxygen','oksigen'], en:'Humans need this gas in the air to stay alive.', ms:'Manusia memerlukan gas ini dalam udara untuk terus hidup.' },
+    { a:['photosynthesis','fotosintesis'], en:'Plants make their own food with sunlight, water and carbon dioxide.', ms:'Tumbuhan membuat makanan sendiri dengan cahaya matahari, air dan karbon dioksida.' },
+    { a:['condensation','kondensasi'], en:'Water vapour cools and turns into small drops of liquid water.', ms:'Wap air menyejuk dan bertukar menjadi titisan air cecair.' },
+    { a:['has a backbone','mempunyai tulang belakang'], en:'This support runs along the back of vertebrates.', ms:'Sokongan ini terletak di bahagian belakang haiwan vertebrata.' },
+    { a:['gills','insang'], en:'Fish use this organ to take oxygen that is dissolved in water.', ms:'Ikan menggunakan organ ini untuk mengambil oksigen yang terlarut dalam air.' },
+    { a:['moist skin','kulit lembap'], en:'Oxygen gas from the air dissolves on this body part of the earthworm.', ms:'Gas oksigen daripada udara meresap masuk melalui bahagian badan cacing ini.' }
+  ];
+  const normHintKey = s => String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[\u2019']/g, '').replace(/\s+/g, ' ').trim();
+  const FLASH_HINT_MAP = new Map();
+  FLASH_HINTS.forEach(h => h.a.forEach(t => FLASH_HINT_MAP.set(normHintKey(t), h)));
   function flashHint(Q, lang) {
     const a = Q.ans || {};
-    const s = String(a[lang] || a.en || a.ms || '').trim();
-    if (!s) return '';
-    const words = s.split(/\s+/).filter(Boolean);
-    const firstM = s.match(/[0-9a-zA-Z\u00c0-\u024f]/);
-    const letters = (s.match(/[0-9a-zA-Z\u00c0-\u024f]/g) || []).length;
-    const parts = [];
-    if (firstM) parts.push(trL(lang, 'flashStartsWith', { c:firstM[0] }));
-    if (!/^\d/.test(words[0] || '')) {
-      if (words.length > 1) parts.push(trL(lang, 'flashXWords', { n:words.length }));
-      else parts.push(trL(lang, 'flashXLetters', { n:letters }));
-    }
-    return parts.join(' · ');
+    const hit = FLASH_HINT_MAP.get(normHintKey(a.en)) || FLASH_HINT_MAP.get(normHintKey(a.ms));
+    if (hit) return hit[lang] || hit.en;
+    // Unknown answer: show the explanation with the answer hidden as a blank.
+    const exp = Q.exp ? String(Q.exp[lang] || Q.exp.en || Q.exp.ms || '').trim() : '';
+    if (!exp) return '';
+    let txt = exp;
+    [a.en, a.ms].filter(Boolean).map(t => String(t).trim()).filter((t, i, arr) => t && arr.indexOf(t) === i).forEach(t => {
+      const esc2 = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      txt = txt.replace(new RegExp('\\b' + esc2 + 's?\\b', 'gi'), '____');
+    });
+    return txt.includes('____') ? txt : '';
   }
   const both = o => (o.en === o.ms ? o[LANG] : o[LANG] + ' / ' + o[OTHER(LANG)]);
   const biLines = (key, vars) => esc(trL(LANG, key, vars)) + '<br><span style="font-size:.88em;opacity:.85">' + esc(trL(OTHER(LANG), key, vars)) + '</span>';
@@ -1594,6 +1619,7 @@
     const qMain = Q.q[L], qOther = Q.q[O] && Q.q[O] !== qMain ? Q.q[O] : '';
     const ansMain = Q.ans[L] || Q.ans.en || '', ansOther = Q.ans[O] || Q.ans.ms || '';
     const expMain = Q.exp ? (Q.exp[L] || Q.exp.en || '') : '', expOther = Q.exp ? (Q.exp[O] || Q.exp.ms || '') : '';
+    const hintTxt = flashHint(Q, L);
     const html = topRow(key, v, N, true) +
       `<h2>${esc(label)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak} · 🃏 ${esc(tr('flashTitle'))}</p>` +
       `<div class="flashWrap"><div id="flashCard" class="flashCard${answered ? ' flipped' : ''}${answered ? (ok ? ' isOk' : ' isNo') : ''}">` +
@@ -1601,7 +1627,7 @@
           `<div class="tag">🃏 ${esc(tr('flashTitle'))}</div>` +
           `<div class="q">${esc(qMain)}</div>` +
           (qOther ? `<div style="color:var(--sky);font-size:14px;font-weight:700">${esc(qOther)}</div>` : '') +
-          `<div class="flashHint">💡 ${esc(tr('flashHint'))}: ${esc(flashHint(Q, L))}</div>` +
+          (hintTxt ? `<div class="flashHint">💡 ${esc(tr('flashHint'))}: ${esc(hintTxt)}</div>` : '') +
           `<input id="ansInp" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(tr('flashPlaceholder'))}" value="${esc(answered ? (rec.guess || '') : '')}"${answered ? ' readonly' : ''}>` +
           (answered ? '' : `<button type="button" id="flashCheck" class="btn go" style="text-align:center">${esc(tr('checkBtn'))}</button>`) +
         `</div>` +
