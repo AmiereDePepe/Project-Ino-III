@@ -1381,12 +1381,22 @@
     const t = String(s).trim();
     return t ? t.split(/\s+/).length : 0;
   }
+  // Questions that ask the student to pick from the given choices must stay as MCQ.
+  const FLASH_LIST_Q_RX = /\b(?:which|what)\s+of\b|\bof\s+(?:the\s+)?(?:following|these|those)\b|\bamong\s+(?:the\s+following|these)\b|\bfrom\s+the\s+list\b|\bantara\s+(?:yang\s+)?berikut\b|\b(?:daripada|dalam)\s+(?:senarai\s+)?berikut\b|\byang\s+berikut\b|\bberikut\s*:/i;
+  // "Which animal/object/material ...?" asks for one example from the choices, so many answers could fit.
+  const FLASH_EXAMPLE_Q_RX = /\bwhich\s+(?:animal|object|material|thing|substance|example|item)\b|\b(?:haiwan|objek|bahan|benda|contoh)\s+(?:yang\s+)?manakah\b/i;
   function isFlashcardQ(Q) {
     if (!Q || Q.subj !== 'science') return false;
     const a = Q.ans || {};
     const en = a.en || a.ms || '', ms = a.ms || a.en || '';
     if (!String(en).trim() && !String(ms).trim()) return false;
-    return wordCountOf({ en, ms }) <= FLASH_MAX_WORDS && wordCountOf({ en:ms, ms:en }) <= FLASH_MAX_WORDS;
+    if (wordCountOf({ en, ms }) > FLASH_MAX_WORDS || wordCountOf({ en:ms, ms:en }) > FLASH_MAX_WORDS) return false;
+    const qo = Q.q || {};
+    const qEn = typeof qo === 'string' ? qo : (qo.en || qo.ms || '');
+    const qMs = typeof qo === 'string' ? qo : (qo.ms || qo.en || '');
+    if (FLASH_LIST_Q_RX.test(qEn) || FLASH_LIST_Q_RX.test(qMs)) return false;
+    if (FLASH_EXAMPLE_Q_RX.test(qEn) || FLASH_EXAMPLE_Q_RX.test(qMs)) return false;
+    return true;
   }
   function normFlash(s) {
     return String(s == null ? '' : s).normalize('NFKC').toLowerCase()
