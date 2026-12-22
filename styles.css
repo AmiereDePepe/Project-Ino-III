@@ -202,3 +202,65 @@ body.touchUI #hotbar:empty{display:none}
     padding-inline:max(16px,env(safe-area-inset-left,16px)) max(16px,env(safe-area-inset-right,16px));
   }
 }
+/* Full-screen / zoomed Library Note Viewer */
+.noteViewer {
+  display: grid;
+  gap: 8px;
+}
+.noteBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.noteBar .grp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.noteStage {
+  position: relative;
+  width: 100%;
+  height: min(62dvh, 520px);
+  overflow: hidden;
+  background: #0b1b1e;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  touch-action: none;
+  cursor: grab;
+}
+.noteStage.dragging {
+  cursor: grabbing;
+}
+.noteStage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Expand modal when viewing notes */
+#card.noteWide {
+  width: min(96vw, 1180px);
+  max-height: 95dvh;
+}
+#card.noteFull {
+  position: fixed;
+  inset: max(8px, env(safe-area-inset-top, 8px))
+         max(8px, env(safe-area-inset-right, 8px))
+         max(8px, env(safe-area-inset-bottom, 8px))
+         max(8px, env(safe-area-inset-left, 8px));
+  width: auto;
+  max-width: none;
+  max-height: none;
+  z-index: 20;
+}
+#card.noteFull .noteStage {
+  height: calc(100dvh - 250px);
+  min-height: 240px;
+}
