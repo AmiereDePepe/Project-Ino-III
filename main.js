@@ -1423,28 +1423,28 @@
     if (!isNaN(gn) && ((!isNaN(an) && Math.abs(gn - an) < 1e-6) || (!isNaN(am) && Math.abs(gn - am) < 1e-6))) return true;
     return false;
   }
-  // Function / characteristic hints for Science answers (no first-letter hints).
+  // Function / characteristic hints for Science answers, written in simple words for Year 4 students.
   const FLASH_HINTS = [
-    { a:['heart','jantung'], en:'This organ pumps blood to all parts of the body.', ms:'Organ ini mengepam darah ke seluruh bahagian badan.' },
-    { a:['carbon dioxide','karbon dioksida'], en:'Plants take in this gas to make food. Humans breathe it out.', ms:'Tumbuhan menyerap gas ini untuk membuat makanan. Manusia menghembusnya keluar.' },
-    { a:['shoot and leaves','pucuk dan daun'], en:'This plant part grows toward sunlight to make food.', ms:'Bahagian tumbuhan ini tumbuh ke arah cahaya matahari untuk membuat makanan.' },
-    { a:['pulley','takal'], en:'This simple machine uses a wheel and a rope to lift a heavy load.', ms:'Mesin ringkas ini menggunakan roda dan tali untuk mengangkat beban berat.' },
-    { a:['nose','hidung'], en:'We use this organ to smell things and to breathe.', ms:'Kita menggunakan organ ini untuk menghidu dan bernafas.' },
-    { a:['roots','akar'], en:'This plant part takes in water and minerals from the soil.', ms:'Bahagian tumbuhan ini menyerap air dan mineral dari tanah.' },
-    { a:['solid','pepejal'], en:'This state of matter keeps its own shape and volume.', ms:'Keadaan jirim ini mempunyai bentuk dan isi padu yang tetap.' },
-    { a:['100 °c','100 c'], en:'At this temperature, pure water turns into steam.', ms:'Pada suhu ini, air tulen bertukar menjadi wap.' },
-    { a:['herbivores','herbivor'], en:'These animals eat only plants.', ms:'Haiwan ini hanya memakan tumbuhan.' },
-    { a:['battery','bateri'], en:'This part of a circuit gives electrical energy to the bulb.', ms:'Bahagian litar ini membekalkan tenaga elektrik kepada mentol.' },
-    { a:['a push','tolakan'], en:'This force moves an object away from you.', ms:'Daya ini menggerakkan objek menjauhi anda.' },
-    { a:['friction','geseran'], en:'This force between two surfaces slows down a moving object.', ms:'Daya antara dua permukaan ini memperlahankan objek yang bergerak.' },
-    { a:['east','timur'], en:'The Sun rises from this direction every morning.', ms:'Matahari terbit dari arah ini setiap pagi.' },
-    { a:['ears','telinga'], en:'We use this body part to hear sounds.', ms:'Kita menggunakan bahagian badan ini untuk mendengar bunyi.' },
-    { a:['oxygen','oksigen'], en:'Humans need this gas in the air to stay alive.', ms:'Manusia memerlukan gas ini dalam udara untuk terus hidup.' },
-    { a:['photosynthesis','fotosintesis'], en:'Plants make their own food with sunlight, water and carbon dioxide.', ms:'Tumbuhan membuat makanan sendiri dengan cahaya matahari, air dan karbon dioksida.' },
-    { a:['condensation','kondensasi'], en:'Water vapour cools and turns into small drops of liquid water.', ms:'Wap air menyejuk dan bertukar menjadi titisan air cecair.' },
-    { a:['has a backbone','mempunyai tulang belakang'], en:'This support runs along the back of vertebrates.', ms:'Sokongan ini terletak di bahagian belakang haiwan vertebrata.' },
-    { a:['gills','insang'], en:'Fish use this organ to take oxygen that is dissolved in water.', ms:'Ikan menggunakan organ ini untuk mengambil oksigen yang terlarut dalam air.' },
-    { a:['moist skin','kulit lembap'], en:'Oxygen gas from the air dissolves on this body part of the earthworm.', ms:'Gas oksigen daripada udara meresap masuk melalui bahagian badan cacing ini.' }
+    { a:['heart','jantung'], en:'This body part pushes blood all around your body.', ms:'Bahagian badan ini mengepam darah ke seluruh badan kamu.' },
+    { a:['carbon dioxide','karbon dioksida'], en:'Plants take in this gas to make food. You breathe it out.', ms:'Tumbuhan mengambil gas ini untuk membuat makanan. Kamu menghembusnya keluar.' },
+    { a:['shoot and leaves','pucuk dan daun'], en:'This part of the plant grows toward the sun to make food.', ms:'Bahagian tumbuhan ini tumbuh ke arah matahari untuk membuat makanan.' },
+    { a:['pulley','takal'], en:'This machine uses a wheel and a rope to lift a heavy thing.', ms:'Mesin ini menggunakan roda dan tali untuk mengangkat benda berat.' },
+    { a:['nose','hidung'], en:'You use this body part to smell and to breathe.', ms:'Kamu menggunakan bahagian badan ini untuk menghidu dan bernafas.' },
+    { a:['roots','akar'], en:'This part of the plant takes in water from the soil.', ms:'Bahagian tumbuhan ini menyerap air dari tanah.' },
+    { a:['solid','pepejal'], en:'This kind of matter keeps its own shape. It cannot flow.', ms:'Jenis jirim ini mengekalkan bentuknya. Ia tidak boleh mengalir.' },
+    { a:['100 °c','100 c'], en:'At this heat, water turns into steam.', ms:'Pada suhu ini, air bertukar menjadi wap.' },
+    { a:['herbivores','herbivor'], en:'These animals eat only plants, like grass and leaves.', ms:'Haiwan ini hanya makan tumbuhan, seperti rumput dan daun.' },
+    { a:['battery','bateri'], en:'This part of a circuit gives power to the bulb.', ms:'Bahagian litar ini memberi tenaga kepada mentol.' },
+    { a:['a push','tolakan'], en:'This force moves a thing away from you.', ms:'Daya ini menggerakkan sesuatu benda menjauhi kamu.' },
+    { a:['friction','geseran'], en:'This force happens when two things rub together. It slows a moving thing down.', ms:'Daya ini berlaku apabila dua benda bergeser. Ia memperlahankan benda yang bergerak.' },
+    { a:['east','timur'], en:'The Sun comes up from this direction every morning.', ms:'Matahari terbit dari arah ini setiap pagi.' },
+    { a:['ears','telinga'], en:'You use this body part to hear sounds.', ms:'Kamu menggunakan bahagian badan ini untuk mendengar bunyi.' },
+    { a:['oxygen','oksigen'], en:'Your body needs this gas in the air to stay alive.', ms:'Badan kamu memerlukan gas ini dari udara untuk terus hidup.' },
+    { a:['photosynthesis','fotosintesis'], en:'Plants use sunlight and water to make their own food.', ms:'Tumbuhan menggunakan cahaya matahari dan air untuk membuat makanan sendiri.' },
+    { a:['condensation','kondensasi'], en:'Water vapour cools down and turns into small drops of water.', ms:'Wap air menyejuk dan bertukar menjadi titisan air kecil.' },
+    { a:['has a backbone','mempunyai tulang belakang'], en:'This hard part runs along the back of some animals.', ms:'Bahagian keras ini terletak di belakang badan sesetengah haiwan.' },
+    { a:['gills','insang'], en:'Fish use this body part to take in air from the water.', ms:'Ikan menggunakan bahagian badan ini untuk mengambil oksigen dari air.' },
+    { a:['moist skin','kulit lembap'], en:'Oxygen gas from the air goes in through this wet body part of the worm.', ms:'Gas oksigen dari udara masuk melalui bahagian badan cacing yang basah ini.' }
   ];
   const normHintKey = s => String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[\u2019']/g, '').replace(/\s+/g, ' ').trim();
   const FLASH_HINT_MAP = new Map();
