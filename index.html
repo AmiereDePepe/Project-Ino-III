@@ -37,10 +37,13 @@
   <div id="hotbar" class="panel"></div>
 </div>
 <div id="touch">
-  <div id="dpad">
-    <span></span><button class="tb" data-d="up" aria-label="Up">▲</button><span></span>
-    <button class="tb" data-d="left" aria-label="Left">◀</button><span></span><button class="tb" data-d="right" aria-label="Right">▶</button>
-    <span></span><button class="tb" data-d="down" aria-label="Down">▼</button><span></span>
+  <div id="touch" class="touch">
+    <div id="joystick" class="joy" aria-label="Move joystick">
+      <div id="joyKnob" class="joyKnob"></div>
+    </div>
+    <div class="act">
+      <button id="bTalk" class="tbtn" type="button" style="background:rgba(47,159,134,.78);border-color:#9be7cf">TALK</button>
+    </div>
   </div>
   <div id="acts">
     <button class="tb big" id="bUse">USE</button>
