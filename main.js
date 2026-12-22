@@ -102,7 +102,11 @@
       notesDesc: 'View Year 4 study sheets and keep your own revision notes.',
       pdfNotes: 'Study Sheets', myNotes: 'My Revision Notes',
       notePh: 'Write key formulas, definitions, or reminders...',
-      saveNote: 'Save Notes', noteSaved: 'Notes saved!'
+      saveNote: 'Save Notes', noteSaved: 'Notes saved!',
+      flashTitle: 'Flashcard', flashPlaceholder: 'Type your answer...', flashAnswer: 'Answer',
+      flashRightTitle: '🎉 Congratulations!', flashRightSub: 'Great job! You got it right.',
+      flashWrongTitle: '💪 Better luck next time!', flashWrongSub: 'This is the correct answer:',
+      flashHint: 'Hint', flashStartsWith: 'Starts with "{c}"', flashXLetters: '{n} letters', flashXWords: '{n} words'
     },
     ms: {
       leaveQuiz: '✖ Keluar', quizLeft: 'Anda keluar dari kuiz. Kemajuan anda disimpan, jadi datanglah semula bila-bila masa!',
@@ -127,7 +131,11 @@
       notesDesc: 'Lihat lembaran nota Tahun 4 dan simpan nota ulang kaji anda sendiri.',
       pdfNotes: 'Lembaran Nota', myNotes: 'Nota Ulang Kaji Saya',
       notePh: 'Tulis formula, definisi, atau peringatan penting...',
-      saveNote: 'Simpan Nota', noteSaved: 'Nota disimpan!'
+      saveNote: 'Simpan Nota', noteSaved: 'Nota disimpan!',
+      flashTitle: 'Kad Imbas', flashPlaceholder: 'Taip jawapan anda...', flashAnswer: 'Jawapan',
+      flashRightTitle: '🎉 Tahniah!', flashRightSub: 'Syabas! Anda menjawab dengan betul.',
+      flashWrongTitle: '💪 Cuba lagi lain kali!', flashWrongSub: 'Ini jawapan yang betul:',
+      flashHint: 'Petunjuk', flashStartsWith: 'Bermula dengan "{c}"', flashXLetters: '{n} huruf', flashXWords: '{n} perkataan'
     }
   };
   function trL(lang, key, vars) {
@@ -1365,6 +1373,61 @@
 
   const QUIZ_LEN = 7;
   const esc = s => escapeHtml(String(s));
+
+  // ---- Science flashcards: short-terminology questions answered by typing ----
+  const FLASH_MAX_WORDS = 3;
+  function wordCountOf(v) {
+    const s = typeof v === 'string' ? v : (v && (v[LANG] || v.en || v.ms)) || '';
+    const t = String(s).trim();
+    return t ? t.split(/\s+/).length : 0;
+  }
+  function isFlashcardQ(Q) {
+    if (!Q || Q.subj !== 'science') return false;
+    const a = Q.ans || {};
+    const en = a.en || a.ms || '', ms = a.ms || a.en || '';
+    if (!String(en).trim() && !String(ms).trim()) return false;
+    return wordCountOf({ en, ms }) <= FLASH_MAX_WORDS && wordCountOf({ en:ms, ms:en }) <= FLASH_MAX_WORDS;
+  }
+  function normFlash(s) {
+    return String(s == null ? '' : s).normalize('NFKC').toLowerCase()
+      .replace(/[\u2019']/g, '')
+      .replace(/[^a-z0-9\u00c0-\u024f]+/g, ' ')
+      .trim();
+  }
+  const singularFlash = s => s.split(' ').map(w => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w)).join(' ');
+  function matchFlash(guess, Q) {
+    const g = normFlash(guess);
+    if (!g) return false;
+    const a = Q.ans || {};
+    const cands = [];
+    [a.en, a.ms].forEach(v => { const c = normFlash(v); if (c && !cands.includes(c)) cands.push(c); });
+    const gCore = g.replace(/^(the|a|an|satu|sebuah|seekor) /, '');
+    for (const c of cands) {
+      const cCore = c.replace(/^(the|a|an) /, '');
+      if (g === c || gCore === cCore || singularFlash(gCore) === singularFlash(cCore)) return true;
+      if (c.split(' ').length > 1 && g.length >= 3 && (' ' + c + ' ').includes(' ' + g + ' ')) return true;
+      if (cCore.length >= 3 && (' ' + gCore + ' ').includes(' ' + cCore + ' ')) return true;
+    }
+    const numOf = s => { const m = String(s).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/g); return m && m.length === 1 ? parseFloat(m[0]) : NaN; };
+    const gn = numOf(g), an = numOf(a.en), am = numOf(a.ms);
+    if (!isNaN(gn) && ((!isNaN(an) && Math.abs(gn - an) < 1e-6) || (!isNaN(am) && Math.abs(gn - am) < 1e-6))) return true;
+    return false;
+  }
+  function flashHint(Q, lang) {
+    const a = Q.ans || {};
+    const s = String(a[lang] || a.en || a.ms || '').trim();
+    if (!s) return '';
+    const words = s.split(/\s+/).filter(Boolean);
+    const firstM = s.match(/[0-9a-zA-Z\u00c0-\u024f]/);
+    const letters = (s.match(/[0-9a-zA-Z\u00c0-\u024f]/g) || []).length;
+    const parts = [];
+    if (firstM) parts.push(trL(lang, 'flashStartsWith', { c:firstM[0] }));
+    if (!/^\d/.test(words[0] || '')) {
+      if (words.length > 1) parts.push(trL(lang, 'flashXWords', { n:words.length }));
+      else parts.push(trL(lang, 'flashXLetters', { n:letters }));
+    }
+    return parts.join(' · ');
+  }
   const both = o => (o.en === o.ms ? o[LANG] : o[LANG] + ' / ' + o[OTHER(LANG)]);
   const biLines = (key, vars) => esc(trL(LANG, key, vars)) + '<br><span style="font-size:.88em;opacity:.85">' + esc(trL(OTHER(LANG), key, vars)) + '</span>';
 
@@ -1404,6 +1467,7 @@
     const rec = ses.log[v] = ses.log[v] || {};
     rec.startTime = rec.startTime || Date.now();
     rec.attempts = rec.attempts || 0;
+    if (isFlashcardQ(Q)) { showFlashcard(key, v, Q, ses, rec, N); return; }
     let answered = rec.choice != null, sealed = needsWorking(Q) && !rec.unlocked && !answered;
     const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
     let html = topRow(key, v, N, true) + `<h2>${esc(lab)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak} · ${esc(tr('attempts', { n:rec.attempts }))}</p>` +
@@ -1511,6 +1575,86 @@
       S.min += 20; refresh(); save();
       showQuiz(key, v);
     }
+  }
+
+  function showFlashcard(key, v, Q, ses, rec, N) {
+    const L = LANG, O = OTHER(LANG);
+    const answered = !!rec.flash, ok = !!rec.ok;
+    const label = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
+    const qMain = Q.q[L], qOther = Q.q[O] && Q.q[O] !== qMain ? Q.q[O] : '';
+    const ansMain = Q.ans[L] || Q.ans.en || '', ansOther = Q.ans[O] || Q.ans.ms || '';
+    const expMain = Q.exp ? (Q.exp[L] || Q.exp.en || '') : '', expOther = Q.exp ? (Q.exp[O] || Q.exp.ms || '') : '';
+    const html = topRow(key, v, N, true) +
+      `<h2>${esc(label)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak} · 🃏 ${esc(tr('flashTitle'))}</p>` +
+      `<div class="flashWrap"><div id="flashCard" class="flashCard${answered ? ' flipped' : ''}${answered ? (ok ? ' isOk' : ' isNo') : ''}">` +
+        `<div class="flashFace flashFront">` +
+          `<div class="tag">🃏 ${esc(tr('flashTitle'))}</div>` +
+          `<div class="q">${esc(qMain)}</div>` +
+          (qOther ? `<div style="color:var(--sky);font-size:14px;font-weight:700">${esc(qOther)}</div>` : '') +
+          `<div class="flashHint">💡 ${esc(tr('flashHint'))}: ${esc(flashHint(Q, L))}</div>` +
+          `<input id="ansInp" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(tr('flashPlaceholder'))}" value="${esc(answered ? (rec.guess || '') : '')}"${answered ? ' readonly' : ''}>` +
+          (answered ? '' : `<button type="button" id="flashCheck" class="btn go" style="text-align:center">${esc(tr('checkBtn'))}</button>`) +
+        `</div>` +
+        `<div class="flashFace flashBack">` +
+          `<div class="flashMsg${answered ? (ok ? ' ok' : ' no') : ''}">${esc(answered ? tr(ok ? 'flashRightTitle' : 'flashWrongTitle') : '')}</div>` +
+          `<div class="flashSub">${esc(answered ? tr(ok ? 'flashRightSub' : 'flashWrongSub') : '')}</div>` +
+          `<div class="flashAns"><span class="tag">${esc(tr('flashAnswer'))}:</span> <b>${esc(ansMain)}</b>${ansOther && ansOther !== ansMain ? ` <span style="color:var(--sky)">/ ${esc(ansOther)}</span>` : ''}</div>` +
+          (expMain ? `<div class="flashExp">${esc(expMain)}${expOther && expOther !== expMain ? '<br>' + esc(expOther) : ''}</div>` : '') +
+        `</div>` +
+      `</div></div>`;
+    openModal(html, [], {
+      noFocus: true,
+      key: e => { if (e.key === 'Enter' && rec.flash) { e.preventDefault(); showQuiz(key, v + 1); } }
+    });
+    wireTop(key, v, true);
+    const card = $('card'), flashCard = $('flashCard');
+    const addNext = () => {
+      if (card.querySelector('#flashNextBtn')) return;
+      const w = document.createElement('div'); w.className = 'btns';
+      const nx = document.createElement('button'); nx.type = 'button'; nx.id = 'flashNextBtn'; nx.className = 'btn go';
+      nx.textContent = v + 1 >= N ? tr('finishRound') : tr('nextQBtn');
+      nx.addEventListener('click', () => showQuiz(key, v + 1));
+      w.appendChild(nx); card.appendChild(w); nx.focus({ preventScroll:true });
+    };
+    if (answered) { addNext(); return; }
+    const inp = $('ansInp'), chk = $('flashCheck');
+    const submit = () => {
+      const guess = inp.value.trim();
+      if (!guess) {
+        inp.focus();
+        flashCard.classList.remove('shake'); void flashCard.offsetWidth; flashCard.classList.add('shake');
+        return;
+      }
+      const correct = matchFlash(guess, Q);
+      rec.flash = true; rec.ok = correct; rec.guess = guess;
+      ses.idx = Math.max(ses.idx, v + 1);
+      if (!correct) {
+        S.wrongTopics = S.wrongTopics || {};
+        const topicKey = Q.topic || Q.subj;
+        S.wrongTopics[topicKey] = (S.wrongTopics[topicKey] || 0) + 1;
+        S.streak = 0;
+        window.beep(160, .2, 'sawtooth');
+      } else {
+        const gain = 8 + S.level * 3 + Math.min(S.streak, 5);
+        rec.gain = gain; S.coins += gain; S.kp++; S.streak++;
+        if (Q.subj === 'math') S.prog.math_ok = (S.prog.math_ok || 0) + 1;
+        else S.prog.sci_ok = (S.prog.sci_ok || 0) + 1;
+        window.beep(700, .1); setTimeout(() => window.beep(930, .12), 90);
+        checkMissions();
+      }
+      S.min += 20; inp.readOnly = true;
+      if (chk) chk.style.display = 'none';
+      refresh(); save();
+      const msg = flashCard.querySelector('.flashMsg'), sub = flashCard.querySelector('.flashSub');
+      msg.textContent = tr(correct ? 'flashRightTitle' : 'flashWrongTitle');
+      msg.className = 'flashMsg ' + (correct ? 'ok' : 'no');
+      sub.textContent = tr(correct ? 'flashRightSub' : 'flashWrongSub');
+      flashCard.classList.add('flipped', correct ? 'isOk' : 'isNo');
+      setTimeout(addNext, 600);
+    };
+    chk.addEventListener('click', submit);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submit(); } });
+    inp.focus({ preventScroll:true });
   }
 
   function showSummary(key) {
