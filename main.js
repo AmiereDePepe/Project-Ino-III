@@ -241,6 +241,7 @@
   const NPCS = [], FX = [];
   let started = false, modalOpen = false, keyHook = null, nearB = null, fade = 0, hudT = 0, saveT = 0;
   const down = new Set(), tdir = { up:0, down:0, left:0, right:0 };
+  const joyVec = { x: 0, y: 0 };
   const cam = { x:0, y:0 };
   let navTargets = [], navBtn = null, placeBtn = null;
 
@@ -1684,7 +1685,7 @@
     for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y1 + 1); y++) for (let x = x0; x <= x1; x++) if (tiles[y * W + x] === T.TREE) spr.push({ y:(y + 1) * TS, f:() => drawTree(x, y) });
     for (const b of BLD) { if ((b.x + b.w) * TS < cam.x - 40 || b.x * TS > cam.x + vwW + 40 || (b.y + b.h) * TS < cam.y - 60 || (b.y - 2) * TS > cam.y + vhW) continue; spr.push({ y:(b.y + b.h) * TS - 2, f:() => drawBuilding(b, t) }); }
     for (const n of NPCS) spr.push({ y:n.y, f:() => drawHeroSprite(cx, n.x, n.y, n.dir, n.dx || n.dy, t, n.skin) });
-    const mv = !!(down.size || tdir.up || tdir.down || tdir.left || tdir.right) && !modalOpen;
+    const mv = !!(down.size || tdir.up || tdir.down || tdir.left || tdir.right || Math.hypot(joyVec.x, joyVec.y) > 0.05) && !modalOpen;
     spr.push({ y:S.py, f:() => drawHeroSprite(cx, S.px, S.py, S.dir, mv, t, S.skin, S.playerName) });
     spr.sort((a, b) => a.y - b.y); spr.forEach(s => s.f());
     cx.font = '800 12px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineWidth = 3; cx.strokeStyle = '#10262a';
@@ -1704,13 +1705,14 @@
     if (started && !modalOpen) {
       S.min += dt * 7.5;
       if (S.min >= 1440) { toast(tr('lateSleep')); newDay(true); }
-      let mx = 0, my = 0;
+      let mx = joyVec.x, my = joyVec.y;
       if (down.has('a') || down.has('arrowleft') || tdir.left) mx -= 1;
       if (down.has('d') || down.has('arrowright') || tdir.right) mx += 1;
       if (down.has('w') || down.has('arrowup') || tdir.up) my -= 1;
       if (down.has('s') || down.has('arrowdown') || tdir.down) my += 1;
-      if (mx || my) {
-        const l = Math.hypot(mx, my); mx /= l; my /= l;
+      const mag = Math.hypot(mx, my);
+      if (mag > 0.01) {
+        if (mag > 1) { mx /= mag; my /= mag; }
         S.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 'l' : 'r') : (my < 0 ? 'u' : 'd');
         const sp = 150 * dt, nx = S.px + mx * sp; if (canStand(nx, S.py)) S.px = nx;
         const ny = S.py + my * sp; if (canStand(S.px, ny)) S.py = ny;
@@ -1793,7 +1795,73 @@
       for (const d in tdir) tdir[d] = 0;
     });
   })();
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); });
+  addEventListener('blur', () => {
+    down.clear();
+    for (const d in tdir) tdir[d] = 0;
+    joyVec.x = joyVec.y = 0;
+    const knob = $('joyKnob');
+    if (knob) knob.style.transform = 'translate(-50%, -50%)';
+  });
 
+  (function setupJoystick() {
+    const joystick = $('joystick');
+    const knob = $('joyKnob');
+    if (!joystick) return;
+    let activeId = null;
+
+    const reset = () => {
+      activeId = null;
+      joyVec.x = 0;
+      joyVec.y = 0;
+      if (knob) knob.style.transform = 'translate(-50%, -50%)';
+    };
+
+    const update = (clientX, clientY) => {
+      const rect = joystick.getBoundingClientRect();
+      const cx0 = rect.left + rect.width / 2;
+      const cy0 = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.34;
+      let dx = clientX - cx0;
+      let dy = clientY - cy0;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      if (knob) {
+        knob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+      }
+      const norm = Math.min(1, dist / maxR);
+      if (norm < 0.14) {
+        joyVec.x = 0;
+        joyVec.y = 0;
+      } else {
+        const scaled = (norm - 0.14) / 0.86;
+        joyVec.x = (dx / (dist || 1)) * scaled;
+        joyVec.y = (dy / (dist || 1)) * scaled;
+      }
+    };
+
+    joystick.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (activeId !== null) return;
+      activeId = e.pointerId;
+      if (joystick.setPointerCapture) joystick.setPointerCapture(e.pointerId);
+      update(e.clientX, e.clientY);
+    });
+
+    joystick.addEventListener('pointermove', e => {
+      if (e.pointerId === activeId) update(e.clientX, e.clientY);
+    });
+
+    const end = e => {
+      if (e.pointerId === activeId) reset();
+    };
+    joystick.addEventListener('pointerup', end);
+    joystick.addEventListener('pointercancel', end);
+    joystick.addEventListener('lostpointercapture', reset);
+  })();
   document.querySelectorAll('#dpad [data-d]').forEach(b => {
     const d = b.dataset.d, on = e => { e.preventDefault(); tdir[d] = 1; }, off = () => { tdir[d] = 0; };
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
