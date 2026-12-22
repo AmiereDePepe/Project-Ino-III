@@ -81,13 +81,19 @@
       msgExact: '✅ That is it! The choices are open, so pick your answer.',
       finishRound: 'Finish round', roundDone: '🎉 Round complete!', roundScore: 'You answered {right} of {total} correctly.', playAgain: 'Play again',
       equipped: 'Equipped: {tool}', handsFree: 'Hands free. Press the same number again to equip it.',
-      nothingEquipped: 'Nothing equipped. Press 1-4 to equip a tool or seeds.',
       navBtn: '🧭 Arrow', navOn: 'Quest arrows ON', navOff: 'Quest arrows OFF',
-      navRipe: 'Ripe crop', navGrowing: 'Your crops', navSoil: 'Tilled soil', navDry: 'Soil to water',
       missionResetIn: 'Comes back in {time}', missionBack: '🔁 Mission "{title}" is available again!',
       placeBtn: '📍 Places', placeTitle: '📍 Show the way to a place', placeDesc: 'Pick one place. Only its arrow is shown until you get there.',
       placeOff: 'Turn off place arrow', placeOn: '📍 Arrow to {name} is ON', placeCleared: 'Place arrow OFF', placeArrived: '📍 You arrived at {name}!',
-      placeNow: 'showing now'
+      placeNow: 'showing now',
+      showTip: '💡 Show Tip', tipUnlocked: 'Tip unlocked after 15 minutes', attempts: 'Attempts: {n}/5',
+      profile: '👤 Profile', profileTitle: '👤 Student Profile', noRecords: 'No quiz records yet.',
+      wrongCount: 'Wrong: {n} times', courseNotes: '📚 Course & Notes',
+      notesBtn: '📝 Notes', notesTitle: 'STEM Library — Notes',
+      notesDesc: 'View Year 4 PNG study sheets and keep your own revision notes.',
+      pdfNotes: 'PNG Study Sheets', myNotes: 'My Revision Notes',
+      notePh: 'Write key formulas, definitions, or reminders...',
+      saveNote: 'Save Notes', noteSaved: 'Notes saved!'
     },
     ms: {
       leaveQuiz: '✖ Keluar', quizLeft: 'Anda keluar dari kuiz. Kemajuan anda disimpan, jadi datanglah semula bila-bila masa!',
@@ -100,13 +106,19 @@
       msgExact: '✅ Betul! Pilihan jawapan sudah dibuka, jadi pilih jawapan anda.',
       finishRound: 'Tamat pusingan', roundDone: '🎉 Pusingan selesai!', roundScore: 'Anda menjawab {right} daripada {total} dengan betul.', playAgain: 'Main lagi',
       equipped: 'Dipegang: {tool}', handsFree: 'Tangan kosong. Tekan nombor yang sama lagi untuk memegangnya.',
-      nothingEquipped: 'Tiada yang dipegang. Tekan 1-4 untuk memegang alat atau benih.',
       navBtn: '🧭 Anak panah', navOn: 'Anak panah misi HIDUP', navOff: 'Anak panah misi MATI',
-      navRipe: 'Tanaman masak', navGrowing: 'Tanaman anda', navSoil: 'Tanah dicangkul', navDry: 'Tanah untuk disiram',
       missionResetIn: 'Kembali dalam {time}', missionBack: '🔁 Misi "{title}" boleh dibuat semula!',
       placeBtn: '📍 Tempat', placeTitle: '📍 Tunjuk jalan ke sesuatu tempat', placeDesc: 'Pilih satu tempat. Hanya anak panahnya ditunjukkan sehingga anda sampai.',
       placeOff: 'Matikan anak panah tempat', placeOn: '📍 Anak panah ke {name} HIDUP', placeCleared: 'Anak panah tempat MATI', placeArrived: '📍 Anda sudah sampai di {name}!',
-      placeNow: 'sedang ditunjukkan'
+      placeNow: 'sedang ditunjukkan',
+      showTip: '💡 Papar Petunjuk', tipUnlocked: 'Petunjuk dibuka selepas 15 minit', attempts: 'Percubaan: {n}/5',
+      profile: '👤 Profil', profileTitle: '👤 Profil Pelajar', noRecords: 'Tiada rekod kuiz lagi.',
+      wrongCount: 'Salah: {n} kali', courseNotes: '📚 Kursus & Nota',
+      notesBtn: '📝 Nota', notesTitle: 'Perpustakaan STEM — Nota',
+      notesDesc: 'Lihat lembaran nota PNG Tahun 4 dan simpan nota ulang kaji anda sendiri.',
+      pdfNotes: 'Lembaran Nota PNG', myNotes: 'Nota Ulang Kaji Saya',
+      notePh: 'Tulis formula, definisi, atau peringatan penting...',
+      saveNote: 'Simpan Nota', noteSaved: 'Nota disimpan!'
     }
   };
   function trL(lang, key, vars) {
@@ -206,30 +218,30 @@
   const defaults = () => ({
     playerName: '', skin: defaultSkin(), sheetUrl: '',
     day: 1, min: 360, coins: 30, kp: 0, level: 1, energy: 100,
-    seeds: { math:4, science:4 }, fruits: { math:0, science:0 },
-    crops: {}, tool: 0, px: (HUBX + .5) * TS, py: 68.5 * TS, dir: 'd', streak: 0, rain: false,
-    prog: { harvest:0, math_ok:0, sci_ok:0, water:0 },
+    px: (HUBX + .5) * TS, py: 68.5 * TS, dir: 'd', streak: 0, rain: false,
+    prog: { math_ok:0, sci_ok:0 },
     activeMissionId: 'm1', missions: defaultMissions(),
-    nav:true, placeNav:null, seenQ:{ math:[], science:[] }, quizzes:{}, quizVer:2
+    nav:true, placeNav:null, seenQ:{ math:[], science:[] }, quizzes:{}, quizVer:2, wrongTopics:{}
   });
   let S = defaults();
   const maxEn = () => 80 + S.level * 20;
   const KEY = 'scholars-acre-y4-v1';
+  const NOTES_KEY = 'scholars-acre-library-notes-v1';
   const DV = { u:[0,-1], d:[0,1], l:[-1,0], r:[1,0] };
   const NPCS = [], FX = [];
-  let started = false, modalOpen = false, keyHook = null, useHeld = false, useCd = 0, nearB = null, fade = 0, hudT = 0, saveT = 0;
+  let started = false, modalOpen = false, keyHook = null, nearB = null, fade = 0, hudT = 0, saveT = 0;
   const down = new Set(), tdir = { up:0, down:0, left:0, right:0 };
   const cam = { x:0, y:0 };
   let navTargets = [], navBtn = null, placeBtn = null;
 
   function escapeHtml(s) {
-  return String(s || '')
-    .replace(/\x26/g, String.fromCharCode(38, 97, 109, 112, 59))
-    .replace(/\x3c/g, String.fromCharCode(38, 108, 116, 59))
-    .replace(/\x3e/g, String.fromCharCode(38, 103, 116, 59))
-    .replace(/\x22/g, String.fromCharCode(38, 113, 117, 111, 116, 59))
-    .replace(/\x27/g, String.fromCharCode(38, 35, 51, 57, 59));
-}
+    return String(s || '')
+      .replace(/\x26/g, String.fromCharCode(38, 97, 109, 112, 59))
+      .replace(/\x3c/g, String.fromCharCode(38, 108, 116, 59))
+      .replace(/\x3e/g, String.fromCharCode(38, 103, 116, 59))
+      .replace(/\x22/g, String.fromCharCode(38, 113, 117, 111, 116, 59))
+      .replace(/\x27/g, String.fromCharCode(38, 35, 51, 57, 59));
+  }
   function shuffle(a) {
     a = a.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -253,7 +265,6 @@
     tt = setTimeout(() => t.classList.remove('on'), ms);
   }
   function fx(x, y, txt, col) { FX.push({ x, y, t:1.3, txt, col:col || '#fff' }); }
-  function stageOf(c) { const g = SUBJ[c.s].grow; return c.p >= g ? 3 : c.p >= g * .66 ? 2 : c.p > 0 ? 1 : 0; }
   function spend(n) {
     if (S.energy < n) { toast(tr('tooTired')); return false; }
     S.energy -= n;
@@ -264,13 +275,11 @@
     $('btnLang').textContent = LANG === 'ms' ? '🌐 BM' : '🌐 EN';
     $('lblCoins').textContent = tr('coins');
     $('lblKp').textContent = tr('knowledge');
-    $('lblEn').textContent = tr('energy');
     $('btnSkin').textContent = '👕 ' + tr('skin');
     $('btnMissions').textContent = '🎯 ' + tr('missions');
     $('btnQuestions').textContent = '🛠 ' + tr('questions');
     $('btnSheets').textContent = '📊 ' + tr('sheet');
     $('devBadge').textContent = tr('devBadge');
-    $('bUse').textContent = tr('use');
     $('bTalk').textContent = tr('talk');
     updateNavBtn();
     updatePlaceBtn();
@@ -281,7 +290,6 @@
     try { localStorage.setItem(LANG_KEY, LANG); } catch (e) {}
     document.documentElement.lang = LANG;
     applyLanguageChrome();
-    buildHotbar();
     refresh();
     if (!silent) toast(tr('langChanged'));
   }
@@ -301,9 +309,7 @@
     toast(tr('trackingMission', { title: sText(found.title) }));
     openMissionBoard();
   }
-  // ---------- Missions refresh: every finished mission becomes incomplete again 12 hours (real time) after it was finished ----------
   const MISSION_RESET_MS = 12 * 60 * 60 * 1000;
-  // Progress counts from the moment the mission (re)started, so a refreshed mission starts again from 0.
   const missionProg = m => Math.max(0, (S.prog[m.type] || 0) - (m.base || 0));
   function fmtLeft(ms) {
     const mins = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(mins / 60), mm = mins % 60;
@@ -314,7 +320,7 @@
     let changed = false;
     for (const m of S.missions) {
       if (!m.done) continue;
-      if (!m.doneAt) { m.doneAt = now; changed = true; continue; }        // finished before this update: its 12 hours start now
+      if (!m.doneAt) { m.doneAt = now; changed = true; continue; }
       if (now - m.doneAt >= MISSION_RESET_MS) {
         m.done = false; delete m.doneAt;
         m.base = S.prog[m.type] || 0;
@@ -352,27 +358,9 @@
   function buildHotbar() {
     const hb = $('hotbar');
     hb.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      const b = document.createElement('button');
-      b.className = 'slot';
-      b.type = 'button';
-      if (i === 0) b.innerHTML = `<span class="k">1</span><span class="n">${escapeHtml(tr('hoe'))}</span>`;
-      else if (i === 1) b.innerHTML = `<span class="k">2</span><span class="n">${escapeHtml(tr('can'))}</span>`;
-      else {
-        const s = ORDER[i - 2];
-        b.innerHTML = `<span class="k">${i + 1}</span><span class="sw" style="background:${SUBJ[s].col}"></span><span class="c"></span>`;
-      }
-      b.addEventListener('click', () => { selectSlot(i); b.blur(); });   // blur: otherwise Enter/Space "clicks" the focused slot again and unequips it
-      hb.appendChild(b);
-    }
   }
-  function toolName(i) { return i === 0 ? tr('hoe') : i === 1 ? tr('can') : sText(SUBJ[ORDER[i - 2]].crop); }
-  function selectSlot(i) {
-    if (i < 0 || i > 3) return;
-    if (S.tool === i) { S.tool = -1; toast(tr('handsFree'), 1700); }                 // same number again = put it away
-    else { S.tool = i; toast(tr('equipped', { tool:toolName(i) }), 1300); }
-    refresh();
-  }
+  function toolName(i) { return ''; }
+  function selectSlot(i) {}
   function refresh() {
     const me = maxEn();
     $('sPlayer').textContent = S.playerName || 'Scholar';
@@ -383,9 +371,8 @@
     $('enBar').style.width = Math.max(0, 100 * S.energy / me) + '%';
     $('enBar').style.background = S.energy / me < .25 ? 'var(--bad)' : 'var(--leaf)';
     const N = LEVELS[S.level];
-    const fr = ORDER.filter(s => S.fruits[s] > 0).map(s => `${sText(SUBJ[s].short)} ${S.fruits[s]}`).join(' · ') || tr('noneYet');
     const nextLine = N ? `${tr('next')}: ${N.cost} ${tr('coins').toLowerCase()}, ${N.kp} KP` : tr('maxLevel');
-    $('goal').innerHTML = `${escapeHtml(sText(LEVELS[S.level - 1].name))} (Lv ${S.level}/5)<br>${escapeHtml(nextLine)}<br>${escapeHtml(tr('harvest'))}: ${escapeHtml(fr)}`;
+    $('goal').innerHTML = `${escapeHtml(sText(LEVELS[S.level - 1].name))} (Lv ${S.level}/5)<br>${escapeHtml(nextLine)}`;
 
     const doneCnt = S.missions.filter(m => m.done).length;
     const tracked = getTrackedMission();
@@ -398,7 +385,6 @@
 
     [...$('hotbar').children].forEach((b, i) => {
       b.classList.toggle('on', i === S.tool);
-      if (i >= 2) { const s = ORDER[i - 2]; b.querySelector('.c').textContent = S.seeds[s]; }
     });
   }
 
@@ -447,23 +433,16 @@
   }
 
   function newDay(forced) {
-    for (const k in S.crops) { const c = S.crops[k]; if (wet[k] && c.p < SUBJ[c.s].grow) c.p++; }
     wet.fill(0);
     S.day++; S.min = 360; S.streak = 0; S.rain = Math.random() < .2;
     S.energy = maxEn() * (forced ? .65 : 1);
-    if (S.rain) for (const k in S.crops) wet[k] = 1;
-    // (the character stays where it is: no more teleport to the spawn point after sunrise)
     fade = 1.4;
     save(); refresh();
     toast(tr(S.rain ? 'newDayRain' : 'newDaySun', { day: S.day }), 3600);
   }
   function save() {
     try {
-      const soil = [];
-      for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.SOIL) soil.push(i);
-      const wetList = [];
-      for (let i = 0; i < wet.length; i++) if (wet[i]) wetList.push(i);
-      localStorage.setItem(KEY, JSON.stringify({ S, soil, wet:wetList, customBank:BANK }));
+      localStorage.setItem(KEY, JSON.stringify({ S, customBank:BANK }));
     } catch (e) {}
   }
   function loadSave() {
@@ -478,18 +457,12 @@
     S = Object.assign(defaults(), d.S);
     S.quizzes = S.quizzes || {};
     S.seenQ = Object.assign({ math:[], science:[] }, S.seenQ);
-    S.seeds = Object.assign(defaults().seeds, d.S.seeds);
-    S.fruits = Object.assign(defaults().fruits, d.S.fruits);
     S.skin = Object.assign(defaultSkin(), d.S.skin);
     S.prog = Object.assign(defaults().prog, d.S.prog);
     if (Array.isArray(d.S.missions) && d.S.missions.length) S.missions = d.S.missions;
     if (!S.activeMissionId && S.missions[0]) S.activeMissionId = S.missions[0].id;
     if (d.customBank && Array.isArray(d.customBank.math) && Array.isArray(d.customBank.science)) BANK = d.customBank;
-    (d.soil || []).forEach(i => { if (tiles[i] === T.GRASS) tiles[i] = T.SOIL; });
-    for (const k in S.crops) { const i = +k; if (!S.crops[k] || !SUBJ[S.crops[k].s]) { delete S.crops[k]; continue; } if (tiles[i] !== T.SOIL) tiles[i] = T.SOIL; }
-    (d.wet || []).forEach(i => { if (tiles[i] === T.SOIL) wet[i] = 1; });
-    if (S.rain) for (const k in S.crops) wet[k] = 1;
-    if (d.S.quizVer !== 2) { S.quizzes = {}; S.quizVer = 2; }   // old unfinished rounds had Sheet questions without English or with the wrong answer
+    if (d.S.quizVer !== 2) { S.quizzes = {}; S.quizVer = 2; }
   }
 
   function blockedTile(tx, ty) {
@@ -503,59 +476,6 @@
     return !(blockedPx(x - r, y - 4) || blockedPx(x + r, y - 4) || blockedPx(x - r, y + 6) || blockedPx(x + r, y + 6));
   }
   function target() { const d = DV[S.dir]; return [Math.floor(S.px / TS) + d[0], Math.floor((S.py - 2) / TS) + d[1]]; }
-
-  // ---------- Harvesting: a ripe crop is picked when you face it, stand on it, or stand right next to it ----------
-  // (before, the player could only harvest the one tile in front of them, so walking onto a crop made it impossible to pick)
-  function ripeCropNear() {
-    const [fx0, fy0] = target();
-    const ptx = Math.floor(S.px / TS), pty = Math.floor((S.py - 2) / TS);
-    const cand = [[fx0, fy0], [ptx, pty]];
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) cand.push([ptx + dx, pty + dy]);
-    for (const [x, y] of cand) {
-      if (x < 0 || y < 0 || x >= W || y >= H) continue;
-      const c = S.crops[y * W + x];
-      if (c && SUBJ[c.s] && stageOf(c) === 3) return { k:y * W + x, x, y, c };
-    }
-    return null;
-  }
-  function harvestCrop(h) {
-    const c = h.c;
-    S.fruits[c.s] = (S.fruits[c.s] || 0) + 1; S.kp++; delete S.crops[h.k];
-    S.prog.harvest = (S.prog.harvest || 0) + 1;
-    fx((h.x + .5) * TS, h.y * TS, '+1 ' + sText(SUBJ[c.s].crop), SUBJ[c.s].col);
-    window.beep(700, .1);
-    checkMissions(); refresh(); save();
-  }
-  function useTool() {
-    if (modalOpen || !started) return;
-    const ripe = ripeCropNear();
-    if (ripe) { harvestCrop(ripe); return; }                  // harvesting is free: it never needs energy
-    const [tx, ty] = target();
-    if (tx < 0 || ty < 0 || tx >= W || ty >= H) return;
-    const k = ty * W + tx, c = S.crops[k], t = tiles[k];
-    if (S.tool < 0) { toast(tr('nothingEquipped')); return; }
-    if (S.tool === 0) {
-      if (occ[k]) { toast(tr('hoeOpenGrass')); return; }
-      if (t === T.GRASS) { if (!spend(3)) return; tiles[k] = T.SOIL; deco[k] = 0; window.beep(180, .06, 'triangle'); refresh(); }
-      else if (t === T.SOIL) toast(tr('alreadyTilled'));
-      else toast(tr('onlyTillGrass'));
-    } else if (S.tool === 1) {
-      if (t === T.SOIL) {
-        if (wet[k]) { toast(tr('alreadyWatered')); return; }
-        if (!spend(1.5)) return;
-        wet[k] = 1; S.prog.water = (S.prog.water || 0) + 1; window.beep(300, .07, 'sine', .04); save();
-        checkMissions(); refresh();
-      } else toast(tr('waterSoilOnly'));
-    } else {
-      const s = ORDER[S.tool - 2];
-      if (!s) return;
-      if (t !== T.SOIL) { toast(tr('plantSoilOnly')); return; }
-      if (c) { toast(tr('alreadyGrowing')); return; }
-      if (S.seeds[s] <= 0) { toast(tr('noSeeds', { crop: sText(SUBJ[s].crop) })); return; }
-      if (!spend(1)) return;
-      S.seeds[s]--; S.crops[k] = { s:s, p:0 }; window.beep(420, .06, 'triangle'); refresh();
-    }
-  }
 
   function nearBuilding() {
     let best = null, bd = 1e9;
@@ -591,43 +511,118 @@
   function openHome() {
     openModal(`<h2>${escapeHtml(tr('homeTitle'))}</h2><p>${escapeHtml(tr('homeDesc', { name: S.playerName, day: S.day, time: fmtTime() }))}</p>`, [
       { t:tr('sleepBtn'), cls:'go', fn:() => { closeModal(); newDay(false); } },
-      { t:tr('seedShopBtn'), fn:openShop },
       { t:tr('skinBtn'), fn:openSkinModal },
       { t:tr('leave'), fn:closeModal }
     ]);
   }
-  function buy(s, n) { const c = SUBJ[s].cost * n; if (S.coins < c) return; S.coins -= c; S.seeds[s] += n; window.beep(520); refresh(); openShop(); }
-  function openShop() {
-    const rows = ORDER.map(s => {
-      const d = SUBJ[s];
-      return { row:{ label:tr('seedRow', { crop:sText(d.crop), cost:d.cost, own:S.seeds[s], grow:d.grow }), btns:[
-        { t:tr('buy1'), off:S.coins < d.cost, fn:() => buy(s, 1) },
-        { t:tr('buy5'), off:S.coins < d.cost * 5, fn:() => buy(s, 5) }
-      ]}};
-    });
-    openModal(`<h2>${escapeHtml(tr('seedShopTitle'))}</h2><p>${escapeHtml(tr('seedShopDesc', { coins: Math.floor(S.coins) }))}</p>`,
-      rows.concat([{ t:tr('back'), fn:openHome }]), { noFocus:true });
-  }
-  function sellAll(mult, only) {
-    let total = 0;
-    for (const s of ORDER) { if (only && s !== only) continue; total += Math.round(S.fruits[s] * SUBJ[s].price * mult); S.fruits[s] = 0; }
-    S.coins += total; window.beep(880, .12); refresh(); return total;
-  }
   function openSubject(b) {
-    const s = SUBJ[b.subj], n = S.fruits[b.subj], price = Math.round(s.price * 1.25);
-    openModal(`<h2>${escapeHtml(sText(b.name))}</h2><p>${escapeHtml(tr('subjDesc', { subj: sText(s.short), fruit: sText(s.fruit).toLowerCase() }))}</p>`, [
+    const s = SUBJ[b.subj];
+    openModal(`<h2>${escapeHtml(sText(b.name))}</h2><p>${escapeHtml(tr('subjDesc', { subj: sText(s.short) }))}</p>`, [
       { t:tr('takeQuizBtn', { subj: sText(s.name) }), cls:'go', fn:() => startQuiz(b.subj) },
-      { t:tr('sellBonusBtn', { n, fruit: sText(s.fruit), price }), off:n < 1, fn:() => { const g = sellAll(1.25, b.subj); toast(tr('soldFor', { coins: g })); openSubject(b); } },
       { t:tr('leave'), fn:closeModal }
     ]);
   }
+
+  function loadLibraryNotes() {
+    try {
+      const raw = localStorage.getItem(NOTES_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function saveLibraryNotes(data) {
+    try {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function openLibraryNotes() {
+    const courses = Array.isArray(CFG.LIBRARY_COURSES) ? CFG.LIBRARY_COURSES : [];
+    const saved = loadLibraryNotes();
+    const activeId = saved.activeCourseId || (courses[0] && courses[0].id) || 'general';
+    const currentCourse = courses.find(c => c.id === activeId) || courses[0] || null;
+    const imgUrl = currentCourse && (currentCourse.pngUrl || currentCourse.imgUrl || currentCourse.pdfUrl || '');
+
+    const tabsHtml = courses.map(c => {
+      const isSel = currentCourse && c.id === currentCourse.id;
+      return `<button type="button" class="pillOpt ${isSel ? 'on' : ''}" data-note-tab="${escapeHtml(c.id)}">${escapeHtml(sText(c.title))}</button>`;
+    }).join('');
+
+    const noteText = (saved.byCourse && saved.byCourse[activeId]) || '';
+
+    openModal(`<h2>${escapeHtml(tr('notesTitle'))}</h2>
+      <p>${currentCourse ? escapeHtml(sText(currentCourse.desc)) : escapeHtml(tr('notesDesc'))}</p>
+      <div class="swatchRow">${tabsHtml}</div>
+      <div class="workBox" style="border-style:solid;border-color:var(--line);padding:8px">
+        ${imgUrl
+          ? `<img id="libNoteImg" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(currentCourse ? sText(currentCourse.title) : 'Notes')}" style="width:100%;max-height:260px;object-fit:contain;border-radius:4px;background:#09171a;display:block">`
+          : `<div class="tag">No PNG attached yet.</div>`}
+        <div id="libImgErr" style="display:none;font-size:12px;color:var(--muted)">PNG not found at <code>${escapeHtml(imgUrl)}</code>.</div>
+      </div>
+      <div class="workBox" style="border-style:solid;border-color:var(--line)">
+        <label class="tag" for="libNoteArea">${escapeHtml(tr('myNotes'))}${currentCourse ? ` — ${escapeHtml(sText(currentCourse.title))}` : ''}</label>
+        <textarea id="libNoteArea" class="inp" rows="3" placeholder="${escapeHtml(tr('notePh'))}">${escapeHtml(noteText)}</textarea>
+        <button type="button" id="saveLibNoteBtn" class="btn go" style="text-align:center">${escapeHtml(tr('saveNote'))}</button>
+      </div>`, [
+      { t:tr('back'), fn:openLibrary },
+      { t:tr('close'), fn:closeModal }
+    ], { noFocus:true });
+
+    const imgEl = $('libNoteImg');
+    if (imgEl) {
+      imgEl.addEventListener('error', () => {
+        imgEl.style.display = 'none';
+        const err = $('libImgErr');
+        if (err) err.style.display = 'block';
+      });
+    }
+
+    $('card').querySelectorAll('[data-note-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const next = loadLibraryNotes();
+        next.byCourse = next.byCourse || {};
+        next.byCourse[activeId] = $('libNoteArea').value;
+        next.activeCourseId = btn.dataset.noteTab;
+        saveLibraryNotes(next);
+        openLibraryNotes();
+      });
+    });
+
+    $('saveLibNoteBtn').addEventListener('click', () => {
+      const next = loadLibraryNotes();
+      next.byCourse = next.byCourse || {};
+      next.byCourse[activeId] = $('libNoteArea').value;
+      next.activeCourseId = activeId;
+      saveLibraryNotes(next);
+      window.beep(620, .07);
+      toast(tr('noteSaved'), 2000);
+    });
+  }
+
   function openLibrary() {
-    const tot = ORDER.reduce((a, s) => a + S.fruits[s] * SUBJ[s].price, 0), cnt = ORDER.reduce((a, s) => a + S.fruits[s], 0);
     const btns = [{ t:tr('libMixBtn'), cls:'go', fn:() => startQuiz('mix') }];
+    btns.push({ t:tr('notesBtn'), fn:openLibraryNotes });
     if (DEV_MODE) btns.push({ t:tr('libSheetBtn'), fn:openSheetsModal });
-    btns.push({ t:tr('sellAllBtn', { cnt, tot }), off:cnt < 1, fn:() => { const g = sellAll(1, null); toast(tr('soldFor', { coins: g })); openLibrary(); } });
     btns.push({ t:tr('leave'), fn:closeModal });
     openModal(`<h2>${escapeHtml(tr('libTitle'))}</h2><p>${escapeHtml(tr('libDesc'))}</p>`, btns);
+  }
+  function openProfile() {
+    S.wrongTopics = S.wrongTopics || {};
+    let html = `<h2>${esc(tr('profileTitle'))}</h2><p><b>${esc(tr('student'))}</b>: ${esc(S.playerName)}</p>`;
+    const topics = Object.keys(S.wrongTopics);
+    if (topics.length === 0) {
+      html += `<p>${esc(tr('noRecords'))}</p>`;
+    } else {
+      html += '<div style="display:grid;gap:6px;margin-top:8px">';
+      topics.forEach(topic => {
+        const count = S.wrongTopics[topic];
+        html += `<div class="mItem"><span>${esc(topic)}</span><span style="color:var(--bad);font-weight:800">${esc(tr('wrongCount', { n:count }))}</span></div>`;
+      });
+      html += '</div>';
+    }
+    openModal(html, [{ t:tr('leave'), fn:closeModal }]);
   }
   function openSchool() {
     const L = LEVELS[S.level - 1], N = LEVELS[S.level];
@@ -684,8 +679,6 @@
         <select id="mType" class="inp">
           <option value="math_ok">Solve Year 4 Math Questions</option>
           <option value="sci_ok">Solve Year 4 Science Questions</option>
-          <option value="harvest">Harvest Crops</option>
-          <option value="water">Water Soil Tiles</option>
         </select>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
           <div><label class="tag">Target Count</label><input id="mTarget" class="inp" type="number" min="1" max="50" value="3"></div>
@@ -698,8 +691,8 @@
         const target = Math.max(1, Math.min(50, parseInt($('mTarget').value, 10) || 3));
         const rewardCoins = Math.max(10, Math.min(500, parseInt($('mCoins').value, 10) || 50));
         if (!title) return;
-        const labelsEn = { math_ok:`Solve ${target} Year 4 Math question(s).`, sci_ok:`Solve ${target} Year 4 Science question(s).`, harvest:`Harvest ${target} crop(s).`, water:`Water ${target} soil tile(s).` };
-        const labelsMs = { math_ok:`Selesaikan ${target} soalan Matematik Tahun 4.`, sci_ok:`Selesaikan ${target} soalan Sains Tahun 4.`, harvest:`Tuai ${target} tanaman.`, water:`Siram ${target} petak tanah.` };
+        const labelsEn = { math_ok:`Solve ${target} Year 4 Math question(s).`, sci_ok:`Solve ${target} Year 4 Science question(s).` };
+        const labelsMs = { math_ok:`Selesaikan ${target} soalan Matematik Tahun 4.`, sci_ok:`Selesaikan ${target} soalan Sains Tahun 4.` };
         const newId = 'custom_' + Date.now();
         S.missions.push({ id:newId, title:{ en:title, ms:title }, desc:{ en:labelsEn[type], ms:labelsMs[type] }, type, target, rewardCoins, rewardKp:Math.max(1, Math.round(rewardCoins / 15)), done:false, base:S.prog[type] || 0 });
         S.activeMissionId = newId;
@@ -808,6 +801,7 @@
     $('card').querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => { S.skin.style = b.dataset.style; openSkinModal(); }));
   }
   $('btnSkin').addEventListener('click', () => { if (started) openSkinModal(); });
+  $('btnProfile').addEventListener('click', () => { if (started) openProfile(); });
 
   function openSheetsModal() {
     if (!DEV_MODE) return;
@@ -835,18 +829,12 @@
   }
   $('btnSheets').addEventListener('click', () => { if (started) openSheetsModal(); });
 
-  // =====================================================================
-  //  QUESTIONS: bilingual (dwibahasa), extra bank, generator, no-repeat deck,
-  //  and a smarter checker for the "sealed" working steps.
-  // =====================================================================
-  const USE_BUILTIN_EXTRAS = true;  // set to false to use ONLY the questions from config.js / the Google Sheet
-  const GEN_RATE = 0.4;             // share of Math questions made by the generator (random numbers, never repeat)
+  const USE_BUILTIN_EXTRAS = true;
+  const GEN_RATE = 0.4;
   let lastQ = '';
   const OTHER = l => (l === 'en' ? 'ms' : 'en');
-  const fmtN = n => Number(n).toLocaleString('en-US');   // 64250 -> 64,250
+  const fmtN = n => Number(n).toLocaleString('en-US');
 
-  // Text may be { en, ms } or a plain string. If a Google Sheet gives the same text for both languages,
-  // you can write "English text // Teks Bahasa Melayu" (space, two slashes, space) and it is split in two.
   function splitBi(s) {
     s = String(s == null ? '' : s);
     const p = s.split(' // ');
@@ -859,9 +847,8 @@
     return String(en) === String(ms) ? splitBi(en) : { en:String(en), ms:String(ms) };
   }
 
-  // ---------- Extra built-in questions (the FIRST option of each is the correct one; the game shuffles them) ----------
   const bi = (en, ms) => ({ en, ms });
-  const same = arr => arr.map(x => [x, x]);                      // options that read the same in both languages
+  const same = arr => arr.map(x => [x, x]);
   function mkQ(qEn, qMs, pairs, expEn, expMs, extra) {
     return Object.assign({
       q: bi(qEn, qMs),
@@ -997,7 +984,6 @@
     ]
   };
 
-  // ---------- Question generator for Math (random numbers, so it never repeats) ----------
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pickOf = arr => arr[Math.random() * arr.length | 0];
   const GEN_NAMES = ['Aisyah', 'Wei Jie', 'Kumar', 'Siti', 'Hafiz', 'Mei Ling', 'Arjun', 'Nurul'];
@@ -1067,28 +1053,24 @@
     return it;
   }
 
-  // ---------- Which Math questions need "sealed" working? Only real calculations ----------
-  // Conversions, rounding, place value, comparing, patterns etc. show their choices straight away.
-  // A question can also force it with  work:true / work:false  in its data.
   const NO_WORK_RX = /\b(?:convert|round|nearest|place value|in words|in figures|(?:even|odd) numbers?|greatest|smallest|largest|ascending|descending|arrange|compar|equivalent|next number|pattern|tukar|bundar|terdekat|nilai tempat|dalam perkataan|dalam angka|terbesar|terkecil|menaik|menurun|susun|banding|setara|nombor seterusnya|pola)/i;
   function needsWorking(Q) {
     if (Q.subj !== 'math') return false;
     if (typeof Q.work === 'boolean') return Q.work;
     const txt = Q.q.en + ' ' + Q.q.ms;
     if (NO_WORK_RX.test(txt)) return false;
-    return (Q.q.en.match(/\d+(?:[.,]\d+)*/g) || []).length >= 2;      // a calculation needs at least two numbers
+    return (Q.q.en.match(/\d+(?:[.,]\d+)*/g) || []).length >= 2;
   }
 
-  // ---------- Reading the number the student types (it never uses eval) ----------
   function cleanWork(text) {
     let t = String(text || '').toLowerCase();
-    t = t.replace(/(\d),(?=\d{3}(?!\d))/g, '$1');                                   // 44,000 -> 44000
+    t = t.replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
     t = t.replace(/[×·✕]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-');
-    t = t.replace(/(\d)\s*x\s*(?=[\d(])/g, '$1*');                                  // 15 x 4 -> 15*4
-    t = t.replace(/\brm\s*(?=\d)/g, '');                                             // RM31.50 -> 31.50
+    t = t.replace(/(\d)\s*x\s*(?=[\d(])/g, '$1*');
+    t = t.replace(/\brm\s*(?=\d)/g, '');
     return t;
   }
-  function evalExpr(src) {          // + - * / and ( ), returns NaN if it is not a clean number or sum
+  function evalExpr(src) {
     const s = String(src);
     let i = 0, bad = false;
     const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
@@ -1118,27 +1100,18 @@
     return (bad || i < s.length || !isFinite(v)) ? NaN : v;
   }
   const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
-  // "RM 31.50", "26 cm", "44,000", "5/8" all become a number (NaN if there is no number in it)
   function parseTyped(txt) {
     const c = cleanWork(txt).replace(/[^\d.+\-*\/() ]/g, ' ').trim();
     return c ? evalExpr(c) : NaN;
   }
-  const TOLERANCE = 0.07;           // 7%: "very close, but not yet"
+  const TOLERANCE = 0.07;
   function judgeTyped(typed, answer) {
     if (close(typed, answer)) return 'exact';
     const err = Math.abs(typed - answer) / Math.max(Math.abs(answer), 1e-9);
     return err <= TOLERANCE ? 'near' : 'far';
   }
 
-
-  // =====================================================================
-  //  DWIBAHASA FIX FOR GOOGLE SHEET QUESTIONS
-  //  The Sheet only has one column per field, so its Science rows arrive in Bahasa Melayu only and the
-  //  game showed BM even in English mode. English for the Sheet's current rows lives here.
-  //  For NEW rows you can also write both languages in the same cell: "English text // Teks Bahasa Melayu".
-  // =====================================================================
   const SHEET_EN_PAIRS = [
-    // questions
     ['Antara berikut, haiwan manakah bernafas menggunakan spirakel?', 'Which of the following animals breathes through spiracles?'],
     ['Apakah ciri utama haiwan vertebrata?', 'What is the main characteristic of vertebrates?'],
     ['Apakah ciri utama haiwan amfibia?', 'What is the main characteristic of amphibians?'],
@@ -1150,7 +1123,6 @@
     ['Apakah ciri utama haiwan burung?', 'What is the main characteristic of birds?'],
     ['Mengapakah katak dikelaskan sebagai haiwan amfibia?', 'Why is a frog classified as an amphibian?'],
     ['Antara berikut, yang manakah pengelasan haiwan yang betul?', 'Which of the following classifies animals correctly?'],
-    // answer choices
     ['Kucing', 'Cat'], ['Belalang', 'Grasshopper'], ['Ikan', 'Fish'], ['Cacing', 'Worm'],
     ['Tidak mempunyai tulang belakang', 'Does not have a backbone'], ['Mempunyai tulang belakang', 'Has a backbone'],
     ['Tidak mempunyai rangka badan', 'Does not have a skeleton'], ['Hidup sepenuhnya di dalam air', 'Lives entirely in water'],
@@ -1173,7 +1145,6 @@
     ['Invertebrata ialah haiwan yang mempunyai tulang belakang', 'Invertebrates are animals with a backbone'],
     ['Vertebrata ialah haiwan yang mempunyai tulang belakang, manakala invertebrata tidak', 'Vertebrates are animals with a backbone, while invertebrates have none'],
     ['Semua haiwan termasuk dalam kumpulan vertebrata', 'All animals belong to the vertebrate group'],
-    // explanations
     ['Spirakel ialah liang pernafasan yang terdapat pada badan serangga. Belalang menggunakan spirakel untuk bernafas.',
       'Spiracles are breathing holes on the body of an insect. A grasshopper uses its spiracles to breathe.'],
     ['Haiwan vertebrata ialah haiwan yang mempunyai tulang belakang sebagai sokongan utama badannya. Haiwan invertebrata pula tidak mempunyai tulang belakang.',
@@ -1200,13 +1171,11 @@
   ];
   const trKey = t => String(t == null ? '' : t).normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
   const SHEET_EN = new Map(SHEET_EN_PAIRS.map(p => [trKey(p[0]), p[1]]));
-  // { en, ms } where both sides are the same Malay text -> fill in the English side when we know it
   function fillEn(o) {
     if (!o || o.en !== o.ms) return o;
     const en = SHEET_EN.get(trKey(o.ms));
     return en ? { en, ms:o.ms } : o;
   }
-  // The Sheet's Answer column says e.g. "B – Belalang". Read the letter (or the text after it) to find the right choice.
   function sheetAnswerIndex(raw, opts) {
     const a = String(raw == null ? '' : raw).trim();
     const m = /^([A-Da-d])\s*(?:[\u2010-\u2015\-.:)]|$)\s*(.*)$/.exec(a);
@@ -1218,7 +1187,6 @@
     return t ? opts.findIndex(o => trKey(o.en) === t || trKey(o.ms) === t) : -1;
   }
 
-  // ---------- No-repeat question deck ----------
   const qKey = item => biText(item.q).en.trim().toLowerCase();
   function poolFor(subj) {
     const base = (BANK[subj] && BANK[subj].length) ? BANK[subj] : DEFAULT_BANK[subj];
@@ -1229,9 +1197,9 @@
   function drawFromDeck(subj, avoid) {
     const pool = poolFor(subj), keys = new Set(pool.map(qKey));
     S.seenQ = S.seenQ || { math:[], science:[] };
-    let seen = (S.seenQ[subj] || []).filter(k => keys.has(k));          // forget questions that left the bank
+    let seen = (S.seenQ[subj] || []).filter(k => keys.has(k));
     let fresh = pool.filter(it => !seen.includes(qKey(it)) && !avoid.has(qKey(it)));
-    if (!fresh.length) {                                                // every question was used: shuffle the deck again
+    if (!fresh.length) {
       seen = [];
       fresh = pool.filter(it => !avoid.has(qKey(it)) && qKey(it) !== lastQ);
       if (!fresh.length) fresh = pool.slice();
@@ -1255,9 +1223,9 @@
     const ab = biText(item.ans);
     let ansI = opts.findIndex(o => o.en === ab.en);
     if (ansI < 0) ansI = opts.findIndex(o => o.ms === ab.ms);
-    if (ansI < 0) ansI = sheetAnswerIndex(ab.ms, opts);          // Sheet answers like "B – Belalang"
+    if (ansI < 0) ansI = sheetAnswerIndex(ab.ms, opts);
     if (ansI < 0) ansI = 0;
-    const bOpts = opts.map(fillEn);                                // add English to Malay-only Sheet text
+    const bOpts = opts.map(fillEn);
     const order = shuffle(bOpts.map((_, i) => i));
     return Object.assign({}, item, {
       subj, q:fillEn(biText(item.q)), ans:bOpts[ansI], exp:fillEn(biText(item.exp || '')), tip:fillEn(biText(item.tip || '')),
@@ -1265,10 +1233,6 @@
     });
   }
 
-  // =====================================================================
-  //  QUIZ ROUNDS: 7 questions per round. Leave any time and continue later,
-  //  and use "Back" to look at earlier questions of the round.
-  // =====================================================================
   const QUIZ_LEN = 7;
   const esc = s => escapeHtml(String(s));
   const both = o => (o.en === o.ms ? o[LANG] : o[LANG] + ' / ' + o[OTHER(LANG)]);
@@ -1304,23 +1268,36 @@
 
   function showQuiz(key, v) {
     const ses = S.quizzes[key], N = ses.items.length;
-    v = Math.max(0, Math.min(v, ses.idx));                 // you can look back, but you cannot skip ahead
+    v = Math.max(0, Math.min(v, ses.idx));
     if (v >= N) return showSummary(key);
     const Q = ses.items[v], L = LANG, O = OTHER(LANG);
     const rec = ses.log[v] = ses.log[v] || {};
+    rec.startTime = rec.startTime || Date.now();
+    rec.attempts = rec.attempts || 0;
     let answered = rec.choice != null, sealed = needsWorking(Q) && !rec.unlocked && !answered;
     const lab = (key === 'mix' ? sText(BLD.find(b => b.id === 'library').name) + ': ' : '') + sText(SUBJ[Q.subj].name);
-    let html = topRow(key, v, N, true) + `<h2>${esc(lab)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak}</p>` +
+    let html = topRow(key, v, N, true) + `<h2>${esc(lab)}</h2><p class="tag">${esc(tr('student'))}: ${esc(S.playerName)} · ${esc(tr('streak'))}: ${S.streak} · ${esc(tr('attempts', { n:rec.attempts }))}</p>` +
       `<div class="q">${esc(Q.q[L])}</div>` +
       (Q.q[O] && Q.q[O] !== Q.q[L] ? `<div style="color:var(--sky);font-size:14px;font-weight:700;margin-top:-4px">${esc(Q.q[O])}</div>` : '');
+
+    const elapsed = Date.now() - rec.startTime;
+    const tipUnlocked = elapsed >= 15 * 60 * 1000;
+
     if (sealed) {
       const tipTxt = Q.tip && Q.tip[L] ? esc(Q.tip[L]) + (Q.tip[O] && Q.tip[O] !== Q.tip[L] ? '<br>' + esc(Q.tip[O]) : '') : '';
       html += `<div id="workBox" class="workBox"><div class="tag">${biLines('typeAnswerTitle')}</div>` +
         `<input id="ansInp" class="inp" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(tr('typeAnswerPh'))}">` +
-        (tipTxt ? `<div style="font-size:12px;color:var(--muted)">${tipTxt}</div>` : '') +
+        (tipTxt && tipUnlocked ? `<div id="tipBox" style="font-size:12px;color:var(--gold);background:#0e2226;padding:8px;border-radius:4px;margin-top:4px">${tipTxt}</div>` : '') +
+        (!tipUnlocked && tipTxt ? `<div style="font-size:11px;color:var(--muted)">${esc(tr('tipUnlocked'))}</div>` : '') +
         `<button type="button" id="unlockBtn" class="btn go" style="text-align:center">${esc(tr('checkBtn'))}</button>` +
         `<div id="workStatus" style="font-size:12.5px;color:var(--gold);font-weight:700"></div></div>`;
     }
+
+    if (rec.attempts >= 5 && !answered) {
+      sealed = false;
+      rec.unlocked = true;
+    }
+
     const btns = Q.opts.map((o, i) => ({
       t: sealed ? `${'ABCD'[i]}.  ${tr('sealedLabel')}` : `${i + 1}.  ${both(o)}`,
       cls: sealed ? 'sealed' : '', off: sealed || answered, fn: () => answer(i)
@@ -1337,7 +1314,7 @@
     wireTop(key, v, true);
     const card = $('card');
 
-    if (answered) {                                        // looking at a question that was already answered
+    if (answered) {
       [...card.querySelectorAll('.btns > .btn')].forEach((b, j) => { if (j === Q.correct) b.classList.add('ok'); else if (j === rec.choice) b.classList.add('no'); });
       const p = document.createElement('p');
       p.style.cssText = 'font-weight:800;color:' + (rec.ok ? 'var(--leaf)' : 'var(--bad)');
@@ -1352,7 +1329,7 @@
       return;
     }
 
-    if (sealed) {                                          // calculation question: type the answer to open the choices
+    if (sealed) {
       const inp = $('ansInp'), box = $('workBox'), stat = $('workStatus'), uBtn = $('unlockBtn');
       const ansVal = parseTyped(Q.ans.en);
       const say = (html, color) => { stat.style.color = color; stat.innerHTML = html; };
@@ -1377,9 +1354,19 @@
 
     function answer(i) {
       if (answered || sealed) return;
+      rec.attempts = (rec.attempts || 0) + 1;
+      if (rec.attempts > 5) return;
+
       answered = true;
       const ok = i === Q.correct;
       rec.choice = i; rec.ok = ok; ses.idx = Math.max(ses.idx, v + 1);
+
+      if (!ok) {
+        S.wrongTopics = S.wrongTopics || {};
+        const topicKey = Q.topic || Q.subj;
+        S.wrongTopics[topicKey] = (S.wrongTopics[topicKey] || 0) + 1;
+      }
+
       if (ok) {
         const gain = 8 + S.level * 3 + Math.min(S.streak, 5);
         rec.gain = gain; S.coins += gain; S.kp++; S.streak++;
@@ -1392,7 +1379,7 @@
         window.beep(160, .2, 'sawtooth');
       }
       S.min += 20; refresh(); save();
-      showQuiz(key, v);                                    // redraw this page with the result
+      showQuiz(key, v);
     }
   }
 
@@ -1478,18 +1465,6 @@
   }
   const GR = ['#79b85f','#73b159','#80bf66','#6eaa56'];
   const fillT = (x, y, c) => { cx.fillStyle = c; cx.fillRect(x, y, TS + 1, TS + 1); };
-  function drawCrop(c, px, py, t) {
-    const s = stageOf(c), col = SUBJ[c.s].col;
-    if (s === 0) { cx.fillStyle = '#d8c9a0'; cx.fillRect(px + 11, py + 19, 3, 3); cx.fillRect(px + 19, py + 16, 3, 3); return; }
-    cx.fillStyle = '#4f9c45';
-    if (s === 1) { cx.fillRect(px + 15, py + 16, 2, 10); cx.fillRect(px + 10, py + 15, 6, 3); cx.fillRect(px + 16, py + 13, 6, 3); return; }
-    if (s === 2) { cx.fillRect(px + 15, py + 8, 3, 18); cx.fillRect(px + 8, py + 14, 8, 3); cx.fillRect(px + 17, py + 10, 8, 3); cx.fillStyle = '#6cc25b'; cx.fillRect(px + 9, py + 13, 3, 2); cx.fillRect(px + 21, py + 9, 3, 2); return; }
-    cx.fillRect(px + 15, py + 8, 3, 18); cx.fillRect(px + 7, py + 13, 9, 3); cx.fillRect(px + 17, py + 10, 9, 3);
-    const b = Math.sin(t / 300 + px) * 1;
-    cx.fillStyle = '#0b1b1e'; [[10,12],[22,9],[16,5]].forEach(p => { cx.beginPath(); cx.arc(px + p[0], py + p[1] + b, 6, 0, 7); cx.fill(); });
-    cx.fillStyle = col; [[10,12],[22,9],[16,5]].forEach(p => { cx.beginPath(); cx.arc(px + p[0], py + p[1] + b, 4.5, 0, 7); cx.fill(); });
-    cx.fillStyle = 'rgba(255,255,255,.75)'; [[8.5,10.5],[20.5,7.5],[14.5,3.5]].forEach(p => cx.fillRect(px + p[0], py + p[1] + b, 2, 2));
-  }
   function drawTile(x, y, t) {
     const k = y * W + x, tt = tiles[k], px = x * TS, py = y * TS, h = hash(x, y, 9);
     switch (tt) {
@@ -1498,7 +1473,7 @@
       case T.STONE: fillT(px, py, '#8d999b'); cx.fillStyle = '#7a8688'; cx.fillRect(px + 3, py + 4, 13, 10); cx.fillRect(px + 17, py + 16, 11, 11); cx.fillStyle = '#a9b4b5'; cx.fillRect(px + 3, py + 4, 13, 2); cx.fillRect(px + 17, py + 16, 11, 2); break;
       case T.PATH: fillT(px, py, '#cfab72'); cx.fillStyle = '#b8935c'; cx.fillRect(px + (h * 22 | 0), py + (h * 31 % 24 | 0), 3, 3); cx.fillRect(px + ((h * 97) % 22 | 0), py + ((h * 53) % 26 | 0), 2, 2); break;
       case T.BRIDGE: fillT(px, py, '#3f8fc4'); cx.fillStyle = '#a2713f'; cx.fillRect(px, py + 1, TS, TS - 2); cx.fillStyle = '#7d5530'; for (let i = 0; i < 4; i++) cx.fillRect(px, py + i * 8 + 7, TS, 1); break;
-      case T.SOIL: { const w = wet[k] === 1; fillT(px, py, w ? '#4b3321' : '#6e4b30'); cx.fillStyle = w ? '#3a281a' : '#5a3c25'; cx.fillRect(px, py + 7, TS, 2); cx.fillRect(px, py + 15, TS, 2); cx.fillRect(px, py + 23, TS, 2); const c = S.crops[k]; if (c) drawCrop(c, px, py, t); break; }
+      case T.SOIL: fillT(px, py, '#6e4b30'); cx.fillStyle = '#5a3c25'; cx.fillRect(px, py + 7, TS, 2); cx.fillRect(px, py + 15, TS, 2); cx.fillRect(px, py + 23, TS, 2); break;
       default: { fillT(px, py, GR[(h * 4) | 0]); if (h > .86) { cx.fillStyle = '#5f9a4a'; cx.fillRect(px + 8, py + 14, 2, 6); cx.fillRect(px + 11, py + 16, 2, 4); } const d = deco[k]; if (d) { cx.fillStyle = ['','#f2f2f2','#f4c24f','#e0668a','#8f7be0'][d]; cx.fillRect(px + 13, py + 13, 4, 4); cx.fillStyle = '#e8c030'; cx.fillRect(px + 14, py + 14, 2, 2); } }
     }
   }
@@ -1510,7 +1485,7 @@
     cx.fillStyle = '#3f9a4a'; cx.beginPath(); cx.arc(px + 12, py + 5, r * .6, 0, 7); cx.fill();
     cx.fillStyle = '#58b25c'; cx.beginPath(); cx.arc(px + 9, py + 2, r * .28, 0, 7); cx.fill();
   }
-  function drawHeroSprite(g, x, y, dir, walk, t, sk, label, tool) {
+  function drawHeroSprite(g, x, y, dir, walk, t, sk, label) {
     const bob = walk ? Math.sin(t / 90) * 1.4 : 0, lg = walk ? Math.sin(t / 90) * 3 : 0;
     g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, y + 1, 9, 4, 0, 0, 7); g.fill();
     g.fillStyle = '#35405a'; g.fillRect(x - 5, y - 8, 4, 8 + lg * .3); g.fillRect(x + 1, y - 8, 4, 8 - lg * .3);
@@ -1518,7 +1493,6 @@
     if (dir === 'u') { g.fillStyle = '#8a5a33'; g.fillRect(x - 6, y - 19 + bob, 12, 10); }
     else if (dir === 'l' || dir === 'r') { g.fillStyle = '#8a5a33'; g.fillRect(x + (dir === 'l' ? 3 : -8), y - 18 + bob, 5, 9); }
     g.fillStyle = sk.shirt; g.fillRect(x - 9, y - 19 + bob, 3, 9); g.fillRect(x + 6, y - 19 + bob, 3, 9);
-    if (tool >= 0) drawHeld(g, x, y, dir, bob, tool);
     g.fillStyle = sk.skin; g.beginPath(); g.arc(x, y - 26 + bob, 7, 0, 7); g.fill();
     g.fillStyle = sk.hair; g.beginPath(); g.arc(x, y - 28 + bob, 7, Math.PI, 0); g.fill();
     if (sk.style === 'long') { g.fillRect(x - 7, y - 28 + bob, 3, 10); g.fillRect(x + 4, y - 28 + bob, 3, 10); }
@@ -1558,36 +1532,14 @@
     const dx = b.dx * TS; cx.fillStyle = '#5a3a22'; cx.fillRect(dx + 3, y + h - TS + 3, TS - 6, TS - 3); cx.fillStyle = '#f4c24f'; cx.fillRect(dx + TS - 10, y + h - TS * .5, 3, 3);
     if (nearB === b && !modalOpen) { const by = y + h - TS - 12 + Math.sin(t / 200) * 2; cx.fillStyle = '#f4efe0'; cx.beginPath(); cx.arc(dx + 16, by, 10, 0, 7); cx.fill(); cx.strokeStyle = '#10262a'; cx.lineWidth = 2; cx.stroke(); cx.fillStyle = '#10262a'; cx.font = '800 13px Nunito,sans-serif'; cx.fillText('E', dx + 16, by + 1); }
   }
-  // =====================================================================
-  //  QUEST ARROWS: one numbered arrow for every unfinished quest (1 = first quest, 2 = second ...)
-  // =====================================================================
   const NAV_COL = '#f4c24f';
   function missionTarget(m) {
     const door = b => ({ x:(b.dx + .5) * TS, y:(b.y + b.h) * TS - 2, name:sText(b.name) });
     if (m.type === 'math_ok') { const b = BLD.find(x => x.subj === 'math'); return b ? door(b) : null; }
     if (m.type === 'sci_ok') { const b = BLD.find(x => x.subj === 'science'); return b ? door(b) : null; }
-    const nearest = (list, name) => {
-      let best = null, bd = 1e12;
-      for (const k of list) {
-        const x = (k % W + .5) * TS, y = ((k / W | 0) + .5) * TS, d = Math.hypot(x - S.px, y - S.py);
-        if (d < bd) { bd = d; best = { x, y, name }; }
-      }
-      return best;
-    };
-    const crops = Object.keys(S.crops).map(Number), soil = [];
-    if (m.type === 'harvest') {
-      const hit = nearest(crops.filter(k => stageOf(S.crops[k]) === 3), tr('navRipe')) || nearest(crops, tr('navGrowing'));
-      if (hit) return hit;
-    }
-    if (m.type === 'harvest' || m.type === 'water') {
-      for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.SOIL && (m.type === 'harvest' || !wet[i])) soil.push(i);
-      const hit = nearest(soil, m.type === 'water' ? tr('navDry') : tr('navSoil'));
-      if (hit) return hit;
-    }
     const home = BLD.find(x => x.id === 'home');
     return home ? door(home) : null;
   }
-  // ---------- PLACE ARROW: pick one place and ONLY its arrow is shown (quest arrows hide) until you arrive ----------
   const PLACE_COL = '#5ec8f2';
   const placeDoor = b => ({ x:(b.dx + .5) * TS, y:(b.y + b.h) * TS - 2 });
   function placeTarget() {
@@ -1625,7 +1577,7 @@
   function questTargets() {
     if (!started) return [];
     const pt = placeTarget();
-    if (pt) return [pt];                                   // a chosen place: only that one arrow
+    if (pt) return [pt];
     if (S.nav === false) return [];
     const tracked = getTrackedMission(), out = [];
     S.missions.forEach((m, i) => {
@@ -1648,7 +1600,7 @@
     navTargets.forEach((nt, k) => {
       const tx = nt.x - ox, ty = nt.y - oy, bob = Math.sin(t / 220 + k) * 4;
       cx.globalAlpha = nt.tracked ? 1 : .8;
-      if (tx > 10 && tx < vwW - 10 && ty > 24 && ty < vhW - 10) {            // destination is on the screen: bobbing marker
+      if (tx > 10 && tx < vwW - 10 && ty > 24 && ty < vhW - 10) {
         cx.fillStyle = nt.col || NAV_COL; cx.strokeStyle = '#10262a'; cx.lineWidth = 3;
         cx.beginPath(); cx.moveTo(tx, ty - 6 + bob); cx.lineTo(tx - 9, ty - 21 + bob); cx.lineTo(tx + 9, ty - 21 + bob); cx.closePath(); cx.stroke(); cx.fill();
         badge(tx, ty - 31 + bob, nt.n, nt.tracked, nt.col);
@@ -1687,7 +1639,7 @@
     box.insertBefore(navBtn, $('fsBtn'));
     navBtn.addEventListener('click', () => { if (started) toggleNav(); });
     updateNavBtn();
-    placeBtn = document.createElement('button');                // 📍 Places: an arrow to ONE chosen place
+    placeBtn = document.createElement('button');
     placeBtn.type = 'button'; placeBtn.id = 'btnPlace'; placeBtn.className = 'topBtn';
     box.insertBefore(placeBtn, $('fsBtn'));
     placeBtn.addEventListener('click', () => { if (started && !modalOpen) openPlacePicker(); });
@@ -1700,23 +1652,6 @@
     placeBtn.style.color = S.placeNav ? PLACE_COL : '';
   }
 
-  // ---- the tool in the character's hand (shows what is equipped) ----
-  function drawHeld(g, x, y, dir, bob, tool) {
-    const hx = dir === 'l' ? x - 8 : x + 8, hy = y - 10 + bob, flip = dir === 'l' ? -1 : 1;
-    if (tool === 0) {                                      // hoe
-      g.fillStyle = '#8a5a33'; g.fillRect(hx - 1, hy - 15, 2.5, 20);
-      g.fillStyle = '#9aa3a8'; g.fillRect(hx - 1 - (flip > 0 ? 0 : 5), hy - 17, 7, 3.5);
-    } else if (tool === 1) {                               // watering can
-      g.fillStyle = '#5b8dd9'; g.fillRect(hx - 4, hy - 7, 9, 8);
-      g.fillStyle = '#3f6bb0'; g.fillRect(flip > 0 ? hx + 5 : hx - 9, hy - 6, 4, 2.5);
-      g.fillStyle = '#d8dde0'; g.fillRect(hx - 3, hy - 9, 7, 2);
-    } else {                                               // seed packet (colour of the crop)
-      const sub = SUBJ[ORDER[tool - 2]];
-      g.fillStyle = '#f4efe0'; g.fillRect(hx - 4, hy - 10, 8, 11);
-      g.fillStyle = sub ? sub.col : '#84cc7e'; g.fillRect(hx - 3, hy - 7, 6, 6);
-    }
-  }
-
   function darkness() { const h = S.min / 60; let a = 0; if (h < 7) a = .38 * (7 - h); else if (h >= 17.5) a = Math.min(.62, (h - 17.5) / 4.5 * .62); if (S.rain) a += .1; return Math.min(.7, a); }
   function render(t) {
     cx.setTransform(dpr * Z, 0, 0, dpr * Z, 0, 0);
@@ -1725,13 +1660,13 @@
     cx.save(); cx.translate(-Math.round(cam.x), -Math.round(cam.y));
     const x0 = Math.max(0, Math.floor(cam.x / TS)), x1 = Math.min(W - 1, Math.floor((cam.x + vwW) / TS)), y0 = Math.max(0, Math.floor(cam.y / TS)), y1 = Math.min(H - 1, Math.floor((cam.y + vhW) / TS));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) drawTile(x, y, t);
-    if (started && !modalOpen) { const rp = ripeCropNear(); let [tx, ty] = target(); if (rp) { tx = rp.x; ty = rp.y; } if (S.tool >= 0 || rp) { cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 2; cx.setLineDash([5, 4]); cx.strokeRect(tx * TS + 2, ty * TS + 2, TS - 4, TS - 4); cx.setLineDash([]); } }
+    if (started && !modalOpen) { let [tx, ty] = target(); cx.strokeStyle = 'rgba(255,255,255,.85)'; cx.lineWidth = 2; cx.setLineDash([5, 4]); cx.strokeRect(tx * TS + 2, ty * TS + 2, TS - 4, TS - 4); cx.setLineDash([]); }
     const spr = [];
     for (let y = Math.max(0, y0 - 1); y <= Math.min(H - 1, y1 + 1); y++) for (let x = x0; x <= x1; x++) if (tiles[y * W + x] === T.TREE) spr.push({ y:(y + 1) * TS, f:() => drawTree(x, y) });
     for (const b of BLD) { if ((b.x + b.w) * TS < cam.x - 40 || b.x * TS > cam.x + vwW + 40 || (b.y + b.h) * TS < cam.y - 60 || (b.y - 2) * TS > cam.y + vhW) continue; spr.push({ y:(b.y + b.h) * TS - 2, f:() => drawBuilding(b, t) }); }
     for (const n of NPCS) spr.push({ y:n.y, f:() => drawHeroSprite(cx, n.x, n.y, n.dir, n.dx || n.dy, t, n.skin) });
     const mv = !!(down.size || tdir.up || tdir.down || tdir.left || tdir.right) && !modalOpen;
-    spr.push({ y:S.py, f:() => drawHeroSprite(cx, S.px, S.py, S.dir, mv, t, S.skin, S.playerName, S.tool) });
+    spr.push({ y:S.py, f:() => drawHeroSprite(cx, S.px, S.py, S.dir, mv, t, S.skin, S.playerName) });
     spr.sort((a, b) => a.y - b.y); spr.forEach(s => s.f());
     cx.font = '800 12px Nunito,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineWidth = 3; cx.strokeStyle = '#10262a';
     for (const f of FX) { cx.globalAlpha = Math.min(1, f.t * 2); cx.strokeText(f.txt, f.x, f.y); cx.fillStyle = f.col; cx.fillText(f.txt, f.x, f.y); }
@@ -1761,7 +1696,6 @@
         const sp = 150 * dt, nx = S.px + mx * sp; if (canStand(nx, S.py)) S.px = nx;
         const ny = S.py + my * sp; if (canStand(S.px, ny)) S.py = ny;
       }
-      if (useHeld) { useCd -= dt; if (useCd <= 0) { useTool(); useCd = .28; } }
       nearB = nearBuilding();
     } else nearB = null;
     if (started) for (const n of NPCS) updateNPC(n, dt);
@@ -1787,28 +1721,69 @@
     if (!started) return;
     if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
     if ('wasd'.includes(k) && k.length === 1 || k.startsWith('arrow')) down.add(k);
-    else if (k === ' ' || k === 'enter') { if (!e.repeat) { useTool(); useCd = .28; } useHeld = true; }
     else if (k === 'e' && !e.repeat) interact();
     else if (k === 'm' && !e.repeat) openBigMap();
     else if (k >= '1' && k <= '4' && !e.repeat) selectSlot(+k - 1);
     else if (k === 'n' && !e.repeat) toggleNav();
     else if (k === 'p' && !e.repeat) openPlacePicker();
   });
-  addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); if (k === ' ' || k === 'enter') useHeld = false; });
-  addEventListener('blur', () => { down.clear(); useHeld = false; for (const d in tdir) tdir[d] = 0; });
+  addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); });
+  addEventListener('blur', () => { down.clear(); for (const d in tdir) tdir[d] = 0; });
+
+  (function setupJoystick() {
+    const joystick = $('joystick');
+    if (!joystick) return;
+    let touching = false, touchX = 0, touchY = 0;
+    const deadzone = 15;
+
+    const updateJoystick = (x, y) => {
+      const dx = x - touchX, dy = y - touchY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < deadzone) {
+        for (const d in tdir) tdir[d] = 0;
+        return;
+      }
+      const angle = Math.atan2(dy, dx);
+      for (const d in tdir) tdir[d] = 0;
+      if (angle > -Math.PI/4 && angle <= Math.PI/4) tdir.right = 1;
+      else if (angle > Math.PI/4 && angle <= 3*Math.PI/4) tdir.down = 1;
+      else if (angle > 3*Math.PI/4 || angle <= -3*Math.PI/4) tdir.left = 1;
+      else if (angle > -3*Math.PI/4 && angle <= -Math.PI/4) tdir.up = 1;
+    };
+
+    joystick.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      touching = true;
+      const rect = joystick.getBoundingClientRect();
+      touchX = rect.left + rect.width / 2;
+      touchY = rect.top + rect.height / 2;
+      updateJoystick(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('pointermove', e => {
+      if (touching) updateJoystick(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('pointerup', () => {
+      touching = false;
+      for (const d in tdir) tdir[d] = 0;
+    });
+
+    document.addEventListener('pointercancel', () => {
+      touching = false;
+      for (const d in tdir) tdir[d] = 0;
+    });
+  })();
+
   document.querySelectorAll('#dpad [data-d]').forEach(b => {
     const d = b.dataset.d, on = e => { e.preventDefault(); tdir[d] = 1; }, off = () => { tdir[d] = 0; };
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
   });
-  $('bUse').addEventListener('pointerdown', e => { e.preventDefault(); useTool(); useCd = .28; useHeld = true; });
-  ['pointerup','pointerleave','pointercancel'].forEach(ev => $('bUse').addEventListener(ev, () => { useHeld = false; }));
   $('bTalk').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
   if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
     $('touch').classList.add('show');
     document.body.classList.add('touchUI');
   }
-  // Portrait phones: the on-screen D-pad is drawn on top of hotbar slots 1 and 3, so taps on them never reach the hotbar.
-  // Lift the hotbar to the right, above the USE/TALK buttons (and the toast above it) so every slot can be tapped.
   (function () {
     const st = document.createElement('style');
     st.textContent = '@media (max-width:520px) and (min-height:541px){' +
@@ -1876,7 +1851,7 @@
   }
 
   applyLanguageChrome();
-  resize(); buildHotbar(); refresh(); snapCam(); intro();
+  resize(); refresh(); snapCam(); intro();
   requestAnimationFrame(loop);
   setInterval(() => {
     if (started && !modalOpen) autoSyncSheet(true);
