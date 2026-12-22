@@ -1866,7 +1866,16 @@ addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); 
     const d = b.dataset.d, on = e => { e.preventDefault(); tdir[d] = 1; }, off = () => { tdir[d] = 0; };
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
   });
-  on('bTalk', 'pointerdown', e => { e.preventDefault(); interact(); });
+  let lastTalkAt = 0;
+function triggerTalk(e) {
+  if (e) e.preventDefault();
+  const now = performance.now();
+  if (now - lastTalkAt < 250) return;
+  lastTalkAt = now;
+  interact();
+}
+on('bTalk', 'pointerup', triggerTalk);
+on('bTalk', 'click', triggerTalk);
   if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
     if ($('touch')) $('touch').classList.add('show');
     document.body.classList.add('touchUI');
