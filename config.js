@@ -180,7 +180,7 @@
         id: 'animals',
         title: { en: 'Animals', ms: 'Haiwan' },
         desc: { en: 'Breathing organs, life cycles, diets, and adaptations (PNG notes).', ms: 'Organ pernafasan, kitar hidup, diet, dan penyesuaian (nota PNG).' },
-        pngUrl: './notes/animals.jpeg'
+        pngUrl: './notes/animal.jpeg'
       },
       {
         id: 'math-4-ops',
