@@ -99,8 +99,8 @@
       profile: '👤 Profile', profileTitle: '👤 Student Profile', noRecords: 'No quiz records yet.',
       wrongCount: 'Wrong: {n} times', courseNotes: '📚 Course & Notes',
       notesBtn: '📝 Notes', notesTitle: 'STEM Library — Notes',
-      notesDesc: 'View Year 4 PNG study sheets and keep your own revision notes.',
-      pdfNotes: 'PNG Study Sheets', myNotes: 'My Revision Notes',
+      notesDesc: 'View Year 4 study sheets and keep your own revision notes.',
+      pdfNotes: 'Study Sheets', myNotes: 'My Revision Notes',
       notePh: 'Write key formulas, definitions, or reminders...',
       saveNote: 'Save Notes', noteSaved: 'Notes saved!'
     },
@@ -124,8 +124,8 @@
       profile: '👤 Profil', profileTitle: '👤 Profil Pelajar', noRecords: 'Tiada rekod kuiz lagi.',
       wrongCount: 'Salah: {n} kali', courseNotes: '📚 Kursus & Nota',
       notesBtn: '📝 Nota', notesTitle: 'Perpustakaan STEM — Nota',
-      notesDesc: 'Lihat lembaran nota PNG Tahun 4 dan simpan nota ulang kaji anda sendiri.',
-      pdfNotes: 'Lembaran Nota PNG', myNotes: 'Nota Ulang Kaji Saya',
+      notesDesc: 'Lihat lembaran nota Tahun 4 dan simpan nota ulang kaji anda sendiri.',
+      pdfNotes: 'Lembaran Nota', myNotes: 'Nota Ulang Kaji Saya',
       notePh: 'Tulis formula, definisi, atau peringatan penting...',
       saveNote: 'Simpan Nota', noteSaved: 'Nota disimpan!'
     }
@@ -412,6 +412,7 @@
     const c = $('card');
     if (!c || !$('modal')) return;
     delete c.dataset.board;
+    c.classList.remove('noteWide', 'noteFull');
     c.innerHTML = html;
     const wrap = document.createElement('div');
     wrap.className = 'btns';
@@ -445,6 +446,8 @@
   }
   function closeModal() {
     if (!started && !S.playerName.trim()) return;
+    const c = $('card');
+    if (c) c.classList.remove('noteWide', 'noteFull');
     if ($('modal')) $('modal').hidden = true;
     modalOpen = false;
     keyHook = null;
@@ -557,6 +560,102 @@
     } catch (e) {}
   }
 
+  function attachNoteZoom(cardEl, imgEl) {
+    if (!cardEl || !imgEl) return;
+    cardEl.classList.add('noteWide');
+
+    const stage = imgEl.closest('.noteStage');
+    if (!stage) return;
+
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let dragId = null;
+    let startX = 0;
+    let startY = 0;
+
+    const clampPan = () => {
+      const maxX = Math.max(0, (stage.clientWidth * (scale - 1)) / 2 + 80);
+      const maxY = Math.max(0, (stage.clientHeight * (scale - 1)) / 2 + 80);
+      tx = Math.max(-maxX, Math.min(maxX, tx));
+      ty = Math.max(-maxY, Math.min(maxY, ty));
+    };
+
+    const apply = () => {
+      clampPan();
+      imgEl.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      const label = cardEl.querySelector('[data-zoom-label]');
+      if (label) label.textContent = `${Math.round(scale * 100)}%`;
+    };
+
+    const setZoom = (next, clientX, clientY) => {
+      const prev = scale;
+      scale = Math.max(1, Math.min(4, next));
+      if (scale === 1) {
+        tx = 0;
+        ty = 0;
+      } else if (clientX != null && clientY != null) {
+        const r = stage.getBoundingClientRect();
+        const dx = clientX - (r.left + r.width / 2);
+        const dy = clientY - (r.top + r.height / 2);
+        const ratio = scale / prev;
+        tx = tx * ratio - dx * (ratio - 1) * 0.35;
+        ty = ty * ratio - dy * (ratio - 1) * 0.35;
+      }
+      apply();
+    };
+
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      setZoom(scale + (e.deltaY < 0 ? 0.25 : -0.25), e.clientX, e.clientY);
+    }, { passive: false });
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (scale <= 1) return;
+      dragId = e.pointerId;
+      if (stage.setPointerCapture) stage.setPointerCapture(dragId);
+      stage.classList.add('dragging');
+      startX = e.clientX - tx;
+      startY = e.clientY - ty;
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (dragId !== e.pointerId) return;
+      tx = e.clientX - startX;
+      ty = e.clientY - startY;
+      apply();
+    });
+
+    const endDrag = (e) => {
+      if (dragId !== e.pointerId) return;
+      dragId = null;
+      stage.classList.remove('dragging');
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    stage.addEventListener('dblclick', () => {
+      setZoom(scale > 1 ? 1 : 2);
+    });
+
+    cardEl.querySelector('[data-zoom-in]')?.addEventListener('click', () => setZoom(scale + 0.35));
+    cardEl.querySelector('[data-zoom-out]')?.addEventListener('click', () => setZoom(scale - 0.35));
+    cardEl.querySelector('[data-zoom-reset]')?.addEventListener('click', () => setZoom(1));
+    cardEl.querySelector('[data-note-expand]')?.addEventListener('click', () => {
+      cardEl.classList.toggle('noteFull');
+      apply();
+    });
+
+    imgEl.addEventListener('load', () => {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+      apply();
+    });
+
+    apply();
+  }
+
   function openLibraryNotes() {
     const courses = Array.isArray(CFG.LIBRARY_COURSES) ? CFG.LIBRARY_COURSES : [];
     const saved = loadLibraryNotes();
@@ -574,11 +673,22 @@
     openModal(`<h2>${escapeHtml(tr('notesTitle'))}</h2>
       <p>${currentCourse ? escapeHtml(sText(currentCourse.desc)) : escapeHtml(tr('notesDesc'))}</p>
       <div class="swatchRow">${tabsHtml}</div>
-      <div class="workBox" style="border-style:solid;border-color:var(--line);padding:8px">
-        ${imgUrl
-          ? `<img id="libNoteImg" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(currentCourse ? sText(currentCourse.title) : 'Notes')}" style="width:100%;max-height:260px;object-fit:contain;border-radius:4px;background:#09171a;display:block">`
-          : `<div class="tag">No PNG attached yet.</div>`}
-        <div id="libImgErr" style="display:none;font-size:12px;color:var(--muted)">PNG not found at <code>${escapeHtml(imgUrl)}</code>.</div>
+      <div class="noteViewer">
+        <div class="noteBar">
+          <div class="grp">
+            <button type="button" class="btn" data-zoom-out>−</button>
+            <span class="tag" data-zoom-label>100%</span>
+            <button type="button" class="btn" data-zoom-in>+</button>
+            <button type="button" class="btn" data-zoom-reset>Reset</button>
+          </div>
+          <button type="button" class="btn" data-note-expand>Expand</button>
+        </div>
+        <div class="noteStage">
+          ${imgUrl
+            ? `<img id="libNoteImg" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(currentCourse ? sText(currentCourse.title) : 'Notes')}">`
+            : `<div class="tag" style="padding:12px">No image attached yet.</div>`}
+        </div>
+        <div id="libImgErr" style="display:none;font-size:12px;color:var(--muted)">Image not found at <code>${escapeHtml(imgUrl)}</code>.</div>
       </div>
       <div class="workBox" style="border-style:solid;border-color:var(--line)">
         <label class="tag" for="libNoteArea">${escapeHtml(tr('myNotes'))}${currentCourse ? ` — ${escapeHtml(sText(currentCourse.title))}` : ''}</label>
@@ -596,6 +706,7 @@
         const err = $('libImgErr');
         if (err) err.style.display = 'block';
       });
+      attachNoteZoom($('card'), imgEl);
     }
 
     $('card').querySelectorAll('[data-note-tab]').forEach(btn => {
@@ -1749,53 +1860,6 @@
     else if (k === 'p' && !e.repeat) openPlacePicker();
   });
   addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); });
-  addEventListener('blur', () => { down.clear(); for (const d in tdir) tdir[d] = 0; });
-
-  (function setupJoystick() {
-    const joystick = $('joystick');
-    if (!joystick) return;
-    let touching = false, touchX = 0, touchY = 0;
-    const deadzone = 15;
-
-    const updateJoystick = (x, y) => {
-      const dx = x - touchX, dy = y - touchY;
-      const dist = Math.hypot(dx, dy);
-      if (dist < deadzone) {
-        for (const d in tdir) tdir[d] = 0;
-        return;
-      }
-      const angle = Math.atan2(dy, dx);
-      for (const d in tdir) tdir[d] = 0;
-      if (angle > -Math.PI/4 && angle <= Math.PI/4) tdir.right = 1;
-      else if (angle > Math.PI/4 && angle <= 3*Math.PI/4) tdir.down = 1;
-      else if (angle > 3*Math.PI/4 || angle <= -3*Math.PI/4) tdir.left = 1;
-      else if (angle > -3*Math.PI/4 && angle <= -Math.PI/4) tdir.up = 1;
-    };
-
-    joystick.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      touching = true;
-      const rect = joystick.getBoundingClientRect();
-      touchX = rect.left + rect.width / 2;
-      touchY = rect.top + rect.height / 2;
-      updateJoystick(e.clientX, e.clientY);
-    });
-
-    document.addEventListener('pointermove', e => {
-      if (touching) updateJoystick(e.clientX, e.clientY);
-    });
-
-    document.addEventListener('pointerup', () => {
-      touching = false;
-      for (const d in tdir) tdir[d] = 0;
-    });
-
-    document.addEventListener('pointercancel', () => {
-      touching = false;
-      for (const d in tdir) tdir[d] = 0;
-    });
-  })();
-addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); });
   addEventListener('blur', () => {
     down.clear();
     for (const d in tdir) tdir[d] = 0;
@@ -1862,20 +1926,18 @@ addEventListener('keyup', e => { const k = e.key.toLowerCase(); down.delete(k); 
     joystick.addEventListener('pointercancel', end);
     joystick.addEventListener('lostpointercapture', reset);
   })();
-  document.querySelectorAll('#dpad [data-d]').forEach(b => {
-    const d = b.dataset.d, on = e => { e.preventDefault(); tdir[d] = 1; }, off = () => { tdir[d] = 0; };
-    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
-  });
+
   let lastTalkAt = 0;
-function triggerTalk(e) {
-  if (e) e.preventDefault();
-  const now = performance.now();
-  if (now - lastTalkAt < 250) return;
-  lastTalkAt = now;
-  interact();
-}
-on('bTalk', 'pointerup', triggerTalk);
-on('bTalk', 'click', triggerTalk);
+  function triggerTalk(e) {
+    if (e) e.preventDefault();
+    const now = performance.now();
+    if (now - lastTalkAt < 250) return;
+    lastTalkAt = now;
+    interact();
+  }
+  on('bTalk', 'pointerup', triggerTalk);
+  on('bTalk', 'click', triggerTalk);
+
   if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
     if ($('touch')) $('touch').classList.add('show');
     document.body.classList.add('touchUI');
