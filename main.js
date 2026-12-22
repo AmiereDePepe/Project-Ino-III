@@ -35,6 +35,15 @@
   const CFG = window.GAME_CONFIG;
   const W = 140, H = 140, TS = 32;
   const $ = id => document.getElementById(id);
+  const on = (id, ev, fn) => {
+    const el = $(id);
+    if (!el) {
+      console.warn('Missing DOM element:', id);
+      return null;
+    }
+    el.addEventListener(ev, fn);
+    return el;
+  };
   const cv = $('c'), cx = cv.getContext('2d');
   const T = { GRASS:0, WATER:1, TREE:2, PATH:3, SAND:4, STONE:5, SOIL:6, BRIDGE:7 };
 
@@ -55,9 +64,9 @@
   const DEV_MODE = resolveMode() === 'developer';
 
   function syncDeveloperChrome() {
-    $('devBadge').style.display = DEV_MODE ? 'block' : 'none';
-    $('btnQuestions').style.display = DEV_MODE ? 'inline-block' : 'none';
-    $('btnSheets').style.display = DEV_MODE ? 'inline-block' : 'none';
+    if ($('devBadge')) $('devBadge').style.display = DEV_MODE ? 'block' : 'none';
+    if ($('btnQuestions')) $('btnQuestions').style.display = DEV_MODE ? 'inline-block' : 'none';
+    if ($('btnSheets')) $('btnSheets').style.display = DEV_MODE ? 'inline-block' : 'none';
   }
   syncDeveloperChrome();
 
@@ -135,6 +144,7 @@
   function isFS() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function updateFSBtn() {
     const b = $('fsBtn');
+    if (!b) return;
     if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) { b.style.display = 'none'; return; }
     b.textContent = isFS() ? tr('exitFs') : tr('fullscreen');
   }
@@ -152,7 +162,7 @@
     updateFSBtn();
     setTimeout(resize, 60);
   }
-  $('fsBtn').addEventListener('click', toggleFS);
+  on('fsBtn', 'click', toggleFS);
   document.addEventListener('fullscreenchange', () => { updateFSBtn(); resize(); });
   document.addEventListener('webkitfullscreenchange', () => { updateFSBtn(); resize(); });
 
@@ -259,6 +269,7 @@
   let tt = 0;
   function toast(m, ms = 3000) {
     const t = $('toast');
+    if (!t) return;
     t.textContent = m;
     t.classList.add('on');
     clearTimeout(tt);
@@ -272,15 +283,15 @@
   }
 
   function applyLanguageChrome() {
-    $('btnLang').textContent = LANG === 'ms' ? '🌐 BM' : '🌐 EN';
-    $('lblCoins').textContent = tr('coins');
-    $('lblKp').textContent = tr('knowledge');
-    $('btnSkin').textContent = '👕 ' + tr('skin');
-    $('btnMissions').textContent = '🎯 ' + tr('missions');
-    $('btnQuestions').textContent = '🛠 ' + tr('questions');
-    $('btnSheets').textContent = '📊 ' + tr('sheet');
-    $('devBadge').textContent = tr('devBadge');
-    $('bTalk').textContent = tr('talk');
+    if ($('btnLang')) $('btnLang').textContent = LANG === 'ms' ? '🌐 BM' : '🌐 EN';
+    if ($('lblCoins')) $('lblCoins').textContent = tr('coins');
+    if ($('lblKp')) $('lblKp').textContent = tr('knowledge');
+    if ($('btnSkin')) $('btnSkin').textContent = '👕 ' + tr('skin');
+    if ($('btnMissions')) $('btnMissions').textContent = '🎯 ' + tr('missions');
+    if ($('btnQuestions')) $('btnQuestions').textContent = '🛠 ' + tr('questions');
+    if ($('btnSheets')) $('btnSheets').textContent = '📊 ' + tr('sheet');
+    if ($('devBadge')) $('devBadge').textContent = tr('devBadge');
+    if ($('bTalk')) $('bTalk').textContent = tr('talk');
     updateNavBtn();
     updatePlaceBtn();
     updateFSBtn();
@@ -293,7 +304,7 @@
     refresh();
     if (!silent) toast(tr('langChanged'));
   }
-  $('btnLang').addEventListener('click', () => {
+  on('btnLang', 'click', () => {
     setLanguage(LANG === 'en' ? 'ms' : 'en', false);
     if (!started && modalOpen) intro();
   });
@@ -357,40 +368,48 @@
 
   function buildHotbar() {
     const hb = $('hotbar');
-    hb.innerHTML = '';
+    if (hb) hb.innerHTML = '';
   }
   function toolName(i) { return ''; }
   function selectSlot(i) {}
   function refresh() {
     const me = maxEn();
-    $('sPlayer').textContent = S.playerName || 'Scholar';
-    $('sDayTime').textContent = `${tr('day')} ${S.day} · ${fmtTime()}`;
-    $('sCoins').textContent = Math.floor(S.coins);
-    $('sKp').textContent = S.kp;
-    $('sEn').textContent = Math.ceil(S.energy) + '/' + me;
-    $('enBar').style.width = Math.max(0, 100 * S.energy / me) + '%';
-    $('enBar').style.background = S.energy / me < .25 ? 'var(--bad)' : 'var(--leaf)';
+    if ($('sPlayer')) $('sPlayer').textContent = S.playerName || 'Scholar';
+    if ($('sDayTime')) $('sDayTime').textContent = `${tr('day')} ${S.day} · ${fmtTime()}`;
+    if ($('sCoins')) $('sCoins').textContent = Math.floor(S.coins);
+    if ($('sKp')) $('sKp').textContent = S.kp;
+    if ($('sEn')) $('sEn').textContent = Math.ceil(S.energy) + '/' + me;
+    if ($('enBar')) {
+      $('enBar').style.width = Math.max(0, 100 * S.energy / me) + '%';
+      $('enBar').style.background = S.energy / me < .25 ? 'var(--bad)' : 'var(--leaf)';
+    }
     const N = LEVELS[S.level];
     const nextLine = N ? `${tr('next')}: ${N.cost} ${tr('coins').toLowerCase()}, ${N.kp} KP` : tr('maxLevel');
-    $('goal').innerHTML = `${escapeHtml(sText(LEVELS[S.level - 1].name))} (Lv ${S.level}/5)<br>${escapeHtml(nextLine)}`;
+    if ($('goal')) $('goal').innerHTML = `${escapeHtml(sText(LEVELS[S.level - 1].name))} (Lv ${S.level}/5)<br>${escapeHtml(nextLine)}`;
 
     const doneCnt = S.missions.filter(m => m.done).length;
     const tracked = getTrackedMission();
-    if (tracked && !tracked.done) {
-      const cur = Math.min(tracked.target, missionProg(tracked));
-      $('missionHud').textContent = `🎯 ${sText(tracked.title)} (${cur}/${tracked.target}) · ${doneCnt}/${S.missions.length}`;
-    } else {
-      $('missionHud').textContent = `🎯 ${tr('missions')}: ${doneCnt}/${S.missions.length}`;
+    if ($('missionHud')) {
+      if (tracked && !tracked.done) {
+        const cur = Math.min(tracked.target, missionProg(tracked));
+        $('missionHud').textContent = `🎯 ${sText(tracked.title)} (${cur}/${tracked.target}) · ${doneCnt}/${S.missions.length}`;
+      } else {
+        $('missionHud').textContent = `🎯 ${tr('missions')}: ${doneCnt}/${S.missions.length}`;
+      }
     }
 
-    [...$('hotbar').children].forEach((b, i) => {
-      b.classList.toggle('on', i === S.tool);
-    });
+    const hb = $('hotbar');
+    if (hb) {
+      [...hb.children].forEach((b, i) => {
+        b.classList.toggle('on', i === S.tool);
+      });
+    }
   }
 
   function openModal(html, btns, opts) {
     opts = opts || {};
     const c = $('card');
+    if (!c || !$('modal')) return;
     delete c.dataset.board;
     c.innerHTML = html;
     const wrap = document.createElement('div');
@@ -420,13 +439,12 @@
     modalOpen = true;
     keyHook = opts.key || null;
     down.clear();
-    useHeld = false;
     const first = wrap.querySelector('button:not(:disabled)');
     if (first && !opts.noFocus) first.focus({ preventScroll:true });
   }
   function closeModal() {
     if (!started && !S.playerName.trim()) return;
-    $('modal').hidden = true;
+    if ($('modal')) $('modal').hidden = true;
     modalOpen = false;
     keyHook = null;
     down.clear();
@@ -701,8 +719,8 @@
       { t:tr('back'), fn:openMissionBoard }
     ], { noFocus:true });
   }
-  $('btnMissions').addEventListener('click', () => { if (started) openMissionBoard(); });
-  $('missionHud').addEventListener('click', () => { if (started) openMissionBoard(); });
+  on('btnMissions', 'click', () => { if (started) openMissionBoard(); });
+  on('missionHud', 'click', () => { if (started) openMissionBoard(); });
 
   function openDevQuestionEditor(subj = 'math') {
     if (!DEV_MODE) return;
@@ -761,7 +779,7 @@
       });
     });
   }
-  $('btnQuestions').addEventListener('click', () => { if (started) openDevQuestionEditor('math'); });
+  on('btnQuestions', 'click', () => { if (started) openDevQuestionEditor('math'); });
 
   function openSkinModal() {
     const sk = S.skin;
@@ -800,8 +818,8 @@
     $('card').querySelectorAll('[data-hat]').forEach(b => b.addEventListener('click', () => { S.skin.hat = b.dataset.hat; openSkinModal(); }));
     $('card').querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => { S.skin.style = b.dataset.style; openSkinModal(); }));
   }
-  $('btnSkin').addEventListener('click', () => { if (started) openSkinModal(); });
-  $('btnProfile').addEventListener('click', () => { if (started) openProfile(); });
+  on('btnSkin', 'click', () => { if (started) openSkinModal(); });
+  on('btnProfile', 'click', () => { if (started) openProfile(); });
 
   function openSheetsModal() {
     if (!DEV_MODE) return;
@@ -827,7 +845,7 @@
       { t:tr('close'), fn:closeModal }
     ], { noFocus:true });
   }
-  $('btnSheets').addEventListener('click', () => { if (started) openSheetsModal(); });
+  on('btnSheets', 'click', () => { if (started) openSheetsModal(); });
 
   const USE_BUILTIN_EXTRAS = true;
   const GEN_RATE = 0.4;
@@ -1428,8 +1446,9 @@
     for (let i = 0; i < W * H; i++) { const c = col[tiles[i]] || [0,0,0]; im.data[i * 4] = c[0]; im.data[i * 4 + 1] = c[1]; im.data[i * 4 + 2] = c[2]; im.data[i * 4 + 3] = 255; }
     g.putImageData(im, 0, 0);
   })();
-  const mmx = $('mm').getContext('2d');
+  const mmEl = $('mm'), mmx = mmEl ? mmEl.getContext('2d') : null;
   function drawMini(t) {
+    if (!mmx) return;
     mmx.imageSmoothingEnabled = false; mmx.clearRect(0, 0, W, H); mmx.drawImage(mm0, 0, 0);
     for (const b of BLD) { mmx.fillStyle = b.col; mmx.fillRect(b.x, b.y, b.w, b.h); mmx.strokeStyle = '#fff'; mmx.lineWidth = 1; mmx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1); }
     mmx.strokeStyle = 'rgba(255,255,255,.75)'; mmx.lineWidth = 1; mmx.strokeRect(cam.x / TS, cam.y / TS, vw / Z / TS, vh / Z / TS);
@@ -1453,7 +1472,7 @@
     g.fillStyle = '#111'; g.fillRect(S.px / TS * 4 - 5, S.py / TS * 4 - 5, 10, 10);
     g.fillStyle = '#fff'; g.fillRect(S.px / TS * 4 - 3, S.py / TS * 4 - 3, 6, 6);
   }
-  $('mini').addEventListener('click', openBigMap);
+  on('mini', 'click', openBigMap);
 
   let vw = 0, vh = 0, dpr = 1, Z = 1;
   function resize() {
@@ -1779,9 +1798,9 @@
     const d = b.dataset.d, on = e => { e.preventDefault(); tdir[d] = 1; }, off = () => { tdir[d] = 0; };
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
   });
-  $('bTalk').addEventListener('pointerdown', e => { e.preventDefault(); interact(); });
+  on('bTalk', 'pointerdown', e => { e.preventDefault(); interact(); });
   if (window.matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) {
-    $('touch').classList.add('show');
+    if ($('touch')) $('touch').classList.add('show');
     document.body.classList.add('touchUI');
   }
   (function () {
