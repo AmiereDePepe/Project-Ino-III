@@ -180,19 +180,19 @@
         id: 'animals',
         title: { en: 'Animals', ms: 'Haiwan' },
         desc: { en: 'Breathing organs, life cycles, diets, and adaptations (PNG notes).', ms: 'Organ pernafasan, kitar hidup, diet, dan penyesuaian (nota PNG).' },
-        pngUrl: './notes/animals.png'
+        pngUrl: './notes/animals.jpeg'
       },
       {
         id: 'math-4-ops',
         title: { en: 'Math 4 Operations', ms: '4 Operasi Matematik' },
         desc: { en: 'Addition, subtraction, multiplication, division, and order of operations (PNG notes).', ms: 'Tambah, tolak, darab, bahagi, dan tertib operasi (nota PNG).' },
-        pngUrl: './notes/math-4-operations.png'
+        pngUrl: './notes/math-4-operations.jpeg'
       },
       {
         id: 'energy-sources',
         title: { en: 'Sources of Energy', ms: 'Sumber Tenaga' },
         desc: { en: 'Renewable vs non-renewable sources and energy transformations (PNG notes).', ms: 'Sumber boleh diperbaharui vs tidak boleh diperbaharui & perubahan tenaga (nota PNG).' },
-        pngUrl: './notes/sources-of-energy.png'
+        pngUrl: './notes/sources-of-energy.jpeg'
       }
     ],
     DEFAULT_BANK: {
