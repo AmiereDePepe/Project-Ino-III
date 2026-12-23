@@ -2048,7 +2048,7 @@
     if (knob) knob.style.transform = 'translate(-50%, -50%)';
   });
 
-  (function setupJoystick() {
+ (function setupJoystick() {
     const joystick = $('joystick');
     const knob = $('joyKnob');
     if (!joystick) return;
@@ -2065,26 +2065,33 @@
       const rect = joystick.getBoundingClientRect();
       const cx0 = rect.left + rect.width / 2;
       const cy0 = rect.top + rect.height / 2;
-      const maxR = rect.width * 0.34;
+      const maxR = Math.max(1, rect.width * 0.34);
       let dx = clientX - cx0;
       let dy = clientY - cy0;
       const dist = Math.hypot(dx, dy);
+
       if (dist > maxR) {
-        dx = (dx / dist) * maxR;
-        dy = (dy / dist) * maxR;
+        const k = maxR / dist;
+        dx *= k;
+        dy *= k;
       }
+
       if (knob) {
         knob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
       }
-      const norm = Math.min(1, dist / maxR);
-      if (norm < 0.14) {
+
+      const norm = Math.min(1, Math.hypot(dx, dy) / maxR);
+      if (norm < 0.12) {
         joyVec.x = 0;
         joyVec.y = 0;
-      } else {
-        const scaled = (norm - 0.14) / 0.86;
-        joyVec.x = (dx / (dist || 1)) * scaled;
-        joyVec.y = (dy / (dist || 1)) * scaled;
+        return;
       }
+
+      // Direct radial scaling so full right (+1) and full up (-1) match left/down
+      const scaled = (norm - 0.12) / 0.88;
+      const angle = Math.atan2(dy, dx);
+      joyVec.x = Math.cos(angle) * scaled;
+      joyVec.y = Math.sin(angle) * scaled;
     };
 
     joystick.addEventListener('pointerdown', e => {
