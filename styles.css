@@ -202,6 +202,24 @@ body.touchUI #hotbar:empty{display:none}
     padding-inline:max(16px,env(safe-area-inset-left,16px)) max(16px,env(safe-area-inset-right,16px));
   }
 }
+/* Science flashcards: typed answer + card flip */
+.flashWrap{perspective:1200px}
+.flashCard{position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.3,1);min-height:230px}
+.flashCard.flipped{transform:rotateY(180deg)}
+.flashFace{backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;gap:10px;align-content:center;padding:14px;border-radius:8px;background:#0e2226;border:2px solid var(--line);height:100%}
+.flashFront{min-height:230px;border-color:var(--sky)}
+.flashBack{position:absolute;inset:0;transform:rotateY(180deg);text-align:center;border-color:var(--gold)}
+.flashCard.isOk .flashBack{border-color:var(--leaf)}
+.flashCard.isNo .flashBack{border-color:var(--bad)}
+.flashMsg{font-family:var(--fd);font-size:22px;font-weight:700;min-height:1.3em}
+.flashMsg.ok{color:var(--leaf)}
+.flashMsg.no{color:var(--bad)}
+.flashSub{font-weight:800;color:var(--chalk)}
+.flashAns{font-size:15px;color:var(--chalk)}
+.flashExp{font-size:13px;color:var(--muted)}
+.flashCard.shake .flashFront{animation:shake .3s ease;border-color:var(--bad)}
+.flashHint{font-size:13.5px;font-weight:700;line-height:1.4;text-align:left;color:var(--gold);background:#0e2226;border:1.5px dashed rgba(244,194,79,.55);border-radius:5px;padding:6px 9px;justify-self:stretch}
+
 /* Full-screen / zoomed Library Note Viewer */
 .noteViewer {
   display: grid;
